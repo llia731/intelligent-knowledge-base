@@ -62,6 +62,13 @@ async function run(page, id, fn) {
   try {
     await fn({ p, c, r, go, shot });
     assert.deepEqual(r.pageErrors, []);
+    assert.deepEqual(
+      r.consoleErrors.filter((message) =>
+        /Each child in a list|same key|unique.*key/i.test(message),
+      ),
+      [],
+      "React key warnings must fail acceptance",
+    );
     r.status = "pass";
   } catch (e) {
     r.status = "fail";
@@ -1175,19 +1182,35 @@ try {
   });
   await run("users", "pagination-boundaries", async ({ p, go, shot }) => {
     await go("/admin/users");
+    const templateUser = (await state(p)).users[0];
+    assert.ok(templateUser && typeof templateUser.roleLabel === "string");
     for (const n of [0, 1, 5, 6, 11]) {
-      await p.evaluate((n) => {
-        const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
-        const u = d.state.users[0];
-        d.state.users = Array.from({ length: n }, (_, i) => ({
-          ...u,
-          id: "user-fixture-" + i,
-          name: "边界用户" + i,
-        }));
-        localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
-      }, n);
+      await p.evaluate(
+        ({ n, user: u }) => {
+          const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+          d.state.users = Array.from({ length: n }, (_, i) => ({
+            ...u,
+            id: "user-fixture-" + i,
+            name: "边界用户" + i,
+            email: `fixture-${i}@example.test`,
+          }));
+          localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+        },
+        { n, user: templateUser },
+      );
       await p.reload({ waitUntil: "networkidle" });
       await waitForAppReady(p);
+      const records = (await state(p)).users;
+      assert.equal(records.length, n);
+      assert.ok(
+        records.every(
+          (item) =>
+            typeof item.roleLabel === "string" &&
+            typeof item.email === "string" &&
+            typeof item.enabled === "boolean",
+        ),
+      );
+      assert.equal(new Set(records.map((item) => item.id)).size, n);
       const next = p.getByRole("button", { name: "下一页", exact: true });
       assert.equal(await next.isDisabled(), n <= 5);
       assert.equal(await p.getByRole("button", { name: "上一页", exact: true }).isDisabled(), true);

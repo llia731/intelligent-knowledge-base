@@ -29,3 +29,7 @@
 ![补充修正前/原型/修正后](autonomous-20261109-users-rowbox-comparison.png)
 
 [补充原图、trace与真实日志](autonomous-20261109-users-rowbox-evidence.zip)。控制台外部字体/目录失败仍原样保留，pageerror=0。原有77断言不变。
+
+## 最终控制台独立诊断
+
+[无效边界夹具的6/7严格复现与7/7修复](autonomous-users-fixture-diagnostic.md)。未修改UsersPage业务代码，全部边界和原77断言保留；最终153项将严格重跑。
