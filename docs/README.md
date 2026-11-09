@@ -8,7 +8,7 @@
 | [adr/](adr/) | 架构决策记录 | 记录已确认决策及适用范围 |
 | [planning/](planning/) | 产品矩阵、原型清单、前端要求、研发任务 | 需求和计划基线；按文档日期判断是否仍适用 |
 | [upstream-research/](upstream-research/) | RAGFlow、LightRAG 源码研究 | 固定上游版本的技术研究，不代表已集成上游服务 |
-| [acceptance/](acceptance/) | 页面验收、截图、回归测试及历史证据 | 以对应报告中的受测 SHA、时间和测试范围为准 |
+| [acceptance/](acceptance/) | 页面验收、截图、回归测试及历史证据 | 以对应报告中的受测 SHA、时间和测试范围为准；ZIP 归档清单见 [archive-inventory.md](acceptance/modao-v1/archive-inventory.md) |
 | [deploy/](deploy/) | 部署环境示例 | 示例不包含真实密钥；目标环境需单独核验 |
 
 ## 建议阅读顺序
