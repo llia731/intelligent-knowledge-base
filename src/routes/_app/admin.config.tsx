@@ -70,8 +70,10 @@ function ConfigPage() {
               {SOURCES.map((item, i) => (
                 <tr key={item.name}>
                   <td>
-                    <i aria-hidden="true" className={`config-icon config-source-${i}`} />
-                    {item.name}
+                    <span className="config-source-name">
+                      <i aria-hidden="true" className={`config-icon config-source-${i}`} />
+                      {item.name}
+                    </span>
                   </td>
                   <td>{item.type}</td>
                   <td>
@@ -145,6 +147,9 @@ function ConfigPage() {
               className="mt-1 w-full"
               type="range"
               id="config-chunk"
+              style={{
+                backgroundImage: `linear-gradient(to right,#2f6bff ${((chunkSize - 160) / 360) * 100}%,#e5e7eb ${((chunkSize - 160) / 360) * 100}%)`,
+              }}
               min={160}
               max={520}
               step={20}
@@ -158,6 +163,9 @@ function ConfigPage() {
               className="mt-1 w-full"
               type="range"
               id="config-overlap"
+              style={{
+                backgroundImage: `linear-gradient(to right,#2f6bff ${(overlap / 120) * 100}%,#e5e7eb ${(overlap / 120) * 100}%)`,
+              }}
               min={0}
               max={120}
               step={10}
@@ -199,7 +207,9 @@ function ConfigPage() {
               key={title}
               className="mt-3 flex items-center justify-between rounded-xl bg-[var(--m-paper)] px-3 py-2"
             >
-              <i aria-hidden="true" className={`config-icon config-schedule-${i}`} />
+              <span className="config-schedule-bubble">
+                <i aria-hidden="true" className={`config-icon config-schedule-${i}`} />
+              </span>
               <span className="config-schedule-title">
                 <span className="block text-sm font-medium">{title}</span>
                 <span className="text-xs text-[var(--m-sub)]">{desc}</span>

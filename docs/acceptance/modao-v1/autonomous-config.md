@@ -21,3 +21,11 @@
 ## 可追溯性
 
 每个源码与脚本的受测 SHA256、归档时 HEAD、原 ZIP SHA、旧 77 与权限/查询/store 文件未修改证明见 provenance.json。该报告所在的阶段 Commit 由 `git log -- docs/acceptance/modao-v1/autonomous-config.md` 定位。commands.json 记录实际命令/工作目录/退出码；包内源码快照与 raw PNG/trace 可独立审查。
+
+## 最终行盒补充修正（2026-11-09）
+
+来源表y=237、高219px，首末45.5px/中间46px；原始SVG纵坐标287.5/333.5/379.5/425.5和同步计划628/702/776严格核对。 首轮4/5：外边距折叠使表格仍在y=233；保留失败PNG/trace，改为明确标题下边距，并通过实际浏览器探测定位22px行内徽标撑高行盒，修复后保持原有严格坐标断言。同步图标增加原型32px容器和首行蓝底，横坐标严格为490；索引滑块还原白底蓝边16px滑块，验证真实鼠标、Home/End/方向键与保存刷新。 专项5/5，类型检查与开发构建退出0。保留原报告/ZIP，增加新证据，不覆盖早期截图。必要历史回归由最终153项统一验证。
+
+![补充修正前/原型/修正后](autonomous-20261109-config-rowbox-comparison.png)
+
+[补充原图、trace与真实日志](autonomous-20261109-config-rowbox-evidence.zip)。控制台外部字体/目录失败仍原样保留，pageerror=0。原有77断言不变。

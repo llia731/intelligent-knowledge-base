@@ -297,3 +297,108 @@
     min-width: 700px;
   }
 }
+
+.config-sources table {
+  margin-top: 4px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.config-sources th {
+  height: 36px;
+  line-height: 20px;
+  padding: 7px 12px;
+  border-bottom: 0;
+}
+.config-sources td {
+  height: 46px;
+  line-height: 20px;
+}
+.config-source-name {
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+.config-sources tbody tr:first-child td {
+  height: 45.5px;
+  padding-top: 11.75px;
+  padding-bottom: 11.75px;
+}
+.config-sources tbody tr:last-child td {
+  height: 45.5px;
+  border-bottom: 0;
+}
+.config-sources .config-icon {
+  transform: translateY(0.5px);
+}
+.config-sources tbody tr:first-child .config-icon,
+.config-sources tbody tr:last-child .config-icon {
+  transform: translateY(0.25px);
+}
+.config-schedule > div:first-of-type {
+  margin-top: 16px;
+}
+
+.config-sources > .config-heading {
+  margin-bottom: 16px;
+}
+.config-sources table {
+  margin-top: 0;
+}
+.config-schedule-bubble {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-right: 12px;
+}
+.config-schedule-bubble > .config-icon {
+  margin: 0;
+}
+.config-schedule > div:first-of-type .config-schedule-bubble {
+  border-radius: 50%;
+  background: #e8efff;
+}
+.config-schedule .tag:not(.green) {
+  background: #f2f4f7;
+  color: #4a5568;
+  padding: 0 8px;
+}
+.config-sources td .tag {
+  display: block;
+  height: 20px;
+  line-height: 20px;
+}
+
+.config-range input {
+  appearance: none;
+  background-color: transparent;
+  background-size: 100% 4px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.config-range input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+  border: 0;
+}
+.config-range input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #2f6bff;
+  border-radius: 50%;
+  background: white;
+  margin-top: -6px;
+}
+.config-range input::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+.config-range input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #2f6bff;
+  border-radius: 50%;
+  background: white;
+}

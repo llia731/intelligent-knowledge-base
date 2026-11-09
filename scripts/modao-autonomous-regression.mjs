@@ -977,6 +977,21 @@ try {
     }
     assert.equal(await p.locator(".config-sources tbody tr").count(), 4);
     assert.equal(await p.locator(".config-icon").count(), 7);
+    const table = await p.locator(".config-sources table").boundingBox();
+    r.observations.table = table;
+    assert.equal(table.y, 237);
+    assert.equal(table.height, 219);
+    for (const [i, h] of [45.5, 46, 46, 45.5].entries())
+      assert.equal((await p.locator(".config-sources tbody tr").nth(i).boundingBox()).height, h);
+    for (const [i, y] of [287.5, 333.5, 379.5, 425.5].entries())
+      assert.ok(
+        Math.abs((await p.locator(".config-sources .config-icon").nth(i).boundingBox()).y - y) <
+          0.03,
+      );
+    for (const [i, y] of [628, 702, 776].entries())
+      assert.equal((await p.locator(".config-schedule .config-icon").nth(i).boundingBox()).y, y);
+    for (const icon of await p.locator(".config-schedule .config-icon").all())
+      assert.equal((await icon.boundingBox()).x, 490);
     await shot("source-layout");
   });
   await run("config", "local-name-refresh", async ({ p, go, shot }) => {
@@ -1007,6 +1022,17 @@ try {
   });
   await run("config", "real-settings", async ({ p, go, shot }) => {
     await go("/admin/config");
+    const slider = p.getByLabel("最大块长度");
+    const rect = await slider.boundingBox();
+    await slider.click({ position: { x: rect.width * 0.8, y: rect.height / 2 } });
+    assert.notEqual(await slider.inputValue(), "280");
+    await p.keyboard.press("Home");
+    assert.equal(await slider.inputValue(), "160");
+    await p.keyboard.press("End");
+    assert.equal(await slider.inputValue(), "520");
+    await p.keyboard.press("ArrowLeft");
+    assert.equal(await slider.inputValue(), "500");
+    await shot("range-pointer-and-keyboard");
     await p.getByLabel("最大块长度").fill("320");
     await p.getByLabel("重叠长度").fill("60");
     await p.locator(".config-index").getByRole("button", { name: "配置", exact: true }).click();
