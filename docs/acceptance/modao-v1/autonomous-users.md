@@ -21,3 +21,11 @@
 ## 可追溯性
 
 每个源码与脚本的受测 SHA256、归档时 HEAD、原 ZIP SHA、旧 77 与权限/查询/store 文件未修改证明见 provenance.json。该报告所在的阶段 Commit 由 `git log -- docs/acceptance/modao-v1/autonomous-users.md` 定位。commands.json 记录实际命令/工作目录/退出码；包内源码快照与 raw PNG/trace 可独立审查。
+
+## 最终行盒补充修正（2026-11-09）
+
+用户卡 413→407px；44px表头、首末60.5px/中间61px行、57px分页，双行文本20/16px。 专项7/7，类型检查与开发构建退出0。保留原报告/ZIP，增加新证据，不覆盖早期截图。必要历史回归由最终153项统一验证。
+
+![补充修正前/原型/修正后](autonomous-20261109-users-rowbox-comparison.png)
+
+[补充原图、trace与真实日志](autonomous-20261109-users-rowbox-evidence.zip)。控制台外部字体/目录失败仍原样保留，pageerror=0。原有77断言不变。

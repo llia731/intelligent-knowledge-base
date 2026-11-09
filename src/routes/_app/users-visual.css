@@ -186,3 +186,29 @@
     width: 100%;
   }
 }
+
+/* Actual prototype: 44px header, 60.5px edge rows, 61px inner rows, 57px pager. */
+.users-table th {
+  padding: 10px 16px;
+  line-height: 20px;
+}
+.users-table td {
+  line-height: 20px;
+}
+.users-identity .font-medium {
+  line-height: 20px;
+}
+.users-identity .text-xs {
+  line-height: 16px;
+}
+.users-table tbody tr:first-child td {
+  height: 60.5px;
+  padding-top: 11.75px;
+  padding-bottom: 11.75px;
+}
+.users-table tbody tr:last-child td {
+  height: 60.5px;
+}
+.users-pager {
+  height: 57px;
+}

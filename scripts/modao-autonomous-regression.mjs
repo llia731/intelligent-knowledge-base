@@ -1058,7 +1058,7 @@ try {
     await go("/admin/users");
     for (const [cls, x, y, w, h] of [
       [".users-filters", 448, 168, 1280, 78],
-      [".users-table", 448, 270, 1280, null],
+      [".users-table", 448, 270, 1280, 407],
     ]) {
       const b = await p.locator(cls).boundingBox();
       r.observations[cls] = b;
@@ -1068,6 +1068,9 @@ try {
       if (h) assert.equal(b.height, h);
     }
     assert.equal(await p.locator(".users-table tbody tr").count(), 5);
+    assert.equal((await p.locator(".users-table th").first().boundingBox()).height, 44);
+    for (const [i, h] of [60.5, 61, 61, 61, 60.5].entries())
+      assert.equal((await p.locator(".users-table tbody tr").nth(i).boundingBox()).height, h);
     await shot("layout");
   });
   await run("users", "filters", async ({ p, go, shot }) => {
