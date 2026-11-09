@@ -4,6 +4,8 @@ import { chromium } from "playwright";
 import fs from "node:fs/promises";
 import path from "node:path";
 const pages = {
+  search: ["/search", "智能检索"],
+  library: ["/library", "知识管理"],
   permissions: ["/permissions", "权限设置"],
   roles: ["/admin/roles", "角色权限"],
   ask: ["/ask", "AI问答"],

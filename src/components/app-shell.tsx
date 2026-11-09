@@ -17,7 +17,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import "@/shell-source-visual.css";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useKb } from "@/lib/kb/store";
 import { useCan } from "@/lib/kb/use-can";
 import { PersonalSettingsDialog } from "@/components/kb/personal-settings-dialog";
@@ -44,12 +46,7 @@ const ADMIN_NAV = [
 ] as const;
 
 function Logo() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M4 13.5V4.8L9 3l5 1.8V13.5L9 15.2 4 13.5Z" fill="none" stroke="#fff" strokeWidth="1.4" />
-      <path d="M9 3.2v12" stroke="#fff" strokeWidth="1.4" />
-    </svg>
-  );
+  return <i aria-hidden="true" className="shell-icon shell-logo" />;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -65,6 +62,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [bell, setBell] = useState(false);
   const [help, setHelp] = useState(false);
+  const helpTrigger = useRef<HTMLButtonElement>(null);
+  const bellTrigger = useRef<HTMLButtonElement>(null);
+  const bellArea = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!bell) return;
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setBell(false);
+        bellTrigger.current?.focus();
+      }
+    };
+    const outside = (event: PointerEvent) => {
+      if (!bellArea.current?.contains(event.target as Node)) setBell(false);
+    };
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [bell]);
 
   const [clientReady, setClientReady] = useState(false);
   useEffect(() => {
@@ -81,7 +99,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const nav = (
     <>
       <Link to={adminMode ? "/admin" : "/"} className="brand" onClick={() => setOpen(false)}>
-        <span className="logo-mark"><Logo /></span>
+        <span className="logo-mark">
+          <Logo />
+        </span>
         <span>
           <b>{adminMode ? "智识库后台" : "智能知识库"}</b>
           {adminMode ? <small>AI 知识库管理系统</small> : null}
@@ -90,16 +110,32 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav>
         {items.map((item) => {
           const active = item.to === "/admin" ? path === "/admin" : path === item.to;
-          const Icon = item.icon;
+          const iconId = (adminMode ? ADMIN_NAV : USER_NAV).findIndex(
+            (entry) => entry.to === item.to,
+          );
           return (
-            <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className={cn("nav-link", active && "active")}>
-              <Icon />
+            <Link
+              activeOptions={{ exact: true }}
+              key={item.to}
+              to={item.to}
+              onClick={() => setOpen(false)}
+              className={cn("nav-link", active && "active")}
+            >
+              <i
+                aria-hidden="true"
+                className={`shell-icon ${adminMode ? "shell-admin" : "shell-user"}-${iconId}`}
+              />
               {item.label}
             </Link>
           );
         })}
         {!adminMode && canAdmin ? (
-          <Link to="/admin" className="nav-link" onClick={() => setOpen(false)} style={{ marginTop: 8, color: "var(--m-blue)" }}>
+          <Link
+            to="/admin"
+            className="nav-link"
+            onClick={() => setOpen(false)}
+            style={{ marginTop: 8, color: "var(--m-blue)" }}
+          >
             <LayoutDashboard />
             进入后台
           </Link>
@@ -121,7 +157,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             setOpen(false);
           }}
         >
-          <span className="avatar">{profile.name.trim().slice(0, 1) || accessRole.slice(0, 1)}</span>
+          <span className="avatar">
+            {profile.name.trim().slice(0, 1) || accessRole.slice(0, 1)}
+          </span>
           <span>
             <strong>{accessRole}</strong>
             <span>admin@example.com</span>
@@ -137,22 +175,34 @@ export function AppShell({ children }: { children: ReactNode }) {
       inert={!clientReady}
       aria-busy={!clientReady}
       data-app-ready={clientReady ? "true" : "false"}
+      data-mode={adminMode ? "admin" : "user"}
     >
       <aside className="side">{nav}</aside>
       {open ? (
         <div className="mobile-scrim lg:hidden">
-          <button type="button" aria-label="关闭菜单" className="absolute inset-0" onClick={() => setOpen(false)} />
+          <button
+            type="button"
+            aria-label="关闭菜单"
+            className="absolute inset-0"
+            onClick={() => setOpen(false)}
+          />
           <aside className="mobile-side">{nav}</aside>
         </div>
       ) : null}
       <div className="main-col">
         <header className="topbar">
-          <button type="button" className="menu-btn" aria-label="打开菜单" onClick={() => setOpen(true)}>
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label="打开菜单"
+            onClick={() => setOpen(true)}
+          >
             {open ? <X size={16} /> : <Menu size={16} />}
           </button>
           <form
             role="search"
             className="search-form"
+            title={adminMode ? "跨资源检索未接入；当前提交仅打开用户管理" : undefined}
             onSubmit={(event) => {
               event.preventDefault();
               const q = globalQuery.trim();
@@ -163,20 +213,53 @@ export function AppShell({ children }: { children: ReactNode }) {
               void navigate({ to: "/search", search: { q } });
             }}
           >
-            <Search size={16} />
+            <i aria-hidden="true" className="shell-icon shell-search" />
             <input
-              aria-label={adminMode ? "搜索用户、知识库、日志、API 密钥" : "全局搜索知识、文档、问答"}
-              placeholder={adminMode ? "搜索用户、知识库、日志、API 密钥…" : "全局搜索知识、文档、问答…"}
+              aria-label={
+                adminMode ? "搜索用户、知识库、日志、API 密钥" : "全局搜索知识、文档、问答"
+              }
+              placeholder={
+                adminMode ? "搜索用户、知识库、日志、API 密钥…" : "全局搜索知识、文档、问答…"
+              }
               value={globalQuery}
               onChange={(event) => setGlobalQuery(event.target.value)}
             />
           </form>
-          <span className="ml-auto flex items-center gap-1 relative">
-            <button type="button" className="icon-btn" aria-label="通知" onClick={() => { setBell((v) => !v); setHelp(false); }}>
-              <Bell size={18} />
+          <span ref={bellArea} className="ml-auto flex items-center gap-1 relative shell-actions">
+            {adminMode ? (
+              <button
+                type="button"
+                className="icon-btn"
+                disabled
+                aria-label="公告（未接入）"
+                title="公告服务未接入"
+              >
+                <i aria-hidden="true" className="shell-icon shell-announcement" />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="icon-btn"
+              ref={bellTrigger}
+              aria-label="通知"
+              onClick={() => {
+                setBell((v) => !v);
+                setHelp(false);
+              }}
+            >
+              <i aria-hidden="true" className="shell-icon shell-bell" />
             </button>
-            <button type="button" className="icon-btn" aria-label="帮助" onClick={() => { setHelp(true); setBell(false); }}>
-              <CircleHelp size={18} />
+            <button
+              type="button"
+              className="icon-btn"
+              ref={helpTrigger}
+              aria-label="帮助"
+              onClick={() => {
+                setHelp(true);
+                setBell(false);
+              }}
+            >
+              <i aria-hidden="true" className="shell-icon shell-help" />
             </button>
             <button
               type="button"
@@ -184,15 +267,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="设置"
               onClick={() => void navigate({ to: can("知识库配置") ? "/admin/config" : "/" })}
             >
-              <Settings2 size={18} />
+              <i aria-hidden="true" className="shell-icon shell-settings" />
             </button>
             {bell ? (
               <div className="pop">
-                <p className="px-2 py-1 text-xs text-[var(--m-faint)]">最近动态（本地记录，不是推送服务）</p>
+                <p className="px-2 py-1 text-xs text-[var(--m-faint)]">
+                  最近动态（本地记录，不是推送服务）
+                </p>
                 {logs.slice(0, 6).map((item) => (
-                  <button key={item.id} type="button" onClick={() => { setBell(false); void navigate({ to: "/audit" }); }}>
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setBell(false);
+                      void navigate({ to: "/audit" });
+                    }}
+                  >
                     <b className="font-medium">{item.action}</b>
-                    <span className="block text-xs text-[var(--m-sub)]">{item.actor} · {item.target}</span>
+                    <span className="block text-xs text-[var(--m-sub)]">
+                      {item.actor} · {item.target}
+                    </span>
                   </button>
                 ))}
                 {logs.length === 0 ? <p className="px-2 py-2 text-sm">暂无记录</p> : null}
@@ -205,20 +299,30 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {help ? (
-        <div className="overlay" onClick={() => setHelp(false)}>
-          <div className="modal" onClick={(event) => event.stopPropagation()}>
-            <h2 className="text-lg font-semibold">使用说明</h2>
-            <p className="page-sub">这是按墨刀 V1.0 复刻的产品界面。检索、上传、权限和审核会写入本地演示数据；模型列表只来自服务端目录，未配置时不能发送。</p>
+      <Dialog.Root open={help} onOpenChange={setHelp}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="shell-backdrop" />
+          <Dialog.Content
+            className="modal shell-modal"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              helpTrigger.current?.focus();
+            }}
+          >
+            <Dialog.Title className="text-lg font-semibold">使用说明</Dialog.Title>
+            <Dialog.Description className="page-sub">
+              这是按墨刀 V1.0
+              复刻的产品界面。检索、上传、权限和审核会写入本地演示数据；模型列表只来自服务端目录，未配置时不能发送。
+            </Dialog.Description>
             <ul className="mt-3 space-y-1 text-sm text-[var(--m-sub)]">
               <li>顶部搜索进入智能检索。</li>
               <li>左下角头像打开个人中心，可切换演示角色。</li>
               <li>后台与用户端侧栏分开，有权限时可从底部进入。</li>
             </ul>
-            <button type="button" className="btn mt-4" onClick={() => setHelp(false)}>知道了</button>
-          </div>
-        </div>
-      ) : null}
+            <Dialog.Close className="btn mt-4">知道了</Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       <PersonalSettingsDialog open={profileOpen} onOpenChange={setProfileOpen} />
     </div>
@@ -230,7 +334,8 @@ export function NeedPerm({ perm, children }: { perm: string; children: ReactNode
   if (!can(perm)) {
     return (
       <section className="card p-6 text-sm leading-6">
-        当前角色没有「{perm}」权限。打开左下角个人中心可以切换演示角色；系统管理员也可以在角色权限里调整「查看」开关。
+        当前角色没有「{perm}
+        」权限。打开左下角个人中心可以切换演示角色；系统管理员也可以在角色权限里调整「查看」开关。
       </section>
     );
   }

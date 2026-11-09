@@ -1,0 +1,215 @@
+.shell .brand {
+  padding: 0 24px;
+  border-bottom: 1px solid #dce1eb;
+}
+.shell .logo-mark {
+  border-radius: 12px;
+}
+.shell .brand b {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.shell .brand small {
+  font-size: 10px;
+  line-height: 15px;
+  margin-top: 0;
+}
+.shell .side nav,
+.shell .mobile-side nav {
+  padding: 16px 12px;
+  gap: 15px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.shell .nav-link {
+  height: 40px;
+  min-height: 40px;
+  font-weight: 400;
+  gap: 12px;
+  padding: 0 12px;
+}
+.shell .nav-link.active {
+  background: transparent;
+  color: #0d1117;
+}
+.shell .nav-link > .shell-icon {
+  width: 18px;
+  height: 18px;
+}
+.shell .side-foot {
+  height: 85px;
+  flex: none;
+  padding: 24px;
+}
+.shell .who {
+  gap: 12px;
+}
+.shell .who .avatar {
+  width: 32px;
+  height: 32px;
+}
+.shell .who strong {
+  font-weight: 400;
+}
+.shell .topbar {
+  padding: 0 24px;
+  border-bottom-color: #dce1eb;
+}
+.shell .search-form {
+  padding: 0 11px;
+  gap: 0;
+}
+.shell[data-mode="admin"] .search-form {
+  height: 36px;
+}
+.shell .shell-actions {
+  gap: 12px;
+}
+.shell .icon-btn {
+  width: 36px;
+  height: 36px;
+  color: #4a5568;
+}
+.shell .icon-btn > .shell-icon {
+  width: 20px;
+  height: 20px;
+}
+.shell .shell-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--shell-icon) center/contain no-repeat;
+  flex: none;
+}
+.shell .shell-logo {
+  width: 20px;
+  height: 20px;
+  color: white;
+  --shell-icon: url("/modao/home/logo.svg");
+}
+.shell-search {
+  --shell-icon: url("/modao/home/search.svg");
+}
+.shell-bell {
+  --shell-icon: url("/modao/home/bell.svg");
+}
+.shell-help {
+  --shell-icon: url("/modao/home/help.svg");
+}
+.shell-settings {
+  --shell-icon: url("/modao/home/settings.svg");
+}
+.shell-announcement {
+  --shell-icon: url("/modao/dashboard/announcement.svg");
+}
+.shell-user-0 {
+  --shell-icon: url("/modao/home/nav-0.svg");
+}
+.shell-user-1 {
+  --shell-icon: url("/modao/home/nav-1.svg");
+}
+.shell-user-2 {
+  --shell-icon: url("/modao/home/nav-2.svg");
+}
+.shell-user-3 {
+  --shell-icon: url("/modao/home/nav-3.svg");
+}
+.shell-user-4 {
+  --shell-icon: url("/modao/home/nav-4.svg");
+}
+.shell-user-5 {
+  --shell-icon: url("/modao/home/nav-5.svg");
+}
+.shell-user-6 {
+  --shell-icon: url("/modao/home/nav-6.svg");
+}
+.shell-admin-0 {
+  --shell-icon: url("/modao/dashboard/nav-0.svg");
+}
+.shell-admin-1 {
+  --shell-icon: url("/modao/dashboard/nav-1.svg");
+}
+.shell-admin-2 {
+  --shell-icon: url("/modao/dashboard/nav-2.svg");
+}
+.shell-admin-3 {
+  --shell-icon: url("/modao/dashboard/nav-3.svg");
+}
+.shell-admin-4 {
+  --shell-icon: url("/modao/dashboard/nav-4.svg");
+}
+.shell-admin-5 {
+  --shell-icon: url("/modao/dashboard/nav-5.svg");
+}
+.shell-admin-6 {
+  --shell-icon: url("/modao/dashboard/nav-6.svg");
+}
+.shell-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #0d111766;
+}
+.shell-modal.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 81;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .shell .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .shell .shell-actions {
+    gap: 0;
+  }
+  .shell .search-form {
+    min-width: 0;
+  }
+  .shell .icon-btn {
+    width: 28px;
+  }
+  .shell[data-mode="admin"] .shell-announcement {
+    display: none;
+  }
+  .shell[data-mode="admin"] button[aria-label="公告（未接入）"] {
+    display: none;
+  }
+  .shell .search-form input {
+    min-width: 0;
+  }
+}
+
+/* Real footer widget: x16/y1012, 223×52, with centered 32px avatar. */
+.shell .side-foot {
+  padding: 16px;
+  height: 85px;
+}
+.shell .who {
+  height: 52px;
+  padding: 8px 12px;
+  gap: 12px;
+}
+.shell .who > .avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  color: #2f6bff;
+  font-size: 14px;
+  font-weight: 400;
+}
+.shell .who strong {
+  line-height: 20px;
+}
+.shell .who > span:not(.avatar) > span {
+  line-height: 16px;
+}

@@ -1451,6 +1451,123 @@ try {
     await waitForAppReady(p);
     assert.equal(await p.locator(".dashboard-page").count(), 0);
   });
+  await run("home", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/");
+    for (const [cls, x, y, w, h] of [
+      [".home-stats", 445, 168, 1280, 122],
+      [".home-quick", 445, 314, 1280, 301],
+      [".home-two", 445, 640, 1280, 406],
+      [".home-gaps", 445, 1070, 1280, null],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      for (const [key, v] of Object.entries({ x, y, width: w, ...(h ? { height: h } : {}) }))
+        assert.ok(Math.abs(b[key] - v) < 0.03, `${cls}.${key} ${b[key]} != ${v}`);
+    }
+    assert.equal(await p.locator(".home-quick button").count(), 8);
+    assert.equal(await p.locator(".home-data-label").count(), 5);
+    for (const [i, y] of [707, 777, 847, 917].entries())
+      assert.equal((await p.locator(".home-feed .home-icon").nth(i).boundingBox()).y, y);
+    await shot("layout");
+  });
+  await run("home", "real-shortcuts-and-rank", async ({ p, go, shot }) => {
+    await go("/");
+    for (const [label, to] of [
+      ["上传文档", "/upload"],
+      ["智能检索", "/search"],
+      ["AI 问答", "/ask"],
+      ["知识管理", "/library"],
+      ["权限设置", "/permissions"],
+      ["审计日志", "/audit"],
+    ]) {
+      await p.locator(".home-quick").getByRole("button", { name: label, exact: true }).click();
+      await waitForAppReady(p);
+      assert.equal(new URL(p.url()).pathname, to);
+      await go("/");
+    }
+    const title = await p.locator(".home-rank button").first().locator(".font-medium").innerText();
+    await p.locator(".home-rank button").first().click();
+    await waitForAppReady(p);
+    assert.equal(new URL(p.url()).searchParams.get("q"), title);
+    await shot("rank-search");
+  });
+  await run("home", "assistant-dialog-and-local-save", async ({ p, go, shot }) => {
+    await go("/");
+    const before = await state(p);
+    await p.getByRole("button", { name: "创建助手", exact: true }).click();
+    const d = p.getByRole("dialog");
+    for (let i = 0; i < 10; i++) {
+      await p.keyboard.press("Tab");
+      assert.equal(await d.evaluate((e) => e.contains(document.activeElement)), true);
+    }
+    await d.getByLabel("名称", { exact: true }).fill("本地助手验收");
+    await p.keyboard.press("Escape");
+    await d.waitFor({ state: "hidden" });
+    await p.waitForFunction(() => document.activeElement?.textContent?.includes("创建助手"));
+    assert.deepEqual((await state(p)).assistants, before.assistants);
+    await p.getByRole("button", { name: "创建助手", exact: true }).click();
+    await p.getByRole("dialog").getByRole("button", { name: "创建并去问答", exact: true }).click();
+    await waitForAppReady(p);
+    assert.equal(new URL(p.url()).pathname, "/ask");
+    assert.equal((await state(p)).assistants[0].name, "本地助手验收");
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal((await state(p)).assistants[0].name, "本地助手验收");
+    await shot("local-preset");
+  });
+  await run("home", "shared-shell-geometry-and-dialogs", async ({ p, go, r, shot }) => {
+    await go("/");
+    const nav = p.locator(".side nav>.nav-link");
+    for (let i = 0; i < 7; i++) {
+      const b = await nav.nth(i).locator(".shell-icon").boundingBox();
+      assert.equal(b.x, 24);
+      assert.equal(b.y, 91 + 55 * i);
+      assert.equal(b.width, 18);
+    }
+    assert.equal((await p.locator(".search-form").boundingBox()).x, 280);
+    for (const [cls, x, y, w, h] of [
+      [".side-foot .who", 16, 1012, 223, 52],
+      [".side-foot .avatar", 28, 1022, 32, 32],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      assert.equal(b.x, x);
+      assert.equal(b.y, y);
+      assert.equal(b.width, w);
+      assert.equal(b.height, h);
+    }
+
+    await p.getByRole("button", { name: "帮助", exact: true }).click();
+    const d = p.getByRole("dialog");
+    await d.getByRole("heading", { name: "使用说明" }).waitFor();
+    for (let i = 0; i < 8; i++) {
+      await p.keyboard.press("Tab");
+      assert.equal(await d.evaluate((e) => e.contains(document.activeElement)), true);
+    }
+    await p.keyboard.press("Escape");
+    await d.waitFor({ state: "hidden" });
+    await p.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "帮助");
+    await p.getByRole("button", { name: "通知", exact: true }).click();
+    await p.getByText("最近动态（本地记录，不是推送服务）", { exact: true }).waitFor();
+    await p.keyboard.press("Escape");
+    await p
+      .getByText("最近动态（本地记录，不是推送服务）", { exact: true })
+      .waitFor({ state: "hidden" });
+    await go("/admin/config");
+    assert.equal(await p.locator(".side nav>.nav-link.active").count(), 1);
+    assert.equal(await p.locator(".side nav>.nav-link.active").innerText(), "知识库配置");
+    await shot("exact-admin-active");
+  });
+  await run("home", "narrow-layout", async ({ p, go, shot }) => {
+    await go("/");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+  });
 } finally {
   await browser.close();
 }

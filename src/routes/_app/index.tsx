@@ -1,16 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-  Bot,
-  ClipboardList,
-  FileText,
-  FolderKanban,
-  MessageSquare,
-  Search,
-  ShieldCheck,
-  Upload,
-  UserRound,
-} from "lucide-react";
-import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import "./home-visual.css";
+import { useRef, useState } from "react";
 import { collectionNames } from "@/lib/kb/collections";
 import { useKb } from "@/lib/kb/store";
 
@@ -25,7 +16,11 @@ const STATS = [
 ];
 
 const FEED = [
-  { title: "最近上传", desc: "《产品需求规范 V2.1.pdf》已上传至「产品设计」知识库", time: "10 分钟前" },
+  {
+    title: "最近上传",
+    desc: "《产品需求规范 V2.1.pdf》已上传至「产品设计」知识库",
+    time: "10 分钟前",
+  },
   { title: "最近检索", desc: "关键词「API 鉴权流程」命中 7 篇文档", time: "32 分钟前" },
   { title: "最近问答", desc: "用户询问「如何配置向量数据库索引？」", time: "1 小时前" },
   { title: "最近共享", desc: "《上线检查清单》被共享给「运维团队」", time: "2 小时前" },
@@ -51,64 +46,84 @@ function HomePage() {
   const docs = useKb((s) => s.docs);
   const collections = useKb((s) => s.collections);
   const addAssistant = useKb((s) => s.addAssistant);
+  const assistantTrigger = useRef<HTMLElement | null>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [name, setName] = useState("制度问答助手");
   const [scope, setScope] = useState("全部知识库");
   const [style, setStyle] = useState("严谨引用");
-  const names = collectionNames(docs.filter((d) => d.status !== "trashed"), collections, { seed: false });
+  const names = collectionNames(
+    docs.filter((d) => d.status !== "trashed"),
+    collections,
+    { seed: false },
+  );
 
-  const shortcuts: { label: string; icon: typeof Upload; run: () => void }[] = [
-    { label: "上传文档", icon: Upload, run: () => void navigate({ to: "/upload" }) },
-    { label: "智能检索", icon: Search, run: () => void navigate({ to: "/search", search: { q: "" } }) },
-    { label: "AI 问答", icon: MessageSquare, run: () => void navigate({ to: "/ask" }) },
-    { label: "知识管理", icon: FolderKanban, run: () => void navigate({ to: "/library" }) },
-    { label: "权限设置", icon: ShieldCheck, run: () => void navigate({ to: "/permissions" }) },
-    { label: "审计日志", icon: ClipboardList, run: () => void navigate({ to: "/audit" }) },
-    { label: "创建助手", icon: Bot, run: () => setAssistantOpen(true) },
-    { label: "个人中心", icon: UserRound, run: () => document.getElementById("modao-personal-center")?.click() },
+  const shortcuts: { label: string; run: () => void }[] = [
+    { label: "上传文档", run: () => void navigate({ to: "/upload" }) },
+    { label: "智能检索", run: () => void navigate({ to: "/search", search: { q: "" } }) },
+    { label: "AI 问答", run: () => void navigate({ to: "/ask" }) },
+    { label: "知识管理", run: () => void navigate({ to: "/library" }) },
+    { label: "权限设置", run: () => void navigate({ to: "/permissions" }) },
+    { label: "审计日志", run: () => void navigate({ to: "/audit" }) },
+    {
+      label: "创建助手",
+      run: () => {
+        assistantTrigger.current = document.activeElement as HTMLElement;
+        setAssistantOpen(true);
+      },
+    },
+    { label: "个人中心", run: () => document.getElementById("modao-personal-center")?.click() },
   ];
 
   return (
-    <div>
+    <div className="home-page">
       <h1 className="page-h">首页</h1>
       <p className="page-sub">欢迎使用 AI 智能知识库</p>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 xl:grid-cols-5">
-        {STATS.map((item) => (
+      <div className="home-stats">
+        {STATS.map((item, i) => (
           <article key={item.label} className="stat" title="原型示例指标，不是生产运营数据">
             <div className="flex items-start justify-between">
               <p className="k">{item.label}</p>
-              <span className="ico"><FileText size={14} /></span>
+              <span className={`home-stat-icon home-stat-icon-${i}`}>
+                <i className={`home-icon home-stat-${i}`} aria-hidden="true" />
+              </span>
             </div>
             <p className="v">{item.value}</p>
             <p className="d">{item.delta}</p>
+            <small className="home-data-label">原型示例</small>
           </article>
         ))}
       </div>
 
-      <section className="card mt-4 p-4 sm:p-5">
+      <section className="card home-quick">
         <h2 className="text-sm font-semibold">快捷入口</h2>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          {shortcuts.map((item) => (
+        <div className="home-quick-grid">
+          {shortcuts.map((item, i) => (
             <button key={item.label} type="button" className="quick" onClick={item.run}>
-              <span className="bubble"><item.icon size={18} /></span>
+              <span className="bubble">
+                <i aria-hidden="true" className={`home-icon home-quick-${i}`} />
+              </span>
               {item.label}
             </button>
           ))}
         </div>
       </section>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <section className="card p-4 sm:p-5">
+      <div className="home-two">
+        <section className="card home-feed">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">最近动态</h2>
-            <Link to="/audit" className="text-xs text-[var(--m-blue)]">查看全部</Link>
+            <h2 className="text-sm font-semibold">
+              最近动态 <small>原型示例</small>
+            </h2>
+            <Link to="/audit" className="text-xs text-[var(--m-blue)]">
+              查看全部
+            </Link>
           </div>
-          <ul className="space-y-3">
-            {FEED.map((item) => (
+          <ul className="home-feed-list">
+            {FEED.map((item, i) => (
               <li key={item.title} className="flex gap-3">
                 <span className="mt-0.5 grid size-8 place-items-center rounded-full bg-[var(--m-blue-soft)] text-[var(--m-blue)]">
-                  <FileText size={14} />
+                  <i aria-hidden="true" className={`home-icon home-feed-${i}`} />
                 </span>
                 <div>
                   <p className="text-sm font-medium">{item.title}</p>
@@ -119,10 +134,14 @@ function HomePage() {
             ))}
           </ul>
         </section>
-        <section className="card p-4 sm:p-5">
+        <section className="card home-rank">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">热门知识排行</h2>
-            <Link to="/library" className="text-xs text-[var(--m-blue)]">查看全部</Link>
+            <h2 className="text-sm font-semibold">
+              热门知识排行 <small>原型示例</small>
+            </h2>
+            <Link to="/library" className="text-xs text-[var(--m-blue)]">
+              查看全部
+            </Link>
           </div>
           <ol className="space-y-2">
             {RANK.map((item, index) => (
@@ -132,11 +151,14 @@ function HomePage() {
                   className="flex w-full items-center gap-3 rounded-xl bg-[var(--m-paper)] px-3 py-2 text-left"
                   onClick={() => void navigate({ to: "/search", search: { q: item.title } })}
                 >
-                  <span className="grid size-5 place-items-center rounded-md bg-[#f4f6f8] text-xs font-semibold">{index + 1}</span>
+                  <span className="grid size-5 place-items-center rounded-md bg-[#f4f6f8] text-xs font-semibold">
+                    {index + 1}
+                  </span>
                   <span>
                     <span className="block text-sm font-medium">{item.title}</span>
                     <span className="block text-xs text-[var(--m-sub)]">{item.views}</span>
                   </span>
+                  <i aria-hidden="true" className="home-icon home-eye" />
                 </button>
               </li>
             ))}
@@ -144,63 +166,96 @@ function HomePage() {
         </section>
       </div>
 
-      <section className="card mt-4 p-4 sm:p-5">
+      <section className="card home-gaps">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold">知识缺口提醒</h2>
-          <span className="text-xs text-[var(--m-blue)]">待补充 8 项</span>
+          <span className="text-xs text-[var(--m-blue)]">待补充 8 项（原型示例）</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {GAPS.map((item) => (
+          {GAPS.map((item, i) => (
             <button
               key={item.title}
               type="button"
               className="rounded-xl border border-dashed border-[var(--m-line)] px-3 py-3 text-left"
               onClick={() => void navigate({ to: "/search", search: { q: item.title } })}
             >
-              <p className="text-sm font-medium">{item.title}</p>
+              <p className="text-sm font-medium">
+                <i aria-hidden="true" className={`home-icon home-gap-${i}`} />
+                {item.title}
+              </p>
               <p className="text-xs text-[var(--m-sub)]">{item.desc}</p>
             </button>
           ))}
         </div>
       </section>
 
-      {assistantOpen ? (
-        <div className="overlay" onClick={() => setAssistantOpen(false)}>
-          <form
-            className="modal"
-            onClick={(event) => event.stopPropagation()}
-            onSubmit={(event) => {
-              event.preventDefault();
-              addAssistant({ name: name.trim() || "未命名助手", collection: scope, style });
-              setAssistantOpen(false);
-              void navigate({ to: "/ask" });
+      <Dialog.Root open={assistantOpen} onOpenChange={setAssistantOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="home-backdrop" />
+          <Dialog.Content
+            className="modal home-modal"
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              if (assistantTrigger.current?.isConnected) assistantTrigger.current.focus();
             }}
           >
-            <h2 className="text-lg font-semibold">创建 AI 助手</h2>
-            <p className="page-sub">助手会带上知识库范围和回答风格。模型仍从服务端目录读取。</p>
-            <label className="mt-3 block text-sm">名称
-              <input className="field mt-1" value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <label className="mt-3 block text-sm">知识库范围
-              <select className="select mt-1" value={scope} onChange={(e) => setScope(e.target.value)}>
-                <option>全部知识库</option>
-                {names.map((item) => <option key={item}>{item}</option>)}
-              </select>
-            </label>
-            <label className="mt-3 block text-sm">回答风格
-              <select className="select mt-1" value={style} onChange={(e) => setStyle(e.target.value)}>
-                <option>严谨引用</option>
-                <option>客服话术</option>
-                <option>简短结论</option>
-              </select>
-            </label>
-            <div className="mt-4 flex gap-2">
-              <button className="btn" type="submit">创建并去问答</button>
-              <button className="btn ghost" type="button" onClick={() => setAssistantOpen(false)}>取消</button>
-            </div>
-          </form>
-        </div>
-      ) : null}
+            <Dialog.Title className="text-lg font-semibold">创建 AI 助手</Dialog.Title>
+            <Dialog.Description className="note">
+              保存本地助手预设，不创建模型或服务；模型仍从服务端目录读取。
+            </Dialog.Description>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                addAssistant({ name: name.trim() || "未命名助手", collection: scope, style });
+                setAssistantOpen(false);
+                void navigate({ to: "/ask" });
+              }}
+            >
+              <label className="mt-3 block text-sm">
+                名称
+                <input
+                  className="field mt-1"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <label className="mt-3 block text-sm">
+                知识库范围
+                <select
+                  className="select mt-1"
+                  value={scope}
+                  onChange={(e) => setScope(e.target.value)}
+                >
+                  <option>全部知识库</option>
+                  {names.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="mt-3 block text-sm">
+                回答风格
+                <select
+                  className="select mt-1"
+                  value={style}
+                  onChange={(e) => setStyle(e.target.value)}
+                >
+                  <option>严谨引用</option>
+                  <option>客服话术</option>
+                  <option>简短结论</option>
+                </select>
+              </label>
+              <div className="mt-4 flex gap-2">
+                <button className="btn" type="submit">
+                  创建并去问答
+                </button>
+                <Dialog.Close className="btn ghost" type="button">
+                  取消
+                </Dialog.Close>
+              </div>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }
