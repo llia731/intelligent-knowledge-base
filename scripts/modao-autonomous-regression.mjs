@@ -428,6 +428,205 @@ try {
       await shot("width-" + width);
     }
   });
+  async function uploadDraft(
+    p,
+    title = "合成文本入库验收",
+    body = "合成公开材料，仅用于本地浏览器验收。".repeat(8),
+  ) {
+    await p.getByPlaceholder("文档标题", { exact: true }).fill(title);
+    await p.getByPlaceholder(/粘贴正文/).fill(body);
+  }
+  await run("upload", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/upload");
+    for (const [cls, x, y, w, h] of [
+      [".upload-drop-card", 445, 168, 845.328125, 392],
+      [".upload-network", 1314.328125, 168, 410.65625, 392],
+      [".upload-progress", 445, 584, 845.328125, 283],
+      [".upload-track", 1314.328125, 584, 410.65625, 490],
+      [".upload-multimodal", 445, 891, 845.328125, 220],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      for (const [key, value] of Object.entries({ x, y, width: w, height: h }))
+        assert.ok(Math.abs(b[key] - value) < 0.04, cls + " " + key + " " + b[key] + " vs " + value);
+    }
+    await shot("layout");
+  });
+  await run("upload", "reject-binary-format", async ({ p, go, r, shot }) => {
+    await go("/upload");
+    const before = await state(p);
+    await p.locator("input[type=file]").setInputFiles({
+      name: "UnsupportedPayload.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("UnsupportedPayload ".repeat(8)),
+    });
+    await p.getByText(/^该格式/).waitFor();
+    await p.getByRole("button", { name: "开始入库", exact: true }).click();
+    await p.waitForTimeout(1500);
+    const after = await state(p);
+    r.observations.created = after.docs.length - before.docs.length;
+    assert.equal(after.docs.length, before.docs.length);
+    assert.equal(await p.getByPlaceholder(/粘贴正文/).inputValue(), "");
+    await shot("rejected");
+  });
+  await run("upload", "reject-oversize-text", async ({ p, go, r, shot }) => {
+    await go("/upload");
+    await p.locator("input[type=file]").setInputFiles({
+      name: "oversize.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("a".repeat(20001)),
+    });
+    await p.waitForFunction(
+      () =>
+        document.querySelector("textarea").value.length > 0 ||
+        document.body.innerText.includes("超过 20000"),
+    );
+    r.observations.draftLength = (await p.getByPlaceholder(/粘贴正文/).inputValue()).length;
+    assert.equal(r.observations.draftLength, 0);
+    await shot("no-silent-truncation");
+  });
+  await run("upload", "single-text-file", async ({ p, go, shot }) => {
+    await go("/upload");
+    const body = "合成文件正文，只测试 UTF-8 文本读取与本地保存。".repeat(5);
+    await p
+      .locator("input[type=file]")
+      .setInputFiles({ name: "合成文件.txt", mimeType: "text/plain", buffer: Buffer.from(body) });
+    await p.waitForFunction(
+      (expected) => document.querySelector("textarea").value === expected,
+      body,
+    );
+    assert.equal(await p.getByPlaceholder("文档标题", { exact: true }).inputValue(), "合成文件");
+    const before = await state(p);
+    await p.getByRole("button", { name: "开始入库", exact: true }).click();
+    await p.waitForFunction(
+      (n) => JSON.parse(localStorage.getItem("zhishi-kb-v1")).state.docs.length === n + 1,
+      before.docs.length,
+    );
+    const doc = (await state(p)).docs.find((d) => d.title === "合成文件");
+    assert.equal(doc.content, body);
+    assert.equal(doc.status, "indexed");
+    assert.ok(doc.chunks.length);
+    await shot("indexed");
+  });
+  await run("upload", "pause-really-stops", async ({ p, go, r, shot }) => {
+    await go("/upload");
+    const before = await state(p);
+    await uploadDraft(p, "合成暂停验收");
+    await p.getByRole("button", { name: "开始入库", exact: true }).click();
+    await p.getByRole("button", { name: "全部暂停", exact: true }).click();
+    await p.waitForTimeout(1500);
+    r.observations.createdWhilePaused = (await state(p)).docs.length - before.docs.length;
+    assert.equal(r.observations.createdWhilePaused, 0);
+    await p.getByRole("button", { name: "继续", exact: true }).click();
+    await p.waitForFunction(
+      (n) => JSON.parse(localStorage.getItem("zhishi-kb-v1")).state.docs.length === n + 1,
+      before.docs.length,
+    );
+    const trace = (await state(p)).traces.find((t) => t.query === "合成暂停验收");
+    assert.ok(
+      trace.ms > 1800,
+      "Trace uses actual elapsed local time including pause, not fixed 1120ms",
+    );
+    await shot("resumed");
+  });
+  await run("upload", "cancel-task-really-stops", async ({ p, go, r, shot }) => {
+    await go("/upload");
+    const before = await state(p);
+    await uploadDraft(p, "合成单项取消验收");
+    await p.getByRole("button", { name: "开始入库", exact: true }).click();
+    await p
+      .locator("li")
+      .filter({ hasText: "合成单项取消验收" })
+      .getByRole("button", { name: "移除", exact: true })
+      .click();
+    await p.waitForTimeout(1500);
+    const after = await state(p);
+    r.observations.createdAfterCancel = after.docs.length - before.docs.length;
+    assert.equal(after.docs.length, before.docs.length);
+    assert.deepEqual(after.traces, before.traces);
+    await shot("cancelled");
+  });
+  await run("upload", "cancel-all-really-stops", async ({ p, go, r, shot }) => {
+    await go("/upload");
+    const before = await state(p);
+    await uploadDraft(p, "合成全部取消验收");
+    await p.getByRole("button", { name: "开始入库", exact: true }).click();
+    await p.getByRole("button", { name: "全部取消", exact: true }).click();
+    await p.waitForTimeout(1500);
+    r.observations.createdAfterCancel = (await state(p)).docs.length - before.docs.length;
+    assert.equal(r.observations.createdAfterCancel, 0);
+    await shot("cancelled");
+  });
+  await run("upload", "unmount-cleans-pipeline", async ({ p, go, r, shot }) => {
+    await go("/upload");
+    const before = await state(p);
+    await uploadDraft(p, "合成路由离开验收");
+    await p.getByRole("button", { name: "开始入库", exact: true }).click();
+    await p.getByRole("link", { name: "智能检索", exact: true }).click();
+    await p.waitForURL((url) => url.pathname === "/search");
+    await p.waitForTimeout(1500);
+    r.observations.createdAfterLeaving = (await state(p)).docs.length - before.docs.length;
+    assert.equal(r.observations.createdAfterLeaving, 0);
+    await shot("no-late-write");
+  });
+  await run("upload", "sensitive-stays-pending", async ({ p, go, shot }) => {
+    await go("/upload");
+    await uploadDraft(p, "合成审核验收", "合成机密材料，必须人工复核。".repeat(8));
+    await p.getByRole("button", { name: "开始入库", exact: true }).click();
+    await p.waitForFunction(() =>
+      JSON.parse(localStorage.getItem("zhishi-kb-v1")).state.docs.some(
+        (d) => d.title === "合成审核验收",
+      ),
+    );
+    const doc = (await state(p)).docs.find((d) => d.title === "合成审核验收");
+    assert.equal(doc.status, "pending");
+    assert.equal(doc.chunks.length, 0);
+    await shot("pending");
+  });
+  await run("upload", "unavailable-services", async ({ p, go, shot }) => {
+    await go("/upload");
+    for (const name of ["选择文件夹", "抓取", "订阅", "采集", "语雀", "飞书"])
+      assert.equal(await p.getByRole("button", { name, exact: true }).isDisabled(), true);
+    await p.getByText(/原型示例，不是解析集群的实时队列/).waitFor();
+    await shot("not-connected");
+  });
+  await run("upload", "narrow-layout", async ({ p, go, shot }) => {
+    await go("/upload");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+  });
+  await run("upload", "utf8-read-integrity", async ({ p, go, shot }) => {
+    await go("/upload");
+    await p.locator("input[type=file]").setInputFiles({
+      name: "broken.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from([255, 254, 253]),
+    });
+    await p.getByRole("status").filter({ hasText: "文件读取失败" }).waitFor();
+    assert.equal(await p.getByPlaceholder(/粘贴正文/).inputValue(), "");
+    const valid = "有效 UTF-8 中的替代字符 � 应原样保留。".repeat(3);
+    await p
+      .locator("input[type=file]")
+      .setInputFiles({ name: "valid.txt", mimeType: "text/plain", buffer: Buffer.from(valid) });
+    await p.waitForFunction((text) => document.querySelector("textarea").value === text, valid);
+    await p.evaluate(() => {
+      const d = new DataTransfer();
+      d.items.add(new File(["first synthetic text"], "first.txt", { type: "text/plain" }));
+      d.items.add(new File(["second synthetic text"], "second.txt", { type: "text/plain" }));
+      document
+        .querySelector(".drop")
+        .dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: d }));
+    });
+    await p.getByRole("status").filter({ hasText: "当前仅支持单文件" }).waitFor();
+    assert.equal(await p.getByPlaceholder(/粘贴正文/).inputValue(), valid);
+    await shot("utf8");
+  });
 } finally {
   await browser.close();
 }
