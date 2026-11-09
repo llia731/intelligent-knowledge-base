@@ -33,3 +33,7 @@
 ## 最终控制台独立诊断
 
 [无效边界夹具的6/7严格复现与7/7修复](autonomous-users-fixture-diagnostic.md)。未修改UsersPage业务代码，全部边界和原77断言保留；最终153项将严格重跑。
+
+## 最终累积确认
+
+受测源码 `a0c06167405f018881c1010139e6efb205a60647`：类型检查、开发构建及最终原77+新增76共153/153通过，已覆盖本页和相关历史回归。此前中间截图与失败归档不改写；[本页最终原型/React图](autonomous-20261109-final-users-comparison.png)与[最新全量报告](autonomous-final-report.md)为当前结论。界面可人工复核，不代表生产业务或B04完成。

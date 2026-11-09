@@ -1,3 +1,13 @@
+# 自主进度
+
+## 当前恢复点（最终验收，2026-11-09）
+
+受测源码 `a0c06167405f018881c1010139e6efb205a60647`；TypeScript/开发构建退出0；原77+新增76=153/153浏览器通过；14页同条件原型/React截图完成。12页独立阶段提交、3个行盒补充、夹具检查与角色顺序补充提交见[最终报告](autonomous-final-report.md)。此前原始77证据不变。界面与本地演示阶段可人工复核，生产业务及B04仍未完成。
+
+下一步仅处理[人工决策与业务待办](autonomous-decisions.md)；恢复工作先核对当前Git HEAD与冻结源码哈希，不重复同轮检索/知识管理视觉修复，不删除旧证据。[最终截图及全部回归](autonomous-final-report.md#可下载的最终证据)。
+
+## 既有阶段记录（按当时状态保留）
+
 # 自主开发进度
 
 日期：2026-11-09（Asia/Tokyo）。同一分支 `feat/modao-search-visual-phase1`、同一 Draft PR #16，base 保持 `feat/modao-library-visual-phase1`。

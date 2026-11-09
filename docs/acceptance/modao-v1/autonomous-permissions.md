@@ -23,3 +23,7 @@
 ## 可追溯性
 
 本页提交可用 `git log -- docs/acceptance/modao-v1/autonomous-permissions.md` 查找；包中 provenance 保存受测工作树每个源码 SHA256 与父 HEAD `15e8f02a7ebcfe2330b4e96e5a4e0bceaf236d1f`，不把父提交误称为已包含未提交修改。commands.json 记录实际命令、退出码，stdout 与 trace 原样保留。
+
+## 最终累积确认
+
+受测源码 `a0c06167405f018881c1010139e6efb205a60647`：类型检查、开发构建及最终原77+新增76共153/153通过，已覆盖本页和相关历史回归。此前中间截图与失败归档不改写；[本页最终原型/React图](autonomous-20261109-final-permissions-comparison.png)与[最新全量报告](autonomous-final-report.md)为当前结论。界面可人工复核，不代表生产业务或B04完成。

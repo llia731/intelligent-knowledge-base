@@ -1,0 +1,27 @@
+[
+  {
+    "file": "autonomous-20261109-final-core53.zip",
+    "bytes": 68241445,
+    "sha256": "ace1f60fa732a074283dd86307f4893bc1eb99b0e1249bc5f2fc1dbe509068c9"
+  },
+  {
+    "file": "autonomous-20261109-final-search24.zip",
+    "bytes": 31828259,
+    "sha256": "048a8af53261414612cad0e7cf4ebb2dab66035cf1a8167b8e0efa71804e3982"
+  },
+  {
+    "file": "autonomous-20261109-final-new32.zip",
+    "bytes": 23709304,
+    "sha256": "54229bc2bf2c87a03f99d296d48055c0feda2cda8a5faf01492bae8174e78236"
+  },
+  {
+    "file": "autonomous-20261109-final-new44.zip",
+    "bytes": 36052255,
+    "sha256": "1e599d89fd78ef690e4985d057f7fc7786685a12300950dfe42ca21b9f59b622"
+  },
+  {
+    "file": "autonomous-20261109-final-visual.zip",
+    "bytes": 19063473,
+    "sha256": "f28c8a373bc30309d2605fa81d4aa199de9194ecb37fef95384303cab711b431"
+  }
+]

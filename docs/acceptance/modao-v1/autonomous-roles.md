@@ -33,3 +33,7 @@
 ![原始顺序、原型与修正后](autonomous-20261109-roles-order-comparison.png)
 
 [原图、原型CID顺序、5/6失败与6/6复测trace/日志](autonomous-20261109-roles-order-evidence.zip)。原有阶段ZIP与第一轮最终截图均保留，未用新图覆盖原始证据。
+
+## 最终累积确认
+
+受测源码 `a0c06167405f018881c1010139e6efb205a60647`：类型检查、开发构建及最终原77+新增76共153/153通过，已覆盖本页和相关历史回归。此前中间截图与失败归档不改写；[本页最终原型/React图](autonomous-20261109-final-roles-comparison.png)与[最新全量报告](autonomous-final-report.md)为当前结论。界面可人工复核，不代表生产业务或B04完成。

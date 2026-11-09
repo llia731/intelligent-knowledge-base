@@ -7,3 +7,5 @@
 [下载原始6/7失败、7/7复测、首轮153结果与受影响原图/trace](autonomous-20261109-users-fixture-diagnostic.zip)。首轮所有原始文件另保留于工作区 `/workspace/work/autonomous-20261109/final-run1`，归档有全文件SHA清单，没有删除或覆盖。此诊断提交后重新完整执行153项，最终结论以最终报告为准。
 
 实际外部阻断为fonts.googleapis.com/css2和grok.com/grok-app-builder/extensions.js；第一轮各267次，共534条外部请求失败，另4条React警告单独分类。不能把Grok扩展脚本称为真实模型服务已接通或未接通的直接证据。
+
+最终确认：源码 `a0c06167405f018881c1010139e6efb205a60647` 已在React警告断言和角色顺序断言生效后完整通过153/153；[最终报告](autonomous-final-report.md)。

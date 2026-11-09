@@ -21,3 +21,7 @@
 ## 可追溯性
 
 每个源码与脚本的受测 SHA256、归档时 HEAD、原 ZIP SHA、旧 77 与权限/查询/store 文件未修改证明见 provenance.json。该报告所在的阶段 Commit 由 `git log -- docs/acceptance/modao-v1/autonomous-dashboard.md` 定位。commands.json 记录实际命令/工作目录/退出码；包内源码快照与 raw PNG/trace 可独立审查。
+
+## 最终累积确认
+
+受测源码 `a0c06167405f018881c1010139e6efb205a60647`：类型检查、开发构建及最终原77+新增76共153/153通过，已覆盖本页和相关历史回归。此前中间截图与失败归档不改写；[本页最终原型/React图](autonomous-20261109-final-dashboard-comparison.png)与[最新全量报告](autonomous-final-report.md)为当前结论。界面可人工复核，不代表生产业务或B04完成。
