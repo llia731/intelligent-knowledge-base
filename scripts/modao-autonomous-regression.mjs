@@ -1367,6 +1367,90 @@ try {
     await waitForAppReady(p);
     assert.equal(await p.locator(".review-page").count(), 0);
   });
+  await run("dashboard", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/admin");
+    for (const [cls, x, y, w, h] of [
+      [".dashboard-stats", 445, 168, 1280, 122],
+      [".dashboard-middle", 445, 314, 1280, 350],
+      [".dashboard-feed", 445, 688, 1280, 342],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      for (const [key, v] of Object.entries({ x, y, width: w, height: h }))
+        assert.ok(Math.abs(b[key] - v) < 0.03, `${cls}.${key} ${b[key]} != ${v}`);
+    }
+    assert.equal(await p.locator(".dashboard-feed li").count(), 4);
+    assert.equal((await p.locator(".dashboard-empty-trend span").first().boundingBox()).y, 624);
+    await shot("layout");
+  });
+  await run("dashboard", "local-zero-and-refresh", async ({ p, go, shot }) => {
+    await go("/admin");
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.reviews = d.state.reviews.map((x) => ({ ...x, status: "passed" }));
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".dashboard-stats article").last().locator(".v").innerText(), "0");
+    assert.equal(
+      await p
+        .locator(".dashboard-stats article")
+        .last()
+        .locator(".dashboard-data-label")
+        .innerText(),
+      "本地",
+    );
+    await shot("zero");
+  });
+  await run("dashboard", "real-navigation-and-boundaries", async ({ p, go, shot }) => {
+    await go("/admin");
+    assert.equal(await p.getByLabel("趋势时间范围").isDisabled(), true);
+    assert.equal(
+      await p
+        .locator(
+          ".dashboard-empty-trend polyline,.dashboard-empty-trend canvas,.dashboard-empty-trend svg",
+        )
+        .count(),
+      0,
+    );
+    assert.equal(await p.locator(".dashboard-data-label").filter({ hasText: "示例" }).count(), 3);
+    for (const [to, label] of [
+      ["/admin/users", "新增用户"],
+      ["/admin/config", "新增知识源"],
+      ["/admin/review", "内容审核"],
+      ["/admin/keys", "创建 API 密钥"],
+    ]) {
+      await p
+        .locator(".dashboard-quick")
+        .getByRole("link", { name: new RegExp(label) })
+        .click();
+      await waitForAppReady(p);
+      assert.equal(new URL(p.url()).pathname, to);
+      await go("/admin");
+    }
+    await shot("honest-empty-trend");
+  });
+  await run("dashboard", "narrow-and-denial", async ({ p, go, shot }) => {
+    await go("/admin");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      d.state.grants["普通用户"] = d.state.grants["普通用户"].filter((x) => x !== "总览仪表盘");
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".dashboard-page").count(), 0);
+  });
 } finally {
   await browser.close();
 }
