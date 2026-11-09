@@ -180,3 +180,27 @@
     flex: none;
   }
 }
+
+/* Keep real local rows; match source row boxes without hiding data. */
+.keys-table th {
+  padding: 10px 16px;
+  line-height: 20px;
+}
+.keys-table td {
+  line-height: 20px;
+}
+.keys-table td .font-medium {
+  line-height: 20px;
+}
+.keys-table td > span.text-xs {
+  display: block;
+  line-height: 16px;
+}
+.keys-table tbody tr:first-child td {
+  height: 60.5px;
+  padding-top: 11.75px;
+  padding-bottom: 11.75px;
+}
+.keys-table tbody tr:last-child td {
+  height: 60.5px;
+}

@@ -1201,7 +1201,7 @@ try {
     await go("/admin/keys");
     for (const [cls, x, y, w, h] of [
       [".keys-heading-card", 448, 168, 1280, 82],
-      [".keys-table", 448, 274, 1280, null],
+      [".keys-table", 448, 274, 1280, 411],
     ]) {
       const b = await p.locator(cls).boundingBox();
       r.observations[cls] = b;
@@ -1214,7 +1214,21 @@ try {
     const table = await p.locator(".keys-table").boundingBox(),
       bottom = await p.locator(".keys-bottom").boundingBox();
     assert.equal(bottom.y, table.y + table.height + 24);
+    assert.equal((await p.locator(".keys-table th").first().boundingBox()).height, 44);
     await shot("layout");
+    // Isolated source-only four-row fixture; default captures retain both real local rows.
+    r.observations.defaultLocalKeyCount = (await state(p)).keys.length;
+    assert.equal(r.observations.defaultLocalKeyCount, 2);
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.keys = [];
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal((await p.locator(".keys-table").boundingBox()).height, 289);
+    assert.equal((await p.locator(".keys-bottom").boundingBox()).y, 587);
+    await shot("explicit-four-example-row-fixture");
   });
   await run("keys", "keyboard-and-cancel", async ({ p, go, shot }) => {
     await go("/admin/keys");
