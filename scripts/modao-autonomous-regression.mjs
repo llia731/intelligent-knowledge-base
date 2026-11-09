@@ -1286,6 +1286,87 @@ try {
     await waitForAppReady(p);
     assert.equal(await p.locator(".keys-page").count(), 0);
   });
+  await run("review", "source-layout-and-truth", async ({ p, go, shot, r }) => {
+    await go("/admin/review");
+    const b = await p.locator(".review-main").boundingBox();
+    r.observations.main = b;
+    assert.equal(b.x, 448);
+    assert.equal(b.y, 168);
+    assert.equal(b.width, 1280);
+    assert.equal(await p.locator(".review-example").count(), 4);
+    assert.equal(await p.locator(".review-example button:disabled").count(), 8);
+    assert.equal(await p.locator(".review-rules article").count(), 4);
+    assert.equal(
+      await p.locator(".review-real").count(),
+      (await state(p)).reviews.filter((x) => x.status === "open").length,
+    );
+    await shot("layout");
+  });
+  await run("review", "query-and-example-risk", async ({ p, go, shot }) => {
+    await go("/admin/review");
+    await p.getByRole("textbox", { name: "搜索审核内容", exact: true }).fill("陈志强");
+    assert.equal(await p.locator(".review-example").count(), 1);
+    assert.equal(await p.locator(".review-real").count(), 0);
+    await p.getByRole("textbox", { name: "搜索审核内容", exact: true }).fill("");
+    await p.getByLabel("原型示例风险").selectOption("政治敏感");
+    assert.equal(await p.locator(".review-example").count(), 1);
+    assert.equal(await p.locator(".review-real").count(), 1);
+    await shot("separate-risk-boundary");
+  });
+  await run("review", "selection-isolation", async ({ p, go, shot }) => {
+    await go("/admin/review");
+    const initial = await state(p);
+    await p.locator(".review-real").first().getByRole("checkbox").check();
+    assert.equal(
+      await p.getByRole("button", { name: "批量通过", exact: true }).isDisabled(),
+      false,
+    );
+    await p.getByRole("button", { name: /^已通过/ }).click();
+    assert.equal(await p.getByRole("button", { name: "批量通过", exact: true }).isDisabled(), true);
+    assert.equal(await p.getByRole("button", { name: "批量拒绝", exact: true }).isDisabled(), true);
+    await p.getByRole("button", { name: /^待审核/ }).click();
+    assert.equal(await p.locator(".review-real").first().getByRole("checkbox").isChecked(), false);
+    assert.deepEqual((await state(p)).reviews, initial.reviews);
+    await p.locator(".review-real").first().getByRole("checkbox").check();
+    await p.getByRole("textbox", { name: "搜索审核内容", exact: true }).fill("不会匹配");
+    assert.equal(await p.getByRole("button", { name: "批量通过", exact: true }).isDisabled(), true);
+    assert.deepEqual((await state(p)).reviews, initial.reviews);
+    await shot("selection-cleared");
+  });
+  await run("review", "batch-status-refresh", async ({ p, go, shot }) => {
+    await go("/admin/review");
+    await p.locator(".review-real").first().getByRole("checkbox").check();
+    await p.getByRole("button", { name: "批量拒绝", exact: true }).click();
+    assert.equal((await state(p)).reviews[0].status, "rejected");
+    assert.equal(await p.getByRole("button", { name: "批量拒绝", exact: true }).isDisabled(), true);
+    await p.getByRole("button", { name: /^已拒绝/ }).click();
+    assert.equal(await p.locator(".review-real").getByRole("checkbox").count(), 0);
+    assert.equal(await p.locator(".review-real").getByText("待处理", { exact: true }).count(), 0);
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal((await state(p)).reviews[0].status, "rejected");
+    await shot("persisted");
+  });
+  await run("review", "narrow-and-denial", async ({ p, go, shot }) => {
+    await go("/admin/review");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      d.state.grants["普通用户"] = d.state.grants["普通用户"].filter((x) => x !== "内容审核");
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".review-page").count(), 0);
+  });
 } finally {
   await browser.close();
 }

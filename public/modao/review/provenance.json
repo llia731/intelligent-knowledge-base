@@ -1,0 +1,106 @@
+{
+  "prototypeZipSha256": "8c585bc0e158a22603410dc2578bf6fe9b6e6207285b124dd4eaf45c0646603b",
+  "captureGeometrySha256": "76e1f2e3d5a05071adab74d3d93054bd734656fb189c60c5dabc33cd86c8d0fc",
+  "assets": [
+    {
+      "file": "search.svg",
+      "cid": "/wbVY7SyJIGxpoR1i/wicVY7NxVY7Nyf4smQHx01",
+      "rect": {
+        "x": 481,
+        "y": 264,
+        "width": 16,
+        "height": 16,
+        "top": 264,
+        "right": 497,
+        "bottom": 280,
+        "left": 481
+      },
+      "sourceSvgSha256": "7e017e833f8312a74eb8ac0fcf09b9439a2796b593daf1435c11701b3b2a5e4f",
+      "sha256": "244d465caf6697094691e188a8e36d660af5954d7767efa691958d9e385fb2ba",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "3e926cdacf6fde63e94d2f442102cce655d78c0f17d56bc3caa5bdc8397d2214",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    },
+    {
+      "file": "rule-0.svg",
+      "cid": "/wbVY7SyJIGxpoR1i/wicVY7NxVY7Nyf4qzHxuC",
+      "rect": {
+        "x": 482,
+        "y": 883,
+        "width": 16,
+        "height": 16,
+        "top": 883,
+        "right": 498,
+        "bottom": 899,
+        "left": 482
+      },
+      "sourceSvgSha256": "ac195d944b71f791b6f7ba6d71790d3eb7d423ee749024f3844b6fef9d7e8d9d",
+      "sha256": "a102fea01303c8219f908542250ae9a31bc3598dfc0381c21d36bd68d3176243",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "44bd2700d0c330712ac9dc9e04fabeba1b54575636d83472472c251c63759a4d",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    },
+    {
+      "file": "rule-1.svg",
+      "cid": "/wbVY7SyJIGxpoR1i/wicVY7NxVY7Nyf4EyQlstH",
+      "rect": {
+        "x": 795.5,
+        "y": 883,
+        "width": 16,
+        "height": 16,
+        "top": 883,
+        "right": 811.5,
+        "bottom": 899,
+        "left": 795.5
+      },
+      "sourceSvgSha256": "78dfede8a8752ef203492e607636950a0541c9ea889bb7566d382947cda8a4dc",
+      "sha256": "7df41b35b3c24fa3ca3074e81afe54331493370b9b8671978ad148119d2e11ab",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "1a10f044dd1b090bea5f7e4e974e6ef99a50ab264a9c9446618e2c77e03c7780",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    },
+    {
+      "file": "rule-2.svg",
+      "cid": "/wbVY7SyJIGxpoR1i/wicVY7NxVY7Nyf4I2j5GOu",
+      "rect": {
+        "x": 1109,
+        "y": 883,
+        "width": 16,
+        "height": 16,
+        "top": 883,
+        "right": 1125,
+        "bottom": 899,
+        "left": 1109
+      },
+      "sourceSvgSha256": "91cd009db4a82d5c8f7fc8a4eea1677e65509239b917b11222c1f271c30bba7b",
+      "sha256": "13c3b9657548c773f2fa1c6ba2732c3cb908f633d6bf4a3cb29debbf91a983cf",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "6d6f08b507c23b68816cdf2d2c2f503fa4e3faf0d079e2f549c47f4aceb66849",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    },
+    {
+      "file": "rule-3.svg",
+      "cid": "/wbVY7SyJIGxpoR1i/wicVY7NxVY7Nyf4Nz0BmsK",
+      "rect": {
+        "x": 1422.5,
+        "y": 883,
+        "width": 16,
+        "height": 16,
+        "top": 883,
+        "right": 1438.5,
+        "bottom": 899,
+        "left": 1422.5
+      },
+      "sourceSvgSha256": "a5c0f3d21b67648c2f7476e1ae98d8e52a0da1f6a8a6b47e073520d84b007466",
+      "sha256": "50d98fb2d3726871685502f72327895236e8fc98cfa3bb7801ce9ae2aa65c75d",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "4005730efcebe5985e9dfbd2eea4678706ea15a31daaeaa954e64514e02ee0fb",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    }
+  ]
+}

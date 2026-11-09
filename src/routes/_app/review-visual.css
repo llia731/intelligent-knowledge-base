@@ -1,0 +1,199 @@
+.review-page {
+  margin-top: -4px;
+}
+.review-page .page-h {
+  font-weight: 700;
+}
+.review-main {
+  margin-top: 24px;
+  padding: 20px;
+}
+.review-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 49px;
+  border-bottom: 1px solid #dce1eb;
+  padding-bottom: 16px;
+}
+.review-tabs > .btn {
+  height: 32px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.review-count-note {
+  font-size: 10px;
+  color: #8b97a8;
+  margin-left: 12px;
+}
+.review-filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+.review-search {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 384px;
+  height: 36px;
+  border: 1px solid #dce1eb;
+  border-radius: 12px;
+  background: #f8f9fb;
+  margin-right: auto;
+}
+.review-search input {
+  width: 100%;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  outline: none;
+  padding: 0 12px 0 30px;
+}
+.review-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  mask: var(--review-icon) center/contain no-repeat;
+  vertical-align: -3px;
+  margin-right: 8px;
+}
+.review-search-icon {
+  --review-icon: url("/modao/review/search.svg");
+  position: absolute;
+  left: 11px;
+  color: #4a5568;
+}
+.review-filters > .select {
+  width: 120px !important;
+  height: 36px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.review-filters > .btn {
+  height: 36px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.review-items {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+.review-real,
+.review-example {
+  border: 1px solid #dce1eb;
+  background: #f8f9fb;
+  border-radius: 12px;
+  padding: 16px;
+  position: relative;
+}
+.review-example {
+  min-height: 106px;
+  padding-right: 86px;
+}
+.review-example .tag {
+  padding: 0 8px;
+  font-size: 12px;
+  color: #0d1117;
+  background: none;
+}
+.review-example h3 {
+  margin-top: 4px;
+}
+.review-example > p {
+  line-height: 18px;
+}
+.review-example-note {
+  font-size: 9px;
+  color: #8b97a8;
+  position: absolute;
+  right: 80px;
+  bottom: 8px;
+}
+.review-example-actions {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.review-example-actions .btn {
+  height: 32px;
+  font-size: 12px;
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.review-example-actions .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.review-rules {
+  margin-top: 24px;
+  padding: 20px;
+}
+.review-rules > .grid {
+  gap: 16px;
+  margin-top: 16px;
+}
+.review-rules article {
+  border: 1px solid #dce1eb;
+  border-radius: 12px;
+  min-height: 70px;
+  padding: 12px;
+}
+.review-rules article p:first-child {
+  margin-bottom: 8px;
+}
+.review-rule-0 {
+  --review-icon: url("/modao/review/rule-0.svg");
+}
+.review-rule-1 {
+  --review-icon: url("/modao/review/rule-1.svg");
+}
+.review-rule-2 {
+  --review-icon: url("/modao/review/rule-2.svg");
+}
+.review-rule-3 {
+  --review-icon: url("/modao/review/rule-3.svg");
+}
+.review-rules > .note {
+  font-size: 10px;
+}
+@media (max-width: 1100px) {
+  .review-filters {
+    flex-wrap: wrap;
+  }
+  .review-search {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .review-tabs {
+    flex-wrap: wrap;
+  }
+  .review-count-note {
+    margin-left: 0;
+  }
+}
+@media (max-width: 500px) {
+  .review-filters > .select {
+    width: 100% !important;
+  }
+  .review-example {
+    padding-right: 16px;
+    padding-bottom: 60px;
+  }
+  .review-example-actions {
+    position: static;
+    display: flex;
+    margin-top: 10px;
+  }
+  .review-example-note {
+    right: 16px;
+    bottom: 8px;
+  }
+}
