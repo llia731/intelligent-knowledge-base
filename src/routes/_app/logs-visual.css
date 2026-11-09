@@ -1,0 +1,246 @@
+.logs-page {
+  margin-top: -4px;
+}
+.logs-page .page-h {
+  font-weight: 700;
+}
+.logs-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  margin-top: 24px;
+  min-height: 78px;
+}
+.logs-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: #f8f9fb;
+  width: 256px;
+  flex: none;
+  height: 36px;
+  color: #4a5568;
+}
+.logs-search input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 14px;
+}
+.logs-filters > .select {
+  width: 120px;
+  flex: none;
+  height: 36px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.logs-dates {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  min-width: 0;
+}
+.logs-dates > .field {
+  width: 190px;
+  min-width: 0;
+  flex: none;
+  height: 36px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.logs-dates > span {
+  font-size: 12px;
+  color: #4a5568;
+}
+.logs-export {
+  height: 36px;
+  flex: none;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.logs-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  mask: var(--logs-icon) center/contain no-repeat;
+}
+.logs-icon-search {
+  --logs-icon: url("/modao/logs/search.svg");
+}
+.logs-icon-export {
+  --logs-icon: url("/modao/logs/export.svg");
+}
+.logs-table-card {
+  margin-top: 24px;
+  min-width: 0;
+  overflow: hidden;
+}
+.logs-table-scroll {
+  overflow: auto;
+}
+.logs-table-card .table {
+  table-layout: fixed;
+  width: 100%;
+  font-size: 12px;
+}
+.logs-table-card th {
+  height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #4a5568;
+}
+.logs-table-card td {
+  height: 45px;
+  padding: 12px 16px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.logs-level {
+  font-size: 12px;
+  color: #0d1117;
+}
+.logs-source-label {
+  font-size: 9px;
+  color: #8b97a8;
+  margin-left: 8px;
+}
+.logs-pager {
+  height: 56px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--m-line);
+}
+.logs-pager .btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.logs-boundary {
+  margin-top: 12px;
+  line-height: 20px;
+}
+.logs-invalid {
+  margin-top: 8px;
+  color: #e11d48;
+}
+.logs-export-status {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 45;
+  background: white;
+  border: 1px solid var(--m-line);
+  box-shadow: 0 8px 30px #0d111722;
+  border-radius: 12px;
+  padding: 16px;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  font-size: 12px;
+  line-height: 20px;
+}
+@media (max-width: 1450px) {
+  .logs-filters {
+    flex-wrap: wrap;
+  }
+  .logs-dates {
+    margin-left: 0;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .logs-dates > .field {
+    flex: 1;
+    width: 170px;
+    max-width: 190px;
+  }
+}
+@media (max-width: 1000px) {
+  .logs-search {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .logs-filters > .select {
+    flex: 1;
+    min-width: 0;
+  }
+  .logs-dates {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .logs-dates > .field {
+    width: 100%;
+    max-width: none;
+  }
+  .logs-table-card .table {
+    min-width: 900px;
+  }
+}
+/* Small provenance badges must not increase the row line box. */
+.logs-source-label {
+  display: inline-block;
+  height: 12px;
+  line-height: 12px;
+  vertical-align: middle;
+}
+.logs-table-card .table tr:last-child td {
+  border-bottom: 1px solid #f0f2f5;
+}
+.logs-table-card td:first-child {
+  color: #4a5568;
+}
+.logs-search {
+  position: relative;
+  padding: 0;
+  gap: 0;
+}
+.logs-search > .logs-icon {
+  position: absolute;
+  left: 11px;
+  top: 9px;
+}
+.logs-search input {
+  height: 34px;
+  padding: 0 8px;
+}
+.logs-filters {
+  padding-right: 18px;
+}
+.logs-dates > .field {
+  width: 188px;
+}
+.logs-dates > span {
+  font-size: 14px;
+}
+.logs-export {
+  width: 75px;
+  gap: 8px;
+}
+@media (max-width: 1000px) {
+  .logs-dates > .field {
+    width: 100%;
+  }
+}
+.logs-table-card .table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.logs-pager {
+  border-top: 0;
+}
+.logs-search input {
+  padding-left: 32px;
+}

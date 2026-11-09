@@ -627,6 +627,173 @@ try {
     assert.equal(await p.getByPlaceholder(/粘贴正文/).inputValue(), valid);
     await shot("utf8");
   });
+  async function logsFixture(p, n = 9, custom) {
+    await p.evaluate(
+      ({ n, custom }) => {
+        const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+        d.state.logs = Array.from({ length: n }, (_, i) => ({
+          id: "log-fixture-" + i,
+          actor: i === n - 1 ? "UniqueLogActor" : "SyntheticLogActor",
+          action: "LogBoundary",
+          target: custom?.target || "record " + String(i).padStart(2, "0"),
+          result: "Synthetic local event",
+          createdAt: "2026-11-09T10:" + String(i).padStart(2, "0") + ":00Z",
+          ...(custom?.actor ? { actor: custom.actor } : {}),
+        }));
+        localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+      },
+      { n, custom },
+    );
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    await p.getByLabel("日志搜索", { exact: true }).fill("LogBoundary");
+  }
+  await run("logs", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/admin/logs");
+    for (const [cls, x, y, w, h] of [
+      [".logs-filters", 448, 168, 1280, 78],
+      [".logs-table-card", 448, 270, 1280, 462],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      assert.deepEqual(b, { x, y, width: w, height: h });
+    }
+    const caret = await p
+      .getByLabel("日志搜索", { exact: true })
+      .evaluate((e) => e.getBoundingClientRect().x + parseFloat(getComputedStyle(e).paddingLeft));
+    const glyph = await p.locator(".logs-icon-search").boundingBox();
+    assert.ok(caret >= glyph.x + glyph.width + 4, "Typed query must clear the search icon");
+    await shot("layout");
+  });
+  await run("logs", "real-pages-and-reset", async ({ p, go, r, shot }) => {
+    await go("/admin/logs");
+    await logsFixture(p);
+    assert.equal(await p.locator("tbody tr").count(), 8);
+    assert.equal(await p.getByRole("button", { name: "上一页", exact: true }).isDisabled(), true);
+    await p.getByRole("button", { name: "下一页", exact: true }).click();
+    assert.equal(await p.locator("tbody tr").count(), 1);
+    assert.match(await p.locator("tbody").innerText(), /record 08/);
+    assert.equal(await p.getByRole("button", { name: "下一页", exact: true }).isDisabled(), true);
+    await p.getByLabel("日志搜索", { exact: true }).fill("UniqueLogActor");
+    assert.equal(await p.getByRole("button", { name: "上一页", exact: true }).isDisabled(), true);
+    assert.equal(await p.locator("tbody tr").count(), 1);
+    await p.getByLabel("日志搜索", { exact: true }).fill("NoSuchSyntheticEvent");
+    await p.getByText("没有匹配的本地或示例日志", { exact: true }).waitFor();
+    assert.equal(
+      await p.getByRole("button", { name: "导出当前页", exact: true }).isDisabled(),
+      true,
+    );
+    r.observations.pages = [8, 1];
+    await shot("empty");
+  });
+  await run("logs", "level-module-filter", async ({ p, go, shot }) => {
+    await go("/admin/logs");
+    await p.getByLabel("级别", { exact: true }).selectOption("WARN");
+    await p.getByLabel("模块", { exact: true }).selectOption("api-gateway");
+    assert.equal(await p.locator("tbody tr").count(), 1);
+    assert.match(await p.locator("tbody").innerText(), /速率限制/);
+    await p.getByLabel("模块", { exact: true }).selectOption("auth");
+    await p.getByText("没有匹配的本地或示例日志", { exact: true }).waitFor();
+    await p.getByLabel("级别", { exact: true }).selectOption("INFO");
+    assert.equal(await p.locator("tbody tr").count(), 2);
+    await shot("filters");
+  });
+  await run("logs", "date-boundaries", async ({ p, go, shot }) => {
+    await go("/admin/logs");
+    await p.getByLabel("开始时间", { exact: true }).fill("2026-09-15T10:20");
+    await p.getByLabel("结束时间", { exact: true }).fill("2026-09-15T10:22");
+    assert.equal(await p.locator("tbody tr").count(), 1);
+    assert.match(await p.locator("tbody").innerText(), /10:21:05/);
+    await p.getByLabel("结束时间", { exact: true }).fill("2026-09-15T10:19");
+    await p.getByRole("alert").filter({ hasText: "开始时间不能晚于结束时间" }).waitFor();
+    assert.equal(
+      await p.getByRole("button", { name: "导出当前页", exact: true }).isDisabled(),
+      true,
+    );
+    await p.getByLabel("开始时间", { exact: true }).fill("");
+    await p.getByLabel("结束时间", { exact: true }).fill("");
+    assert.equal(
+      await p.getByRole("button", { name: "导出当前页", exact: true }).isDisabled(),
+      false,
+    );
+    await shot("dates");
+  });
+  await run("logs", "native-tsv-download", async ({ p, go, r, shot }) => {
+    await go("/admin/logs");
+    await logsFixture(p);
+    await p.getByRole("button", { name: "下一页", exact: true }).click();
+    await p.evaluate(() =>
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: async () => {
+          throw new Error("Clipboard must not masquerade as export");
+        },
+      }),
+    );
+    const waiting = p.waitForEvent("download");
+    await p.getByRole("button", { name: "导出当前页", exact: true }).click();
+    const download = await waiting;
+    await download.saveAs(path.join(out, "current-page.tsv"));
+    const text = await fs.readFile(path.join(out, "current-page.tsv"), "utf8");
+    assert.equal(text.charCodeAt(0), 0xfeff);
+    assert.match(text, /record 08/);
+    assert.doesNotMatch(text, /record 00/);
+    assert.match(text, /本地演示记录/);
+    assert.equal(text.trim().split(/\r?\n/).length, 2);
+    assert.match(download.suggestedFilename(), /第2页\.tsv$/);
+    r.observations.file = download.suggestedFilename();
+    await shot("download");
+  });
+  await run("logs", "tsv-cell-escaping", async ({ p, go, shot }) => {
+    await go("/admin/logs");
+    await logsFixture(p, 1, { actor: "=SUM(1,1)", target: 'part\twith "quote"\nnext' });
+    const waiting = p.waitForEvent("download");
+    await p.getByRole("button", { name: "导出当前页", exact: true }).click();
+    const d = await waiting;
+    await d.saveAs(path.join(out, "escaped-cells.tsv"));
+    const text = await fs.readFile(path.join(out, "escaped-cells.tsv"), "utf8");
+    assert.ok(text.includes("'=SUM(1,1)"));
+    assert.ok(text.includes('"LogBoundary：part\twith ""quote""\nnext"'));
+    await shot("escaped");
+  });
+  await run("logs", "download-error-no-success", async ({ p, go, shot }) => {
+    await go("/admin/logs");
+    let downloads = 0;
+    p.on("download", () => downloads++);
+    await p.evaluate(() => {
+      URL.createObjectURL = () => {
+        throw Error("Synthetic Blob failure");
+      };
+    });
+    await p.getByRole("button", { name: "导出当前页", exact: true }).click();
+    await p.getByRole("alert").filter({ hasText: "导出失败" }).waitFor();
+    assert.equal(downloads, 0);
+    assert.equal(await p.getByRole("status").filter({ hasText: "已请求浏览器下载" }).count(), 0);
+    await shot("failed");
+  });
+  await run("logs", "provenance-and-narrow-denial", async ({ p, go, shot }) => {
+    await go("/admin/logs");
+    await p.getByLabel("模块", { exact: true }).selectOption("auth");
+    assert.equal(await p.locator('tr[data-source="原型示例"]').count(), 2);
+    await p.getByText(/不是采集到的服务器日志/).waitFor();
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      d.state.grants["普通用户"] = d.state.grants["普通用户"].filter((x) => x !== "系统日志");
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".logs-page").count(), 0);
+  });
 } finally {
   await browser.close();
 }
