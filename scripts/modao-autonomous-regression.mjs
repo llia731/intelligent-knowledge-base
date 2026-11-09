@@ -1054,6 +1054,146 @@ try {
     await waitForAppReady(p);
     assert.equal(await p.locator(".config-page").count(), 0);
   });
+  await run("users", "source-layout", async ({ p, go, shot, r }) => {
+    await go("/admin/users");
+    for (const [cls, x, y, w, h] of [
+      [".users-filters", 448, 168, 1280, 78],
+      [".users-table", 448, 270, 1280, null],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      assert.equal(b.x, x);
+      assert.equal(b.y, y);
+      assert.equal(b.width, w);
+      if (h) assert.equal(b.height, h);
+    }
+    assert.equal(await p.locator(".users-table tbody tr").count(), 5);
+    await shot("layout");
+  });
+  await run("users", "filters", async ({ p, go, shot }) => {
+    await go("/admin/users");
+    const s = await state(p);
+    await p.getByRole("textbox", { name: "搜索用户", exact: true }).fill(s.users[0].email);
+    assert.equal(await p.locator(".users-table tbody tr").count(), 1);
+    await p.getByRole("textbox", { name: "搜索用户", exact: true }).fill("不存在的合成用户");
+    await p.getByText("没有匹配的本地用户").waitFor();
+    assert.equal(await p.getByRole("button", { name: "下一页", exact: true }).isDisabled(), true);
+    await p.getByRole("textbox", { name: "搜索用户", exact: true }).fill("");
+    await p.getByLabel("全部角色").selectOption(s.users[0].roleLabel);
+    assert.equal(
+      await p.locator(".users-table tbody tr").count(),
+      s.users.filter((x) => x.roleLabel === s.users[0].roleLabel).length,
+    );
+    await shot("filtered");
+  });
+  await run("users", "create-persist-and-no-auth", async ({ p, go, shot }) => {
+    await go("/admin/users");
+    const before = await state(p);
+    await p.getByRole("button", { name: "新增用户", exact: true }).click();
+    const d = p.getByRole("dialog");
+    await d.getByLabel("姓名", { exact: true }).fill("本地独立验收");
+    await d.getByLabel("邮箱", { exact: true }).fill("local-audit@example.test");
+    await d.getByLabel("部门", { exact: true }).fill("验收部门");
+    await d.getByRole("button", { name: "创建", exact: true }).click();
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    const after = await state(p);
+    assert.equal(after.users.length, before.users.length + 1);
+    assert.equal(after.users[0].email, "local-audit@example.test");
+    assert.deepEqual(after.grants, before.grants);
+    assert.equal(after.accessRole, before.accessRole);
+    await shot("persisted");
+  });
+  await run("users", "dialog-keyboard-cancel", async ({ p, go, shot }) => {
+    await go("/admin/users");
+    const before = (await state(p)).users;
+    await p.getByRole("button", { name: "新增用户", exact: true }).click();
+    const d = p.getByRole("dialog");
+    for (let i = 0; i < 10; i++) {
+      await p.keyboard.press("Tab");
+      assert.equal(await d.evaluate((e) => e.contains(document.activeElement)), true);
+    }
+    await d.getByLabel("姓名", { exact: true }).fill("不能保存的草稿");
+    await p.keyboard.press("Escape");
+    await d.waitFor({ state: "hidden" });
+    await p.waitForFunction(() => document.activeElement?.textContent?.includes("新增用户"));
+    assert.deepEqual((await state(p)).users, before);
+    await p.getByRole("button", { name: "新增用户", exact: true }).click();
+    await p.mouse.click(300, 90);
+    await d.waitFor({ state: "hidden" });
+    assert.deepEqual((await state(p)).users, before);
+    await shot("cancelled");
+  });
+  await run("users", "local-toggle", async ({ p, go, shot }) => {
+    await go("/admin/users");
+    const before = await state(p);
+    const row = p.locator(".users-table tbody tr").first();
+    const enabled = before.users[0].enabled;
+    await row.getByRole("button", { name: enabled ? "禁用" : "启用", exact: true }).click();
+    assert.equal((await state(p)).users[0].enabled, !enabled);
+    assert.deepEqual((await state(p)).grants, before.grants);
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal((await state(p)).users[0].enabled, !enabled);
+    await p
+      .locator(".users-table tbody tr")
+      .first()
+      .getByRole("button", { name: "编辑", exact: true })
+      .click();
+    await p.getByRole("dialog").getByRole("button", { name: "关闭", exact: true }).click();
+    await p.waitForFunction(() => document.activeElement?.textContent === "编辑");
+    await shot("toggled");
+  });
+  await run("users", "pagination-boundaries", async ({ p, go, shot }) => {
+    await go("/admin/users");
+    for (const n of [0, 1, 5, 6, 11]) {
+      await p.evaluate((n) => {
+        const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+        const u = d.state.users[0];
+        d.state.users = Array.from({ length: n }, (_, i) => ({
+          ...u,
+          id: "user-fixture-" + i,
+          name: "边界用户" + i,
+        }));
+        localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+      }, n);
+      await p.reload({ waitUntil: "networkidle" });
+      await waitForAppReady(p);
+      const next = p.getByRole("button", { name: "下一页", exact: true });
+      assert.equal(await next.isDisabled(), n <= 5);
+      assert.equal(await p.getByRole("button", { name: "上一页", exact: true }).isDisabled(), true);
+      if (n > 5) {
+        await next.click();
+        assert.equal(await p.locator(".users-table tbody tr").count(), Math.min(n - 5, 5));
+        await p.getByRole("textbox", { name: "搜索用户", exact: true }).fill("边界用户0");
+        assert.equal(
+          await p.getByRole("button", { name: "上一页", exact: true }).isDisabled(),
+          true,
+        );
+      }
+      await shot("count-" + n);
+    }
+  });
+  await run("users", "narrow-and-denial", async ({ p, go, shot }) => {
+    await go("/admin/users");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      d.state.grants["普通用户"] = d.state.grants["普通用户"].filter((x) => x !== "用户管理");
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".users-page").count(), 0);
+  });
 } finally {
   await browser.close();
 }

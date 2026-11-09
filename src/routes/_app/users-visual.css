@@ -1,0 +1,188 @@
+.users-page {
+  margin-top: -4px;
+}
+.users-page .page-h {
+  font-weight: 700;
+}
+.users-filters {
+  margin-top: 24px;
+  height: 78px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.users-search {
+  width: 384px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 36px;
+  border: 1px solid #dce1eb;
+  background: #f8f9fb;
+  border-radius: 12px;
+  margin-right: auto;
+}
+.users-search input {
+  width: 100%;
+  background: none;
+  border: 0;
+  outline: none;
+  padding: 0 12px 0 30px;
+  font-size: 14px;
+}
+.users-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  mask: var(--users-icon) center/contain no-repeat;
+}
+.users-search-icon {
+  --users-icon: url("/modao/users/search.svg");
+  position: absolute;
+  left: 11px;
+  color: #4a5568;
+}
+.users-add-icon {
+  --users-icon: url("/modao/users/add.svg");
+}
+.users-filters > .select {
+  width: 132px;
+  flex: none;
+  height: 36px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.users-filters > .btn {
+  height: 36px;
+  border-radius: 12px;
+  gap: 8px;
+  font-size: 14px;
+}
+.users-table {
+  margin-top: 24px;
+  overflow: hidden;
+}
+.users-table-scroll {
+  overflow: auto;
+}
+.users-table table {
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+.users-table th {
+  height: 44px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #4a5568;
+}
+.users-table td {
+  height: 61px;
+  padding: 12px 16px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid #dce1eb;
+}
+.users-table th:last-child,
+.users-table td:last-child {
+  text-align: right;
+}
+.users-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.users-identity > .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+  background: transparent;
+  color: #0d1117;
+  flex: none;
+}
+.users-identity > .users-avatar-0 {
+  background: #e8efff;
+  color: #2f6bff;
+}
+.users-identity > .users-avatar-3 {
+  background: #f5f6f8;
+  color: #4a5568;
+}
+.users-action {
+  font-size: 12px;
+  color: #2f6bff;
+}
+.users-action + .users-action {
+  margin-left: 16px;
+  color: #4a5568;
+}
+.users-pager {
+  height: 56px;
+  padding: 12px 16px;
+}
+.users-pager .btn {
+  height: 32px;
+  font-size: 12px;
+  border-radius: 12px;
+}
+.users-empty {
+  text-align: center;
+  color: #4a5568;
+}
+.users-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #0d111766;
+}
+.users-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: white;
+  z-index: 81;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 70px #0d111733;
+}
+.users-modal form > label {
+  display: block;
+  font-size: 14px;
+  margin-top: 16px;
+}
+.users-modal .field {
+  margin-top: 4px;
+}
+@media (max-width: 1100px) {
+  .users-filters {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  .users-search {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .users-filters > .select {
+    flex: 1;
+    min-width: 0;
+  }
+  .users-table table {
+    min-width: 1000px;
+  }
+}
+@media (max-width: 500px) {
+  .users-filters > .btn {
+    width: 100%;
+  }
+}
