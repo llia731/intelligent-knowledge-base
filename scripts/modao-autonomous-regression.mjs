@@ -260,6 +260,174 @@ try {
     assert.equal(await p.locator(".roles-page").count(), 0);
     await shot("denied");
   });
+  async function chatFixture(p) {
+    await p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      s.state.chats = [
+        {
+          id: "synthetic-chat",
+          title: "合成验收会话",
+          favorite: false,
+          createdAt: "2026-11-09T00:00:00Z",
+          messages: [
+            { id: "synthetic-u", role: "user", content: "合成验收问题", citations: [] },
+            {
+              id: "synthetic-a",
+              role: "assistant",
+              content: "Synthetic answer for clipboard regression.",
+              citations: [],
+            },
+          ],
+        },
+      ];
+      s.state.activeChatId = "synthetic-chat";
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(s));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+  }
+  await run("ask", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/ask");
+    for (const [cls, x, y, w, h] of [
+      [".ask-history", 450, 164, 256, 844],
+      [".ask-main", 726, 164, 1004, 844],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      assert.deepEqual(b, { x, y, width: w, height: h });
+    }
+    assert.equal((await p.locator(".ask-header").boundingBox()).height, 56);
+    assert.deepEqual(await p.locator(".ask-composer").boundingBox(), {
+      x: 727,
+      y: 900,
+      width: 1002,
+      height: 107,
+    });
+    assert.deepEqual(await p.locator(".ask-sample-question > span").boundingBox(), {
+      x: 1555,
+      y: 499,
+      width: 144,
+      height: 46.75,
+    });
+    assert.deepEqual(await p.locator(".ask-sample-answer-body").boundingBox(), {
+      x: 795,
+      y: 569.75,
+      width: 904,
+      height: 231.75,
+    });
+    assert.deepEqual(
+      await p
+        .locator(".ask-history")
+        .getByRole("button", { name: /如何申请报销/ })
+        .boundingBox(),
+      { x: 463, y: 270, width: 230, height: 36 },
+    );
+    assert.deepEqual(await p.getByRole("button", { name: "收藏会话", exact: true }).boundingBox(), {
+      x: 463,
+      y: 446,
+      width: 230,
+      height: 16,
+    });
+    await shot("layout");
+  });
+  await run("ask", "empty-model-boundary", async ({ p, go, shot }) => {
+    await go("/ask");
+    const model = p.getByLabel("选择内网生成模型", { exact: true });
+    await p.getByText("暂无可用模型", { exact: true }).waitFor({ state: "attached" });
+    assert.equal(await model.isDisabled(), true);
+    assert.doesNotMatch(await model.innerText(), /GPT|Claude|文心|通义/);
+    assert.equal(await p.getByRole("button", { name: "发送", exact: true }).isDisabled(), true);
+    const before = await state(p);
+    await p.getByRole("button", { name: "公司年假多少天", exact: true }).click();
+    assert.deepEqual((await state(p)).chats, before.chats);
+    assert.deepEqual((await state(p)).traces, before.traces);
+    await shot("unconfigured");
+  });
+  await run("ask", "source-citation-keyboard", async ({ p, go, shot }) => {
+    await go("/ask");
+    const opener = p.getByRole("button", { name: /员工手册 2024.pdf/ });
+    await opener.click();
+    const d = p.getByRole("dialog");
+    await d.waitFor();
+    await p.getByText("原型示例引用，不是知识库切片。", { exact: true }).waitFor();
+    for (let i = 0; i < 6; i++) {
+      await p.keyboard.press("Tab");
+      assert.equal(await d.evaluate((e) => e.contains(document.activeElement)), true);
+    }
+    await shot("reference");
+    await p.keyboard.press("Escape");
+    await d.waitFor({ state: "hidden" });
+    await p.waitForFunction(() =>
+      document.activeElement?.textContent.includes("员工手册 2024.pdf"),
+    );
+  });
+  await run("ask", "local-new-chat", async ({ p, go, shot }) => {
+    await go("/ask");
+    const before = await state(p);
+    await p.getByRole("button", { name: "新对话", exact: true }).click();
+    const after = await state(p);
+    assert.equal(after.chats.length, before.chats.length + 1);
+    const id = after.activeChatId;
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal((await state(p)).activeChatId, id);
+    await shot("new-local");
+  });
+  await run("ask", "favorites-keyboard-persist", async ({ p, go, shot }) => {
+    await go("/ask");
+    await chatFixture(p);
+    const favorite = p.getByRole("button", { name: "收藏会话 合成验收会话", exact: true });
+    await favorite.focus();
+    await p.keyboard.press("Space");
+    assert.equal(await favorite.getAttribute("aria-pressed"), "true");
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal((await state(p)).chats[0].favorite, true);
+    await p.getByRole("button", { name: "收藏会话", exact: true }).click();
+    await p.getByRole("button", { name: "查看全部会话", exact: true }).waitFor();
+    await shot("favorite");
+  });
+  await run("ask", "clipboard-real-and-rejected", async ({ p, c, go, shot }) => {
+    await c.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await go("/ask");
+    await chatFixture(p);
+    await p.getByRole("button", { name: "复制", exact: true }).click();
+    assert.equal(
+      await p.evaluate(() => navigator.clipboard.readText()),
+      "Synthetic answer for clipboard regression.",
+    );
+    await p.getByRole("status").filter({ hasText: "已复制当前回答" }).waitFor();
+    await p.evaluate(() =>
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: async () => {
+          throw new DOMException("Synthetic clipboard rejection", "NotAllowedError");
+        },
+      }),
+    );
+    await p.getByRole("button", { name: "复制", exact: true }).click();
+    await p.getByRole("status").filter({ hasText: "复制失败" }).waitFor();
+    assert.equal(await p.getByRole("status").filter({ hasText: "已复制当前回答" }).count(), 0);
+    await shot("rejected");
+  });
+  await run("ask", "unavailable-tools", async ({ p, go, shot }) => {
+    await go("/ask");
+    for (const name of ["附件", "语音输入", "示例有用", "示例不满意", "示例帮助"])
+      assert.equal(await p.getByRole("button", { name, exact: true }).isDisabled(), true);
+    await p.getByText("以上为原型示例排版，不是本次模型调用。", { exact: true }).waitFor();
+    await shot("no-fake-service");
+  });
+  await run("ask", "narrow-layout", async ({ p, go, shot }) => {
+    await go("/ask");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+  });
 } finally {
   await browser.close();
 }
