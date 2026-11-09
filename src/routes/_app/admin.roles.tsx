@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { NeedPerm } from "@/components/app-shell";
-import { ACCESS_ROLES, type AccessRole, type Perm } from "@/lib/kb/access";
+import { type AccessRole, type Perm } from "@/lib/kb/access";
 import { useKb } from "@/lib/kb/store";
 import "./roles-visual.css";
 
@@ -12,6 +12,15 @@ export const Route = createFileRoute("/_app/admin/roles")({
     </NeedPerm>
   ),
 });
+
+// Prototype display order only; the underlying permission enum and grant model stay unchanged.
+const ROLE_DISPLAY_ORDER: AccessRole[] = [
+  "系统管理员",
+  "知识库管理员",
+  "内容审核员",
+  "开发者",
+  "普通用户",
+];
 
 const MODULES: { label: string; perm: Perm }[] = [
   { label: "用户管理", perm: "用户管理" },
@@ -66,7 +75,7 @@ function RolesPage() {
             </button>
           </div>
           <ul className="space-y-2">
-            {ACCESS_ROLES.map((item) => (
+            {ROLE_DISPLAY_ORDER.map((item) => (
               <li key={item}>
                 <button
                   type="button"

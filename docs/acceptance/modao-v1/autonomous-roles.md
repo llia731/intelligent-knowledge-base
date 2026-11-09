@@ -23,3 +23,13 @@
 ## 可追溯性
 
 本页提交可用 `git log -- docs/acceptance/modao-v1/autonomous-roles.md` 查找；包中 provenance 保存受测工作树每个源码 SHA256 与父 HEAD `be977b1a9f26e034dccae8a744a86cce0991bcec`，不把父提交误称为已包含未提交修改。commands.json 记录实际命令、退出码，stdout 与 trace 原样保留。
+
+## 最终概览发现的角色显示顺序修正
+
+原型五角色按系统管理员、知识库管理员、内容审核员、API开发者、普通用户排列。此前React直接使用权限枚举的普通用户优先顺序；两边实际均已选中系统管理员，不能把列表位置误判为选中态不同。按原型CID与纵坐标确认后仅加入页面显示序列，未改ACCESS_ROLES、角色类型、查看持久化、真实授权或B04草稿行为。
+
+新增顺序/首项选中态严格断言，真实复现5/6、退出1；修正后6/6、类型/开发构建退出0。原77脚本与全部既有断言保持不变；最终153将在此版再次运行。
+
+![原始顺序、原型与修正后](autonomous-20261109-roles-order-comparison.png)
+
+[原图、原型CID顺序、5/6失败与6/6复测trace/日志](autonomous-20261109-roles-order-evidence.zip)。原有阶段ZIP与第一轮最终截图均保留，未用新图覆盖原始证据。

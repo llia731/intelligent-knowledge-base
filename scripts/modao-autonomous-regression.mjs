@@ -196,6 +196,14 @@ try {
       assert.deepEqual(b, { x, y, width: w, height: h });
     }
     assert.equal(await p.locator(".roles-item").count(), 5);
+    assert.deepEqual(await p.locator(".roles-item > span:first-child").allTextContents(), [
+      "系统管理员",
+      "知识库管理员",
+      "内容审核员",
+      "API 开发者",
+      "普通用户",
+    ]);
+    assert.equal(await p.locator(".roles-item").first().getAttribute("aria-pressed"), "true");
     await shot("layout");
   });
   await run("roles", "selection-keyboard", async ({ p, go, shot }) => {
