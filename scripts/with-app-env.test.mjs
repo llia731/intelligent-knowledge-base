@@ -100,18 +100,19 @@ test("the wrapped command sees an explicit override, not the file value", async 
 });
 
 test("the wrapper propagates the command's exit code", async () => {
+  const root = makeWorkspace();
   await assert.rejects(
-    execFileAsync(process.execPath, [WRAPPER, process.execPath, "-e", "process.exit(3)"]),
+    execFileAsync(process.execPath, [workspaceWrapper(root), process.execPath, "-e", "process.exit(3)"]),
     (err) => err.code === 3,
   );
 });
 
 test("a signal-killed command is never reported as success", async () => {
-  // The wrapper's own SIGTERM handler must not swallow the re-raised signal:
-  // a cancelled build reporting exit 0 is a silently passing gate.
+  // A cancelled build reporting exit 0 is a silently passing gate.
+  const root = makeWorkspace();
   await assert.rejects(
     execFileAsync(process.execPath, [
-      WRAPPER,
+      workspaceWrapper(root),
       process.execPath,
       "-e",
       "process.kill(process.pid, 'SIGTERM');setTimeout(() => {}, 1000);",
