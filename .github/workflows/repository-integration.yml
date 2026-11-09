@@ -27,6 +27,13 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Syntax checks for prototype audit tools
+        run: |
+          node --check scripts/modao-react-capture.mjs
+          node --check scripts/modao-interaction-audit.mjs
+          node --check scripts/modao-prototype-states.mjs
+          node --check scripts/modao-visual-audit.mjs
+          python -m py_compile scripts/modao-inventory.py scripts/modao-zip-inventory.py scripts/modao-audit-gallery.py scripts/modao-audit-server.py
       - name: Typecheck
         run: npm run typecheck
       - name: Development build
