@@ -7,9 +7,9 @@
 | 类别 | 文件数 | 约占体积 |
 |---|---:|---:|
 | 最终验收与最终视觉包 | 5 | 170.60 MiB |
-| 阶段、历史回归及诊断包 | 26 | 762.98 MiB |
+| 阶段、历史回归及诊断包 | 27 | 785.56 MiB |
 | 原始墨刀产品原型 | 1 | 14.75 MiB |
-| **合计** | **32** | **948.33 MiB** |
+| **合计** | **33** | **970.91 MiB** |
 
 体积按 GitHub 文件树中的文件字节数换算为 MiB 并四舍五入，分类体积可能有 0.01 MiB 左右的舍入差异。
 
@@ -27,11 +27,11 @@
 
 ## 阶段与历史证据
 
-其余 26 个测试 ZIP 包含逐页证据、行盒复核、旧 PR 回归、基线诊断和测试夹具诊断。最终报告明确说明早期 77 项原报告、截图和 ZIP 未被最终包覆盖或替代，因此这些历史证据不能仅因已有最终包而判定冗余。
+其余 27 个测试 ZIP 包含逐页证据、行盒复核、旧 PR 回归、基线诊断、测试夹具诊断，以及独立分支 `audit/modao-v1-visual-results` 的历史视觉验收证据。最终报告明确说明早期 77 项原报告、截图和 ZIP 未被最终包覆盖或替代，因此这些历史证据不能仅因已有最终包而判定冗余。
 
 ## 文件与 SHA256 清单
 
-所有 31 个验收 ZIP 均有同名 `.sha256` sidecar。下表 SHA256 值抄录自对应 sidecar；原始墨刀 ZIP 的 SHA256 来自最终验收报告（仓库中没有同名 sidecar）。
+所有 32 个验收 ZIP 均有同名 `.sha256` sidecar。下表 SHA256 值抄录自对应 sidecar；原始墨刀 ZIP 的 SHA256 来自最终验收报告（仓库中没有同名 sidecar）。
 
 | 文件（相对 `docs/acceptance/modao-v1/`，原型除外） | 大小 | 分类 | SHA256 |
 |---|---:|---|---|
@@ -57,6 +57,7 @@
 | `autonomous-20261109-users-evidence.zip` | 16.67 MiB | 阶段页面证据 | `ec5c6c5ef2d628c45dd66f1414c1804fef9b63991b1013f3abe9356f569f6032` |
 | `autonomous-20261109-users-fixture-diagnostic.zip` | 12.58 MiB | 测试夹具诊断 | `dcba7b31a976ac7ea00025b58c420a5ad2dc9c9f5d89e782f5620dc4b3484b54` |
 | `autonomous-20261109-users-rowbox-evidence.zip` | 6.46 MiB | 阶段行盒复核 | `bf77bb2c1b8ebb6e68a2b1c962e21ec4bf7164183b66d2c887a4eb08be5fe4b0` |
+| `visual-evidence.zip` | 22.58 MiB | 历史独立视觉验收证据 | `f133a0b043a1cd5d6f80a8d2b90a910026a3d671ad5eeef6a532e2ffe75d082c` |
 | `pr11-regression-evidence.zip` | 13.79 MiB | 历史回归证据 | `1bfcf3fba30d44e2f35b2c44fad1b66ba3fd06de7e0560d2c5c16716acefc37a` |
 | `pr12-v16-regression-evidence.zip` | 43.94 MiB | 历史回归证据 | `328e4eb48f2b8df5c81dc6d435b57e68e64b37232a6b9633cf89d6d1d7b57b10` |
 | `pr14-v15-baseline-diagnostics.zip` | 22.63 MiB | 历史基线诊断 | `dbae19a301c72b491714022ff8a149e301901c0f0c1ba00b2ea7585897f83ad0` |

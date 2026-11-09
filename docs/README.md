@@ -20,6 +20,8 @@
 5. [RAG 核心接口草案](architecture/rag-service-contract-v0.1.md)
 6. [研发任务与验收计划](planning/implementation-backlog.md)
 7. [V1.0 最终界面验收报告](acceptance/modao-v1/autonomous-final-report.md)
+8. [独立视觉验收报告（2026-11-05 历史记录）](acceptance/modao-v1/visual-audit.md)
+9. [视觉验收复现步骤](acceptance/modao-v1/visual-audit-reproduce.md)
 
 ## 文档状态约定
 
