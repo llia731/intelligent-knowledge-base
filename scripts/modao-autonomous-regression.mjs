@@ -962,6 +962,98 @@ try {
     await waitForAppReady(p);
     assert.equal(await p.locator(".audit-page").count(), 0);
   });
+  await run("config", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/admin/config");
+    for (const [cls, x, y, w, h] of [
+      [".config-sources", 448, 168, 845.328125, 356],
+      [".config-index", 1317.328125, 168, 410.671875, 356],
+      [".config-schedule", 448, 548, 628, 344],
+      [".config-models", 1100, 548, 628, 344],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      for (const [key, v] of Object.entries({ x, y, width: w, height: h }))
+        assert.ok(Math.abs(b[key] - v) < 0.03, `${cls}.${key} ${b[key]} != ${v}`);
+    }
+    assert.equal(await p.locator(".config-sources tbody tr").count(), 4);
+    assert.equal(await p.locator(".config-icon").count(), 7);
+    await shot("source-layout");
+  });
+  await run("config", "local-name-refresh", async ({ p, go, shot }) => {
+    await go("/admin/config");
+    await p.getByRole("button", { name: "+ 新增来源", exact: true }).click();
+    assert.equal(
+      await p.getByLabel("来源名称", { exact: true }).evaluate((e) => e === document.activeElement),
+      true,
+    );
+    await p.getByLabel("来源名称", { exact: true }).fill("独立验收本地名称");
+    await p.getByRole("button", { name: "登记本地名称" }).click();
+    assert.ok((await state(p)).collections.includes("独立验收本地名称"));
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(
+      await p
+        .getByRole("list", { name: "本地知识库名称" })
+        .getByText("独立验收本地名称", { exact: true })
+        .count(),
+      1,
+    );
+    const count = (await state(p)).collections.length;
+    await p.getByLabel("来源名称", { exact: true }).fill("独立验收本地名称");
+    await p.getByRole("button", { name: "登记本地名称" }).click();
+    assert.equal((await state(p)).collections.length, count);
+    await p.getByRole("status").filter({ hasText: "本地名称已存在" }).waitFor();
+    await shot("refresh-and-duplicate");
+  });
+  await run("config", "real-settings", async ({ p, go, shot }) => {
+    await go("/admin/config");
+    await p.getByLabel("最大块长度").fill("320");
+    await p.getByLabel("重叠长度").fill("60");
+    await p.locator(".config-index").getByRole("button", { name: "配置", exact: true }).click();
+    assert.equal((await state(p)).settings.chunkSize, 320);
+    assert.equal((await state(p)).settings.overlap, 60);
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.getByLabel("最大块长度").inputValue(), "320");
+    assert.equal(await p.getByLabel("重叠长度").inputValue(), "60");
+    await shot("saved");
+  });
+  await run("config", "unconnected-capabilities", async ({ p, go, shot }) => {
+    await go("/admin/config");
+    assert.equal(await p.getByLabel("分块策略").isDisabled(), true);
+    assert.equal(await p.getByLabel("启用语义去重（未接入）").isDisabled(), true);
+    assert.equal(await p.getByLabel("启用语义去重（未接入）").isChecked(), false);
+    for (const b of await p.locator(".config-sources button").all()) {
+      if ((await b.innerText()) !== "+ 新增来源") assert.equal(await b.isDisabled(), true);
+    }
+    assert.equal(await p.locator(".config-models input:disabled").count(), 3);
+    const before = await state(p);
+    await p.getByRole("button", { name: "保存本地端点" }).click();
+    const after = await state(p);
+    assert.deepEqual(after.settings, before.settings);
+    assert.equal(after.logs[0].result, "未发起连接");
+    await shot("truthful-boundaries");
+  });
+  await run("config", "narrow-and-denial", async ({ p, go, shot }) => {
+    await go("/admin/config");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      d.state.grants["普通用户"] = d.state.grants["普通用户"].filter((x) => x !== "知识库配置");
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".config-page").count(), 0);
+  });
 } finally {
   await browser.close();
 }
