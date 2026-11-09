@@ -177,6 +177,89 @@ try {
     assert.equal(await p.locator(".permissions-page").count(), 0);
     await shot("denied");
   });
+  await run("roles", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/admin/roles");
+    for (const [cls, x, y, w, h] of [
+      [".roles-list", 448, 168, 410, 448],
+      [".roles-matrix", 882, 168, 846, 448],
+      [".roles-scope", 448, 640, 1280, 138],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      assert.deepEqual(b, { x, y, width: w, height: h });
+    }
+    assert.equal(await p.locator(".roles-item").count(), 5);
+    await shot("layout");
+  });
+  await run("roles", "selection-keyboard", async ({ p, go, shot }) => {
+    await go("/admin/roles");
+    const b = p.getByRole("button", { name: /普通用户.*2,430/ });
+    await b.focus();
+    await p.keyboard.press("Space");
+    assert.equal(await b.getAttribute("aria-pressed"), "true");
+    await p.getByRole("heading", { name: "权限矩阵：普通用户", exact: true }).waitFor();
+    assert.equal(await p.locator(".roles-item[aria-pressed=true]").count(), 1);
+    await shot("selected");
+  });
+  await run("roles", "view-persistence", async ({ p, go, shot }) => {
+    await go("/admin/roles");
+    await p.getByRole("button", { name: /普通用户.*2,430/ }).click();
+    const label = "普通用户 用户管理 查看";
+    await p.getByLabel(label, { exact: true }).check();
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    await p.getByRole("button", { name: /普通用户.*2,430/ }).click();
+    assert.equal(await p.getByLabel(label, { exact: true }).isChecked(), true);
+    await p.getByLabel(label, { exact: true }).uncheck();
+    await shot("view");
+  });
+  await run("roles", "draft-truth-and-stale-status", async ({ p, go, shot }) => {
+    await go("/admin/roles");
+    const label = "系统管理员 用户管理 新增";
+    const before = await state(p);
+    await p.getByLabel(label, { exact: true }).check();
+    assert.deepEqual((await state(p)).grants, before.grants);
+    await p.getByRole("button", { name: "保存权限", exact: true }).click();
+    await p.getByRole("status").waitFor();
+    assert.match(await p.getByRole("status").innerText(), /其余列只留在当前页面/);
+    await p.getByLabel(label, { exact: true }).uncheck();
+    assert.equal(await p.getByRole("status").count(), 0);
+    await p.getByLabel(label, { exact: true }).check();
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.getByLabel(label, { exact: true }).isChecked(), false);
+    await shot("truthful-draft");
+  });
+  await run("roles", "role-draft-isolation", async ({ p, go, shot }) => {
+    await go("/admin/roles");
+    await p.getByLabel("系统管理员 用户管理 新增", { exact: true }).check();
+    await p.getByRole("button", { name: /普通用户.*2,430/ }).click();
+    assert.equal(await p.getByLabel("普通用户 用户管理 新增", { exact: true }).isChecked(), false);
+    await p.getByRole("button", { name: /系统管理员.*3 人/ }).click();
+    assert.equal(await p.getByLabel("系统管理员 用户管理 新增", { exact: true }).isChecked(), true);
+    assert.equal(await p.getByRole("button", { name: "＋ 新增", exact: true }).isDisabled(), true);
+    await shot("isolated");
+  });
+  await run("roles", "denial-and-narrow", async ({ p, go, shot }) => {
+    await go("/admin/roles");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".roles-page").count(), 0);
+    await shot("denied");
+  });
 } finally {
   await browser.close();
 }
