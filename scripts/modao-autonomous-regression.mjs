@@ -794,6 +794,174 @@ try {
     await waitForAppReady(p);
     assert.equal(await p.locator(".logs-page").count(), 0);
   });
+  async function auditFixture(p, n = 9, dupes = false) {
+    await p.evaluate(
+      ({ n, dupes }) => {
+        const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+        d.state.traces = Array.from({ length: n }, (_, i) => ({
+          id: "audit-fixture-" + i,
+          at: new Date(Date.now() - (n - i) * 1000).toISOString(),
+          actor: i === n - 1 ? "UniqueAuditActor" : "SyntheticAuditActor",
+          kind: "检索查询",
+          collection: i % 2 ? "SyntheticScopeB" : "SyntheticScopeA",
+          query: "AuditBoundary " + String(i).padStart(2, "0"),
+          hits: i % 3 === 0 ? [] : [{ title: "SyntheticDoc " + i, score: 8 + i }],
+          answer: "Synthetic local output " + i,
+          ms: 100 + i,
+        }));
+        if (dupes && n)
+          d.state.traces[0].hits = [
+            { title: "RepeatedSyntheticDoc", score: 8 },
+            { title: "RepeatedSyntheticDoc", score: 9 },
+          ];
+        localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+      },
+      { n, dupes },
+    );
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+  }
+  await run("audit", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/audit");
+    for (const [cls, x, y, w, h] of [
+      [".audit-filters", 444.984375, 168, 1280, 92],
+      [".audit-operations", 444.984375, 284, 1280, 342],
+      [".audit-timeline", 444.984375, 650, 1280, 394],
+      [".audit-performance", 444.984375, 1068, 845.328125, 512],
+      [".audit-badcases", 1314.3125, 1068, 410.65625, 512],
+      [".audit-evolution", 444.984375, 1604, 628, 280],
+      [".audit-gaps", 1096.984375, 1604, 628, 280],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      for (const [key, value] of Object.entries({ x, y, width: w, height: h }))
+        assert.ok(Math.abs(b[key] - value) < 0.04, cls + " " + key + " " + b[key] + " vs " + value);
+    }
+    await shot("layout");
+  });
+  await run("audit", "boundary-0-1-4-5-9", async ({ p, go, r, shot }) => {
+    await go("/audit");
+    r.observations.boundaries = [];
+    for (const n of [0, 1, 4, 5, 9]) {
+      await auditFixture(p, n);
+      const titles = [];
+      if (!n) {
+        await p.getByText(/没有匹配的本地操作轨迹/).waitFor();
+      } else
+        while (true) {
+          titles.push(
+            ...(await p.locator(".audit-operations tbody tr td:nth-child(4)").allTextContents()),
+          );
+          if (await p.getByRole("button", { name: "下一页", exact: true }).isDisabled()) break;
+          await p.getByRole("button", { name: "下一页", exact: true }).click();
+        }
+      assert.equal(new Set(titles).size, n);
+      assert.equal(titles.length, n);
+      assert.equal(await p.getByRole("button", { name: "下一页", exact: true }).isDisabled(), true);
+      r.observations.boundaries.push({ count: n, distinct: titles.length });
+      await shot("count-" + n);
+    }
+  });
+  await run("audit", "filters-reset-third-page", async ({ p, go, shot }) => {
+    await go("/audit");
+    await auditFixture(p);
+    const before = await state(p);
+    await p.getByRole("button", { name: "下一页", exact: true }).click();
+    await p.getByRole("button", { name: "下一页", exact: true }).click();
+    await p.getByLabel("用户", { exact: true }).fill("UniqueAuditActor");
+    assert.equal(await p.locator(".audit-operations tbody tr").count(), 1);
+    assert.equal(await p.getByRole("button", { name: "上一页", exact: true }).isDisabled(), true);
+    await p
+      .getByLabel("起始日期", { exact: true })
+      .fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+    await p.getByText(/没有匹配的本地操作轨迹/).waitFor();
+    await p.getByRole("button", { name: "重置", exact: true }).click();
+    await p.getByLabel("轨迹知识库", { exact: true }).selectOption("SyntheticScopeB");
+    assert.match(await p.locator(".audit-operations-header").innerText(), /共 4 条/);
+    await p.getByLabel("操作类型", { exact: true }).selectOption("AI 问答");
+    await p.getByText(/没有匹配的本地操作轨迹/).waitFor();
+    await p.getByRole("button", { name: "重置", exact: true }).click();
+    assert.match(await p.locator(".audit-operations-header").innerText(), /共 9 条/);
+    assert.deepEqual((await state(p)).traces, before.traces);
+    assert.deepEqual((await state(p)).logs, before.logs);
+    await shot("reset");
+  });
+  await run("audit", "details-expand-keyboard", async ({ p, go, r, shot }) => {
+    await go("/audit");
+    await auditFixture(p, 9, true);
+    await p.getByRole("button", { name: "查看全部", exact: true }).click();
+    assert.equal(await p.locator(".audit-trace").count(), 9);
+    await p.getByRole("button", { name: "收起", exact: true }).click();
+    assert.equal(await p.locator(".audit-trace").count(), 2);
+    const opener = p.getByRole("button", { name: "展开", exact: true }).first();
+    await opener.click();
+    const d = p.getByRole("dialog");
+    await d.waitFor();
+    await p.getByText("本地词频匹配分（非语义相关度）", { exact: true }).waitFor();
+    assert.equal(await d.locator("li").count(), 2);
+    for (let i = 0; i < 8; i++) {
+      await p.keyboard.press("Tab");
+      assert.equal(await d.evaluate((e) => e.contains(document.activeElement)), true);
+    }
+    await shot("detail");
+    await p.keyboard.press("Escape");
+    await d.waitFor({ state: "hidden" });
+    await p.waitForFunction(() => document.activeElement?.textContent === "展开");
+    assert.deepEqual(
+      r.consoleErrors.filter((x) => /same key|unique.*key/i.test(x)),
+      [],
+    );
+  });
+  await run("audit", "metrics-and-capability-truth", async ({ p, go, shot }) => {
+    await go("/audit");
+    assert.equal(await p.locator('[data-audit-metric="平均响应时间"]').innerText(), "—");
+    await auditFixture(p);
+    assert.equal(await p.locator('[data-audit-metric="平均响应时间"]').innerText(), "104ms");
+    assert.equal(await p.locator('[data-audit-metric="零结果率"]').innerText(), "33.3%");
+    for (const key of ["平均召回率", "答案点击率"])
+      assert.equal(await p.locator(`[data-audit-metric="${key}"]`).innerText(), "未采集");
+    assert.equal(
+      (
+        await p
+          .getByRole("img", { name: "实际本地耗时折线", exact: true })
+          .locator("polyline")
+          .getAttribute("points")
+      ).split(" ").length,
+      7,
+    );
+    for (const name of ["导出", "配置规则", "复核", "生成 FAQ", "导出报告", "查看全部 Bad Case"])
+      assert.equal(await p.getByRole("button", { name, exact: true }).isDisabled(), true);
+    assert.equal(
+      await p.locator(".audit-operations tbody td:nth-child(5)").first().innerText(),
+      "—",
+    );
+    assert.equal(
+      await p.locator(".audit-operations tbody td:nth-child(6)").first().innerText(),
+      "未记录",
+    );
+    await shot("no-fake-metrics");
+  });
+  await run("audit", "narrow-and-denial", async ({ p, go, shot }) => {
+    await go("/audit");
+    await auditFixture(p);
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      d.state.grants["普通用户"] = d.state.grants["普通用户"].filter((x) => x !== "审计日志");
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".audit-page").count(), 0);
+  });
 } finally {
   await browser.close();
 }
