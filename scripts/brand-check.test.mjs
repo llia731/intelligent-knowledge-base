@@ -303,7 +303,9 @@ test("cli: a non-game with a compliant card passes", () => {
 
 // --- the prompts are the only enforcement here, so pin them to the code ---
 
-const readDoc = (rel) => readFileSync(join(TEMPLATE_ROOT, rel), "utf8");
+// CI tests the tracked contract fixture; the live .grok workspace is intentionally local-only.
+const AGENT_FIXTURE_ROOT = join(TEMPLATE_ROOT, "scripts/fixtures/agent-workspace");
+const readDoc = (rel) => readFileSync(join(AGENT_FIXTURE_ROOT, rel), "utf8");
 
 test("SKILL.md and AGENTS.md name the marker path and bound this script uses", () => {
   // Prose wraps, so the minute count may straddle a line break.

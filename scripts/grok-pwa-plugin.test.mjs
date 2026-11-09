@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   appNameFromHost,
-  createHeadInjector,
+  createHeadInjector as createHeadInjectorImpl,
   grokXCreatorHeadTags,
-  injectGrokPwaHead,
+  injectGrokPwaHead as injectGrokPwaHeadImpl,
   isDocumentPath,
   isInstallQuery,
   publicAppHost,
@@ -20,6 +20,12 @@ import {
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Keep tests independent of the repository's real src/lib/og/site.json.
+const TEST_CWD = mkdtempSync(join(tmpdir(), "grok-pwa-test-"));
+const injectGrokPwaHead = (html, ctx = {}) =>
+  injectGrokPwaHeadImpl(html, { cwd: TEST_CWD, ...ctx });
+const createHeadInjector = (ctx = {}) =>
+  createHeadInjectorImpl({ cwd: TEST_CWD, ...ctx });
 
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");
