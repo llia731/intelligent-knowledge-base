@@ -124,7 +124,9 @@ try {
               await tab.nth(i).click({ timeout: 1500 });
               clicked = true;
               break;
-            } catch {}
+            } catch {
+              // This label occurrence was not clickable; try the next match.
+            }
           }
           if (!clicked) throw Error("Prototype tab not clickable: " + label);
           await p.waitForTimeout(300);

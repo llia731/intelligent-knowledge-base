@@ -114,7 +114,7 @@ function UploadPage() {
         setNotice("文本超过 20000 字本地演示限制，未读取；请拆分文件，不会静默截断。");
         return;
       }
-      if (/\u0000/.test(text)) {
+      if (text.includes("\u0000")) {
         setNotice("该文件不是可识别的 UTF-8 文本，未写入文档。");
         return;
       }
