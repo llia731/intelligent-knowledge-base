@@ -52,8 +52,10 @@ PR #16 最终报告记载的受测源码：`a0c06167405f018881c1010139e6efb205a6
 ### T02 统一集成分支
 - [x] 从 PR #16 head 创建 `chore/repository-cleanup-integration`。
 - [x] 补入 PR #1 的独立规划文档和 PR #10 的验收工具。
+- [x] 更新根 README，明确本地演示与生产能力边界。
+- [x] 新增 docs 文档导航。
+- [x] 创建面向 main 的 Draft 集成 PR #17。
 - [ ] 核验新增工具，整理文档入口。
-- [ ] 创建面向 main 的统一集成 PR。
 
 ### T03 代码和资源清理
 - [ ] 检查重复工具、资源引用、未使用依赖。
@@ -81,6 +83,7 @@ PR #16 最终报告记载的受测源码：`a0c06167405f018881c1010139e6efb205a6
 - [ ] npm run lint（先记录现状，不自动格式化全仓库）
 - [ ] 浏览器回归和 14 页视觉检查。
 - [ ] 确认测试结果对应最终集成 PR head。
+- [x] 新增 `.github/workflows/repository-integration.yml`，为 main PR 和集成分支运行 Node 24 的依赖安装、类型检查、开发构建、测试和 lint。
 
 ### T07 合并 main
 - [ ] 所有检查通过，或已明确记录经批准的例外。
@@ -106,3 +109,12 @@ PR #16 最终报告记载的受测源码：`a0c06167405f018881c1010139e6efb205a6
 ## 回退方式
 
 所有变更仅位于本分支。可 revert 本分支清理提交；原始来源分支、PR #16 和 main 均保持不变。禁止通过 force-push 改写历史。
+
+
+## 进度更新（2026-11-09）
+
+- Draft PR：[#17](https://github.com/llia731/intelligent-knowledge-base/pull/17)，目标分支 main；创建时 main SHA 为 `bc0bf9914d65551a6283d81f26e5cf0e05c889dc`。
+- 清理提交：`92f7598c59828ae4ee57d35489b28bafa037282c`；README 更新：`36837876992133e33514a7481f1b64bf9445ddaa`；docs 索引：`74b4dfa15f9b197b3ce135b74abaf860bf76d852`；CI 工作流：`5848b69f5494f15c0abfaf77e4440d0385141428`。
+- 新增文件共 13 个，随后更新 README、新增 docs 索引及 CI 工作流；未删除文件。
+- PR #17 GitHub 当前报告 mergeable=true、mergeable_state=unstable；尚不能据此视为测试通过。
+- 完整 CI 已在 PR #17 当前分支启动，结果待检查。两个触发事件可能各自产生一条运行记录。
