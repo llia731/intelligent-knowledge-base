@@ -1194,6 +1194,98 @@ try {
     await waitForAppReady(p);
     assert.equal(await p.locator(".users-page").count(), 0);
   });
+  await run("keys", "source-layout", async ({ p, go, r, shot }) => {
+    await go("/admin/keys");
+    for (const [cls, x, y, w, h] of [
+      [".keys-heading-card", 448, 168, 1280, 82],
+      [".keys-table", 448, 274, 1280, null],
+    ]) {
+      const b = await p.locator(cls).boundingBox();
+      r.observations[cls] = b;
+      assert.equal(b.x, x);
+      assert.equal(b.y, y);
+      assert.equal(b.width, w);
+      if (h) assert.equal(b.height, h);
+    }
+    assert.equal(await p.locator(".keys-usage").count(), 4);
+    const table = await p.locator(".keys-table").boundingBox(),
+      bottom = await p.locator(".keys-bottom").boundingBox();
+    assert.equal(bottom.y, table.y + table.height + 24);
+    await shot("layout");
+  });
+  await run("keys", "keyboard-and-cancel", async ({ p, go, shot }) => {
+    await go("/admin/keys");
+    const before = (await state(p)).keys;
+    await p.getByRole("button", { name: "创建密钥", exact: true }).click();
+    const d = p.getByRole("dialog");
+    assert.equal(await d.getByRole("button", { name: "创建", exact: true }).isDisabled(), true);
+    for (let i = 0; i < 10; i++) {
+      await p.keyboard.press("Tab");
+      assert.equal(await d.evaluate((e) => e.contains(document.activeElement)), true);
+    }
+    await d.getByLabel("名称", { exact: true }).fill("取消演示密钥");
+    await p.keyboard.press("Escape");
+    await d.waitFor({ state: "hidden" });
+    await p.waitForFunction(() => document.activeElement?.textContent === "创建密钥");
+    assert.deepEqual((await state(p)).keys, before);
+    await p.getByRole("button", { name: "创建密钥", exact: true }).click();
+    await p.mouse.click(300, 90);
+    await d.waitFor({ state: "hidden" });
+    assert.deepEqual((await state(p)).keys, before);
+    await shot("cancelled");
+  });
+  await run("keys", "scope-metadata-and-no-secret-leak", async ({ p, go, shot }) => {
+    await go("/admin/keys");
+    await p.getByRole("button", { name: "创建密钥", exact: true }).click();
+    const d = p.getByRole("dialog");
+    await d.getByLabel("名称", { exact: true }).fill("独立演示密钥");
+    await d.getByLabel("写入", { exact: true }).check();
+    await d.getByRole("button", { name: "创建", exact: true }).click();
+    const secret = await p.getByText(/^zsk_live_[A-Za-z0-9]+$/, { exact: true }).innerText();
+    const s = await state(p);
+    assert.deepEqual(s.keys[0].scopes, ["读取", "写入"]);
+    assert.equal(JSON.stringify(s).includes(secret), false);
+    assert.equal(
+      await p.evaluate(
+        (secret) => Object.values(sessionStorage).some((x) => x.includes(secret)),
+        secret,
+      ),
+      false,
+    );
+    await p.getByRole("button", { name: "我已保存" }).click();
+    assert.equal((await p.locator("body").innerText()).includes(secret), false);
+    await p
+      .getByRole("row")
+      .filter({ hasText: "独立演示密钥" })
+      .getByRole("button", { name: "查看", exact: true })
+      .click();
+    await p.getByRole("dialog").waitFor();
+    assert.equal((await p.getByRole("dialog").innerText()).includes(secret), false);
+    await p.keyboard.press("Escape");
+    await p.getByRole("dialog").waitFor({ state: "hidden" });
+    await p.waitForFunction(() => document.activeElement?.textContent === "查看");
+    await shot("masked");
+  });
+  await run("keys", "narrow-and-denial", async ({ p, go, shot }) => {
+    await go("/admin/keys");
+    for (const width of [1280, 800, 375]) {
+      await p.setViewportSize({ width, height: 1080 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await shot("width-" + width);
+    }
+    await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("zhishi-kb-v1"));
+      d.state.accessRole = "普通用户";
+      d.state.grants["普通用户"] = d.state.grants["普通用户"].filter((x) => x !== "API密钥");
+      localStorage.setItem("zhishi-kb-v1", JSON.stringify(d));
+    });
+    await p.reload({ waitUntil: "networkidle" });
+    await waitForAppReady(p);
+    assert.equal(await p.locator(".keys-page").count(), 0);
+  });
 } finally {
   await browser.close();
 }
