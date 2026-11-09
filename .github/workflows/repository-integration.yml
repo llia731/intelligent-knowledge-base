@@ -1,0 +1,40 @@
+name: Repository integration checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - chore/repository-cleanup-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Development build
+        run: npm run build:dev
+      - name: Run tests
+        run: npm test
+      - name: Lint
+        run: npm run lint
