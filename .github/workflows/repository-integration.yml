@@ -4,16 +4,13 @@ on:
   pull_request:
     branches:
       - main
-  push:
-    branches:
-      - chore/repository-cleanup-integration
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: repository-integration-${{ github.ref }}
+  group: repository-integration-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
