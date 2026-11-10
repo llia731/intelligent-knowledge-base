@@ -1,0 +1,39 @@
+{
+  "archiveFile": "intelligent-knowledge-base-v1.0-final-evidence.zip",
+  "archiveBytes": 178897200,
+  "archiveSha256": "467e0663652afd87b66c43f54895d4550f4717071c6a5702b6cc8640fe2c217c",
+  "zipMethod": "ZIP_STORED",
+  "outerCRC": "pass",
+  "downloadVerified": "User explicitly confirmed successful complete ZIP download in this task on 2026-11-10 (Asia/Shanghai).",
+  "sourceCommit": "988597ff9269b08934bf67bb14baba597105a392",
+  "sourceIndexSha256": "ac29357131e33c1e6ad36cd15eb412ff84e3906e2ff207a79926ab7a7bee494b",
+  "sourceIndexOriginalPath": "docs/acceptance/modao-v1/autonomous-20261109-final-artifacts.json",
+  "members": [
+    {
+      "file": "autonomous-20261109-final-core53.zip",
+      "bytes": 68241445,
+      "sha256": "ace1f60fa732a074283dd86307f4893bc1eb99b0e1249bc5f2fc1dbe509068c9"
+    },
+    {
+      "file": "autonomous-20261109-final-search24.zip",
+      "bytes": 31828259,
+      "sha256": "048a8af53261414612cad0e7cf4ebb2dab66035cf1a8167b8e0efa71804e3982"
+    },
+    {
+      "file": "autonomous-20261109-final-new32.zip",
+      "bytes": 23709304,
+      "sha256": "54229bc2bf2c87a03f99d296d48055c0feda2cda8a5faf01492bae8174e78236"
+    },
+    {
+      "file": "autonomous-20261109-final-new44.zip",
+      "bytes": 36052255,
+      "sha256": "1e599d89fd78ef690e4985d057f7fc7786685a12300950dfe42ca21b9f59b622"
+    },
+    {
+      "file": "autonomous-20261109-final-visual.zip",
+      "bytes": 19063473,
+      "sha256": "f28c8a373bc30309d2605fa81d4aa199de9194ecb37fef95384303cab711b431"
+    }
+  ],
+  "retention": "External Codex task export; the five ZIPs are no longer in the current Git tree. Git history still contains old copies."
+}

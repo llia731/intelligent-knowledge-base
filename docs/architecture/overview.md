@@ -48,4 +48,4 @@
 | [RAGFlow](https://github.com/infiniflow/ragflow) | `v1.0.0-rc3` / `03c1246150febe6b204b3799dffb3afe52103fb8` | `internal/engine/engine.go`、`internal/engine/types/types.go`、`internal/engine/elasticsearch/chunk.go`、`meta_filter.go`：统一引擎、批量限制、索引一致性及过滤下推 | 原研究未完整追踪评分DSL；不能认定全部排序均为RRF，也不能据此断言Qdrant BM25配置已经验证 |
 | [LightRAG](https://github.com/HKUDS/LightRAG) | `v1.5.7` / `28ff1b05f2ac3f3e6fa14dd2cd33656579bd0c9c` | `lightrag/chunker/__init__.py`、`token_size.py`、`paragraph_semantic.py`、`lightrag/rerank.py`：可扩展分块、原文跨度、长文本重排预算及片段映射 | 未运行实例、GraphRAG或性能对照；其他团队已有实例不等于获准调用其接口/数据库 |
 
-先完成真实入库、授权检索和证据引用，再按单变量实验推进图增强；不因研究选型改变墨刀产品范围。实际产品边界见 [V1.0产品说明](../product/v1.md)，历史视觉与浏览器证据见 [最终验收报告](../acceptance/modao-v1/autonomous-final-report.md)。
+先完成真实入库、授权检索和证据引用，再按单变量实验推进图增强；不因研究选型改变墨刀产品范围。实际产品边界见 [V1.0产品说明](../product/v1.md)，历史视觉与浏览器证据见 [最终验收报告](../acceptance/v1.0/report.md)。

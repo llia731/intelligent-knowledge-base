@@ -29,20 +29,20 @@
 
 | 页面 | 当前状态 / 专项 | 原型与React最终对照 | 最终原始证据 |
 |---|---|---|---|
-| 首页 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-home-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 知识上传 | 本轮界面阶段可复核 · 12/12 | [1920×1080对照](autonomous-20261109-final-upload-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 智能检索 | 保留既有验收并复测 · 24/24 | [1920×1080对照](autonomous-20261109-final-search-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| AI问答 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-ask-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 知识管理 | 保留既有验收并复测 · 13/13 | [1920×1080对照](autonomous-20261109-final-library-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 权限设置 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-permissions-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 审计日志 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-audit-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 总览仪表盘 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-dashboard-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 用户管理 | 本轮界面阶段可复核 · 7/7 | [1920×1080对照](autonomous-20261109-final-users-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 角色权限 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-roles-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 知识库配置 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-config-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 内容审核 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-review-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| 系统日志 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-logs-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
-| API密钥 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-keys-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 首页 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-home-comparison.png) | [最终归档](archive-manifest.json) |
+| 知识上传 | 本轮界面阶段可复核 · 12/12 | [1920×1080对照](autonomous-20261109-final-upload-comparison.png) | [最终归档](archive-manifest.json) |
+| 智能检索 | 保留既有验收并复测 · 24/24 | [1920×1080对照](autonomous-20261109-final-search-comparison.png) | [最终归档](archive-manifest.json) |
+| AI问答 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-ask-comparison.png) | [最终归档](archive-manifest.json) |
+| 知识管理 | 保留既有验收并复测 · 13/13 | [1920×1080对照](autonomous-20261109-final-library-comparison.png) | [最终归档](archive-manifest.json) |
+| 权限设置 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-permissions-comparison.png) | [最终归档](archive-manifest.json) |
+| 审计日志 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-audit-comparison.png) | [最终归档](archive-manifest.json) |
+| 总览仪表盘 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-dashboard-comparison.png) | [最终归档](archive-manifest.json) |
+| 用户管理 | 本轮界面阶段可复核 · 7/7 | [1920×1080对照](autonomous-20261109-final-users-comparison.png) | [最终归档](archive-manifest.json) |
+| 角色权限 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-roles-comparison.png) | [最终归档](archive-manifest.json) |
+| 知识库配置 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-config-comparison.png) | [最终归档](archive-manifest.json) |
+| 内容审核 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-review-comparison.png) | [最终归档](archive-manifest.json) |
+| 系统日志 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-logs-comparison.png) | [最终归档](archive-manifest.json) |
+| API密钥 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-keys-comparison.png) | [最终归档](archive-manifest.json) |
 
 原型 source-editor.png 是原始离线编辑器截图；source-native/source.png 是从真实运行原型提取的DOM/SVG单页，未重新绘制，保留组件坐标与CID。source-full 是仅解除裁剪的补充长图，不能冒称原始1080视口。本轮最后一次角色显示顺序修正后，重新采集14页React，原型原图从同一未改ZIP的既有实测截图原字节复用；commands.json记录来源与每图哈希。所有未经缩放的原图、结构JSON和请求/错误报告在最终视觉ZIP内，解压打开 gallery/index.html 可逐页浏览。
 
@@ -70,9 +70,9 @@
 
 ## 历史诊断与可追溯性
 
-本报告的153项结果属于2026-11-09的受测源码，不自动证明清理分支；当前验证见[仓库清理验收](../repository-cleanup.md)。五个最终ZIP、校验值及最终图片原字节保留。核心53包含V15/V16的React图；独特的墨刀弹窗、展开态源图另保留于[原型弹窗证据](prototype-dialogs/README.md)。
+本报告的153项结果属于2026-11-09的受测源码，不自动证明清理分支；当前验证见[仓库清理验收](../handoff.md)。五个最终ZIP已按原字节封装到外部归档，校验值及最终图片保留。核心53包含V15/V16的React图；独特的墨刀弹窗、展开态源图另保留于[原型弹窗证据](ui-reference/dialogs.md)。
 
-2026-11-10按当前清理授权删除旧阶段报告、重复截图、失败日志和27个非最终包，未上传公开Release。它们不是五final包的逐字节副本：保留最终结论、修复分类及下列原始提交，可从清理前基线 `bacaf1355fcd9232c5275d81156fe0ac333fdc0b` 的Git树恢复旧过程记录。首轮无效用户边界夹具曾产生4条React key警告；先加断言复现6/7，再捕获完整模板恢复7/7。角色顺序断言曾复现5/6，页面排序修复后6/6；最终153采用这些严格断言之后的完整结果。旧环境字体/Grok请求失败仍在最终原始trace中，未把它们算作应用异常。
+2026-11-10第一轮清理按授权删除旧阶段报告、重复截图、失败日志和27个非最终包，未上传公开Release。它们不是五final包的逐字节副本：保留最终结论、修复分类及下列原始提交，可从清理前基线 `bacaf1355fcd9232c5275d81156fe0ac333fdc0b` 的Git树恢复旧过程记录。首轮无效用户边界夹具曾产生4条React key警告；先加断言复现6/7，再捕获完整模板恢复7/7。角色顺序断言曾复现5/6，页面排序修复后6/6；最终153采用这些严格断言之后的完整结果。旧环境字体/Grok请求失败仍在最终原始trace中，未把它们算作应用异常。
 
 归档中的prePackagingHead/parentHead是打包时上下文，不一定是现分支祖先；请以testedSourceSha256、原型ZIP SHA、源图CID与下列阶段提交核对版本。此处不再依赖已删除的阶段文档。
 
@@ -96,14 +96,10 @@
 - `6db007a281e8442e2724e2bd72bfe70477a6d38c` — test(audit): keep complete user fixtures and reject React key warnings
 - `a0c06167405f018881c1010139e6efb205a60647` — fix(roles): match prototype display order without changing permission definitions
 
-## 可下载的最终证据
+## 外部历史证据归档
 
-- [autonomous-20261109-final-core53.zip](autonomous-20261109-final-core53.zip) — 65.1 MiB；[SHA256](autonomous-20261109-final-core53.zip.sha256)。
-- [autonomous-20261109-final-search24.zip](autonomous-20261109-final-search24.zip) — 30.4 MiB；[SHA256](autonomous-20261109-final-search24.zip.sha256)。
-- [autonomous-20261109-final-new32.zip](autonomous-20261109-final-new32.zip) — 22.6 MiB；[SHA256](autonomous-20261109-final-new32.zip.sha256)。
-- [autonomous-20261109-final-new44.zip](autonomous-20261109-final-new44.zip) — 34.4 MiB；[SHA256](autonomous-20261109-final-new44.zip.sha256)。
-- [autonomous-20261109-final-visual.zip](autonomous-20261109-final-visual.zip) — 18.2 MiB；[SHA256](autonomous-20261109-final-visual.zip.sha256)。
+五个原始ZIP已封装为 `intelligent-knowledge-base-v1.0-final-evidence.zip`，在本次Codex任务交付，用户确认完整下载后移出Git当前文件树。原始ZIP未解压重建或修改内部文件；使用ZIP_STORED，外层及五个成员的SHA256和CRC均验证通过。完整文件名、字节数、哈希与来源见[归档清单](archive-manifest.json)，获取与校验步骤见[成果索引](README.md)。
 
-ZIP包含逐文件SHA256、CRC检查、PNG解码校验、实际命令/退出码、运行时版本和源码快照。最终 core53/search24/new32/new44 四包完整覆盖153例；视觉包覆盖14页。旧过程材料已按本轮授权移出当前文件树；历史版本仍可由Git恢复。
+core53/search24/new32/new44四包覆盖本报告历史153例；visual包覆盖14页。内部包含原图、trace、逐文件哈希、实际命令和源码快照。它们仍是本页顶部受测版本的历史记录。当前工程交接验证见[交接报告](../handoff.md)。
 
-本地功能与结构阶段已完成所有可独立推进页面；下一阶段涉及上述产品、安全、后端与真实服务决策。PR说明在提交最终报告后同步更新；不改变Draft/Open、base或合并状态。最后报告提交仅增补文档与任务产物，受测源码保持此页顶部Commit与哈希记录。
+旧过程文件可从清理前Git恢复；外部归档未上传GitHub Release。原始产品ZIP及必要设计依据继续在仓库保留。本地界面完成不代表上列生产能力完成。
