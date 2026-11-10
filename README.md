@@ -48,7 +48,7 @@ npm ci
 npm run dev
 ```
 
-开发服务默认监听 `http://127.0.0.1:8080`。
+开发服务本地访问 `http://127.0.0.1:8080`，默认绑定 `0.0.0.0`。
 
 ## 常用检查
 
@@ -63,7 +63,7 @@ npm run lint
 
 ## 内网模型配置
 
-配置示例见 [docs/deploy/internal-model-env.example](docs/deploy/internal-model-env.example)，决策依据见 [ADR-0002](docs/adr/0002-internal-chat-model-catalog.md)。
+配置示例见 [docs/deploy/internal-model-env.example](docs/deploy/internal-model-env.example)，决策依据见 [ADR-0002](docs/architecture/internal-chat-model-catalog.md)。
 
 模型服务地址、允许模型列表和 API Key 均属于服务端配置。真实密钥不得写入仓库，也不得通过前端环境变量暴露。模型目录可用不代表模型推理、检索证据或生产问答链路已完成验收。
 
@@ -84,4 +84,4 @@ npm run lint
 
 该报告记录 14 页视觉对照和 153 项浏览器回归，并明确区分本地界面验收与生产业务能力。报告中的测试结果对应其记载的受测源码 SHA；后续文档或证据提交不应被误认为重新运行了全部测试。
 
-仓库清理与分支整合进度见 [清理计划与审计记录](docs/repository-cleanup/plan-and-audit.md)。
+仓库精简结果、当前验证与统计见 [清理验收](docs/acceptance/repository-cleanup.md)。原型、五份最终证据包和必要测试保留在仓库；旧过程材料可通过 Git 历史追溯。

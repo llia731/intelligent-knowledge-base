@@ -91,7 +91,8 @@ test("only a divergence warns the smoke verdict", () => {
 });
 
 test("the build side defaults on without a private workspace app-env file", () => {
-  assert.equal(buildAuthEnabled(projectRoot(), {}), true);
+  const root = mkdtempSync(join(tmpdir(), "auth-no-app-env-"));
+  assert.equal(buildAuthEnabled(root, {}), true);
 });
 
 test("the build side resolves a workspace app-env fixture and process override", () => {

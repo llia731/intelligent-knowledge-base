@@ -1,0 +1,4773 @@
+{
+  "date": "2026-11-10",
+  "timezone": "Asia/Shanghai",
+  "baseline": "bacaf1355fcd9232c5275d81156fe0ac333fdc0b",
+  "branch": "chore/repository-cleanup-integration",
+  "pr": 17,
+  "scope": "Version-controlled file tree; excludes .git, node_modules and ignored generated/test outputs.",
+  "initialAuditCounts": {
+    "保留": 398,
+    "合并": 14,
+    "删除": 141,
+    "待确认": 0
+  },
+  "before": {
+    "fileCount": 553,
+    "bytes": 1034456289,
+    "docsMarkdown": 48,
+    "zipCount": 33,
+    "imageCount": 248,
+    "scriptFileCount": 66,
+    "scriptToolCount": 50
+  },
+  "historicalProcessMarkdown": {
+    "before": 44,
+    "after": 0
+  },
+  "directDependencies": {
+    "before": 70,
+    "after": 34,
+    "removed": [
+      "@hookform/resolvers",
+      "@radix-ui/react-accordion",
+      "@radix-ui/react-alert-dialog",
+      "@radix-ui/react-avatar",
+      "@radix-ui/react-checkbox",
+      "@radix-ui/react-collapsible",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-label",
+      "@radix-ui/react-popover",
+      "@radix-ui/react-progress",
+      "@radix-ui/react-radio-group",
+      "@radix-ui/react-scroll-area",
+      "@radix-ui/react-select",
+      "@radix-ui/react-separator",
+      "@radix-ui/react-slider",
+      "@radix-ui/react-slot",
+      "@radix-ui/react-switch",
+      "@radix-ui/react-tabs",
+      "@radix-ui/react-toggle",
+      "@radix-ui/react-toggle-group",
+      "@radix-ui/react-tooltip",
+      "@tanstack/react-query",
+      "@tanstack/react-table",
+      "@tanstack/router-plugin",
+      "class-variance-authority",
+      "cmdk",
+      "date-fns",
+      "lightningcss",
+      "react-day-picker",
+      "react-hook-form",
+      "react-resizable-panels",
+      "recharts",
+      "sonner",
+      "tw-animate-css",
+      "vaul",
+      "eslint-plugin-prettier"
+    ]
+  },
+  "lockAudit": {
+    "beforeRecordsIncludingRoot": 465,
+    "afterRecordsIncludingRoot": 373,
+    "commonNonRoot": 366,
+    "removedRecords": 98,
+    "addedRecords": 6,
+    "netRecordsRemoved": 92,
+    "existingVersionResolvedIntegrityChanges": [],
+    "parentRecordCompletelyUnchanged": true,
+    "parentVersion": "4.3.3",
+    "parentResolved": "https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.3.tgz",
+    "parentIntegrity": "sha512-jx1+rPhY/5Ympkktd656HBWEBLxP7dH06losBLjjf5vgCODXvi9KhtftWcMIwTFIDqBr7cRnQkdLnAG+IOlGvQ==",
+    "downloadedFixedTarIntegrityVerified": true,
+    "tarBytes": 1829808,
+    "bundledPackages": [
+      {
+        "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/core",
+        "name": "@emnapi/core",
+        "version": "1.11.1",
+        "parentDeclaredRange": "^1.11.1",
+        "inBundle": true,
+        "fixedTarMember": "package/node_modules/@emnapi/core/package.json",
+        "fixedTarVersionMatches": true
+      },
+      {
+        "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/runtime",
+        "name": "@emnapi/runtime",
+        "version": "1.11.1",
+        "parentDeclaredRange": "^1.11.1",
+        "inBundle": true,
+        "fixedTarMember": "package/node_modules/@emnapi/runtime/package.json",
+        "fixedTarVersionMatches": true
+      },
+      {
+        "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/wasi-threads",
+        "name": "@emnapi/wasi-threads",
+        "version": "1.2.2",
+        "parentDeclaredRange": "^1.2.2",
+        "inBundle": true,
+        "fixedTarMember": "package/node_modules/@emnapi/wasi-threads/package.json",
+        "fixedTarVersionMatches": true
+      },
+      {
+        "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@napi-rs/wasm-runtime",
+        "name": "@napi-rs/wasm-runtime",
+        "version": "1.1.4",
+        "parentDeclaredRange": "^1.1.4",
+        "inBundle": true,
+        "fixedTarMember": "package/node_modules/@napi-rs/wasm-runtime/package.json",
+        "fixedTarVersionMatches": true
+      },
+      {
+        "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@tybys/wasm-util",
+        "name": "@tybys/wasm-util",
+        "version": "0.10.2",
+        "parentDeclaredRange": "^0.10.2",
+        "inBundle": true,
+        "fixedTarMember": "package/node_modules/@tybys/wasm-util/package.json",
+        "fixedTarVersionMatches": true
+      },
+      {
+        "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/tslib",
+        "name": "tslib",
+        "version": "2.8.1",
+        "parentDeclaredRange": "^2.8.1",
+        "inBundle": true,
+        "fixedTarMember": "package/node_modules/tslib/package.json",
+        "fixedTarVersionMatches": true
+      }
+    ],
+    "conclusion": "No existing package version/resolved/integrity changed. Six added records are metadata for exact bundled package versions already inside the unchanged, integrity-verified oxide-wasm32-wasi@4.3.3 tarball. They are not six newly upgraded dependencies."
+  },
+  "retainedIntegrity": [
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-core53.zip",
+      "sha256": "ace1f60fa732a074283dd86307f4893bc1eb99b0e1249bc5f2fc1dbe509068c9",
+      "bytes": 68241445,
+      "crc": "pass"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-search24.zip",
+      "sha256": "048a8af53261414612cad0e7cf4ebb2dab66035cf1a8167b8e0efa71804e3982",
+      "bytes": 31828259,
+      "crc": "pass"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-new32.zip",
+      "sha256": "54229bc2bf2c87a03f99d296d48055c0feda2cda8a5faf01492bae8174e78236",
+      "bytes": 23709304,
+      "crc": "pass"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-new44.zip",
+      "sha256": "1e599d89fd78ef690e4985d057f7fc7786685a12300950dfe42ca21b9f59b622",
+      "bytes": 36052255,
+      "crc": "pass"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-visual.zip",
+      "sha256": "f28c8a373bc30309d2605fa81d4aa199de9194ecb37fef95384303cab711b431",
+      "bytes": 19063473,
+      "crc": "pass"
+    },
+    {
+      "path": "prototype/智能知识库V1.0.zip",
+      "sha256": "8c585bc0e158a22603410dc2578bf6fe9b6e6207285b124dd4eaf45c0646603b",
+      "bytes": 15462702,
+      "crc": "pass"
+    }
+  ],
+  "sourceReceipt": {
+    "files": 365,
+    "sha256": "d8a72129ae52f64c60a6a708fc1090e2929cab57f6df185e36bc3bbd705207c6",
+    "algorithm": "SHA256 of sorted path + NUL + file SHA256 + newline; all tracked non-doc files except README.md",
+    "fileHashes": {
+      ".github/workflows/repository-integration.yml": "dab8937699b469fb2a0ce73e014f02ee5cf02d6dd179c1203cbbc9cb5179c1db",
+      ".gitignore": "0a56fd7a20254c233b23787da7a57ac9116012b7d61b0fcb8ea1c6a42482962a",
+      ".prettierrc": "d5f90f76c5b68ce7be5ba077813f97e1983511b8c314764537345a538c1261f4",
+      "eslint.config.mjs": "9c79df07c33ff6aa13876bdd1e7e6652aa1ecb377c7b7f029f7915d215ee4488",
+      "migrations/auth/0001_auth.sql": "f953cacc448c0c81ae4fe63e66b0e59569e840782ad279fdee201dff529363e9",
+      "package-lock.json": "6b538d97f93816686a5f92db77e03535d31f7fd58b3366db69bb9214f41e77c1",
+      "package.json": "2c6cf8728d748fd12f114ad03153e50ad4a8e4cce788911e1e2a2480bd7935c3",
+      "prototype/智能知识库V1.0.zip": "8c585bc0e158a22603410dc2578bf6fe9b6e6207285b124dd4eaf45c0646603b",
+      "public/__grok/icon-180.png": "3cf5d17d294b51c6cca6c86070309b88554b7ad702b0412e8e2709a01990bc8a",
+      "public/__grok/install/assets/homescreen/glass-puzzle.svg": "a677c9356c23d1e699559ddbffac97cd135c2782cd893fb34f3738f6d11bee17",
+      "public/__grok/install/assets/homescreen/glass-share.svg": "efad1b4b507a68c1f1af4aad2c93e8c24076224aa593da86677697f543d026d6",
+      "public/__grok/install/assets/homescreen/logo-grok.svg": "0654e3e59cce69856f38525cbfe4ab3a9ef52d4b64c8532dd0bc1a3f34fcb5b1",
+      "public/__grok/install/assets/homescreen/ob-ipad.png": "4c9b09a4660c662b394597d551a04124293b0e37a7a7c72271dd2948c4499a14",
+      "public/__grok/install/assets/homescreen/ob-phone.png": "80e0a5ede614d9b920c67d7cb79c80a79134687b1fc9f560384e896a88e302db",
+      "public/__grok/install/assets/homescreen/plus.svg": "c2c94be46aa2c3c2fda95d7c6f2fc6d0b656d1f5847828d5d95b5a81a6f4f20d",
+      "public/__grok/install/styles.css": "7e8e881302f58e54a9c07e7be395692d3de20fdaa27ce358531cc8dcca472cb6",
+      "public/favicon.svg": "a5efe7989fda61b785f0f0fb6940c409ebd5534c984da9096735c9db328017e5",
+      "public/modao/ask/attachment.svg": "7ff5d8e93e2abda49ad27fd565727b7d497dc60980d900b49e587a285b7d0c60",
+      "public/modao/ask/dislike.svg": "4e2e44682dcdd801d07c6ffc0e2ad61abe665246074fefb943fbe30b6d8d816c",
+      "public/modao/ask/file.svg": "9eedb74cd1bd7fc002982cb3391f9fb63709b119c5116fffa706efdc0b608149",
+      "public/modao/ask/help.svg": "ee251ab5f1dbb8f6ab934d20c80772a7ae0a6975c4d957dbe10998533740e1ff",
+      "public/modao/ask/like.svg": "b80315e9b5af60476e47d4ee0992e6b4bd253488c49a1daa4b07548b2fb564be",
+      "public/modao/ask/microphone.svg": "02cca2614bb4df76202dd7c2b4cb06df32c84ba055ecf048e48c0094c83d358e",
+      "public/modao/ask/provenance.json": "d9abfa2791749b9cefef0ee912793920c6ed2e80fddfb59177c06ea39379c03f",
+      "public/modao/ask/robot.svg": "53c09ec94c1b2cc0fea04cfd30bc98bfb616a55d1fa515cbe3157412bbe44fa1",
+      "public/modao/ask/send.svg": "2e11d3a36867c62306518cfa40dbd02b0525226fb184fd0821264a8f1673df67",
+      "public/modao/ask/shield.svg": "0fd5a53482a503e62b2edb9b1a764eb89b217075a42f39d17481bf0d825327a3",
+      "public/modao/ask/sparkles.svg": "7114f23b7f56bf3a04292a6ee57130d65ca7d95c34131e23d8a338ea8f7a8c49",
+      "public/modao/ask/star.svg": "2c3ede4cb7d2b5f6e160a93395ed83760ce48babc609277b2ddd6bec9e2898f2",
+      "public/modao/audit/export.svg": "2ddfabf359174a0fe0abdc8522ce62d676485670036d263b00a5c63c701f998a",
+      "public/modao/audit/provenance.json": "7eeaa95312d0f0a25c6120124939ca76458c693647a85bf49ef7a25201d8cf6d",
+      "public/modao/audit/query.svg": "a4f4ab4bca0d24bad58244cf9cf302550fb4c14ad65f7815b0e9331bcf8d76fa",
+      "public/modao/audit/reset.svg": "556966ad81c6ad37cacf909ae5fc9063827a6d4a570423036b8e7b63a258173d",
+      "public/modao/config/provenance.json": "7b48d04605baef1ec5ef4429e97ebe960e0c9896b789921ea43fb289e2533881",
+      "public/modao/config/schedule-0.svg": "f06658ffde3d30209adbf15d4a56ff1801fc0d4a8ea2e9085f3c40aedc3cab45",
+      "public/modao/config/schedule-1.svg": "29f3e20c1396edf6f02946a44ea55fd57769953c19f361b893371a4913badf54",
+      "public/modao/config/schedule-2.svg": "e924519d41bc58b0f03584938443b9e2d7e14abdf39fbe53d53130b3a37524b8",
+      "public/modao/config/source-0.svg": "0aab98cc19f14f0dd43c7d47c8a5e398165a98a97db6167a60c1fa515b44ac43",
+      "public/modao/config/source-1.svg": "5989e0d9fcecdc045f4ea4bfbbaea83eb45427d433ad2caa793f5db564c8256f",
+      "public/modao/config/source-2.svg": "1aac75e4d30e2fbae6c6508fececbc31414f144b8dd370bc86594006d836f94f",
+      "public/modao/config/source-3.svg": "655fcd7dbd8a67726b6cd3fe4c10060d596653697398a26d4881507664da5171",
+      "public/modao/dashboard/announcement.svg": "cca69775881551754b60c0092997821a9cd847c0f0c9cb765e5bfc607eaac786",
+      "public/modao/dashboard/feed-0.svg": "9905bf4fd0f0bf6615a14d088669763d5a74484e34b61da823eb10bf6fe1ef2b",
+      "public/modao/dashboard/feed-1.svg": "b0472454a4c22930bb7706971ae9db3a1a3654354773d36e9c88d4e2d00a8e05",
+      "public/modao/dashboard/feed-2.svg": "dff7e30ce0165b8f68b6c621323cb60ffb8b7c3f6b649906d47e4c92cc3b164f",
+      "public/modao/dashboard/feed-3.svg": "b5b07c0deec7033342bada269793669155a4c87d8bf2bf25e82d36d71dadc589",
+      "public/modao/dashboard/nav-0.svg": "88ddc1dece8a9e25d950760699fec82898b09e683a39b7a5bec7f1ee559b7f85",
+      "public/modao/dashboard/nav-1.svg": "0197cd538e2d73a45aa66da67b79d2c17a0ec75fe27a405428c2df3c105278a7",
+      "public/modao/dashboard/nav-2.svg": "0c82ec1031af0faadf95da002070145b0d665cb77900a8740a10a27fb843303c",
+      "public/modao/dashboard/nav-3.svg": "02610266cd63a04a132ee68dcfb2180b15a15f428f0748bfdfee11451f3f3c11",
+      "public/modao/dashboard/nav-4.svg": "78d050b54e47721bb3a1bcd304639188dc6618a1d9175836dba1e88d71b09b3c",
+      "public/modao/dashboard/nav-5.svg": "95aa342230597664c0ff39210a51474f6e7c84ea9a71b5d408e0e0b0bc0b8581",
+      "public/modao/dashboard/nav-6.svg": "0a3756b1c7d52ab2c35e8c847873d85ab9df7f370a45c411fefc8874d0755f60",
+      "public/modao/dashboard/provenance.json": "ee5144fed424e9d9f066aff9f197f6910b6a6ca3708c8aa3ee1de87de306dba2",
+      "public/modao/dashboard/quick-0.svg": "6179da44943dddbd94565d6e844dfdfab170d5613dcc6af926a35c19d2bf728b",
+      "public/modao/dashboard/quick-1.svg": "7d23075d705c5bd31fbbc80e550424dcb5e9e011600b606a4af3941afb4d0a94",
+      "public/modao/dashboard/quick-2.svg": "94add2d1beea8d798acbb6c9fb86e4418329e9bbdfc4307d33dc4065e36c8f95",
+      "public/modao/dashboard/quick-3.svg": "89d416586f7709a964dacd02ab3d7b6f8e9974d7a8ebeb318dd901665047e867",
+      "public/modao/dashboard/stat-0.svg": "cbc32393617e61f0cfc1cff87de979ada31fac6b3468f6df07b37d2757a833f6",
+      "public/modao/dashboard/stat-1.svg": "ea9c81cdee3481b0a8b6c37367d181162d813dd43870667fc505a6f4a8478d5b",
+      "public/modao/dashboard/stat-2.svg": "f0efa8715cf27c6721f7fac37e58d076ef8cc214588f221b7241d2c7404caa70",
+      "public/modao/dashboard/stat-3.svg": "f433009533043d5ee3bbabfca2d2521e8d0d3a2d2837dc237b930b0a3575e3a6",
+      "public/modao/home/bell.svg": "63efdac87780fca355c02f2cca7322f74ead2c346d92628bc18a16fb843bd7ce",
+      "public/modao/home/eye.svg": "5d3343a6f0c12e3885d9259961382f3d6e28f60e8d033c349bbfa2715d40a250",
+      "public/modao/home/feed-0.svg": "583286be9e076cfe1be31cd76b045d65835118335e91abc2f57940834f3d22d7",
+      "public/modao/home/feed-1.svg": "e8235e855626e1fa30bb22f1c6e2a9b9a184acd2d4835b9c9928635cb8d628b9",
+      "public/modao/home/feed-2.svg": "9314f37b85b526a7bdccaf2bd87c09773f6a4deaacf1e2a9ac932ee29e36fed3",
+      "public/modao/home/feed-3.svg": "ebf67edbfffd4bb24ad2c85946971a7244fa0a5f1d138700ee655dbf7351217e",
+      "public/modao/home/gap-0.svg": "f56237edf0713e95605b6874f0574b26177fa0c91a87624fb07f11ab4dc524a3",
+      "public/modao/home/gap-1.svg": "bc4c424de90abc3a1863ce1a270c0f6d1c30b81b4aa68322e8a69b4fe3b39fa1",
+      "public/modao/home/gap-2.svg": "f055532a531f6c4fbac2c04244fd6d773c6e873210d5455de8e4024d57981db1",
+      "public/modao/home/gap-3.svg": "08918d1ea950f555d2bbce3d2bbcde1099a55877f583dda9774aadc38c262366",
+      "public/modao/home/help.svg": "03f7c6e14a8bf1520618e9f246360daf46261b70ab50d4f8929be64505f18cde",
+      "public/modao/home/logo.svg": "f5d0bf03a4044ae3c04745794215e018a7891bb14c852c8e619439dcb57ec810",
+      "public/modao/home/nav-0.svg": "602ba3b58c9773c1024f2ae49babb3dfe38af57803ad3069e501e98892202be2",
+      "public/modao/home/nav-1.svg": "ad62deee601f3d19be4c9b7c6878934fb35fa27f8b7270938af2eea4fca4ab28",
+      "public/modao/home/nav-2.svg": "72254789f20a4f48f05c411d051da65a5b506267b9eb8e26e31eb21a7cc1c1a3",
+      "public/modao/home/nav-3.svg": "7784bef2226dfefd865dfb009828c56e334338388f3c1953d17cd5e6197acffe",
+      "public/modao/home/nav-4.svg": "42229d41ec70b4135e4e8cedf62a9e420ffb7c9e221191cd379cbeec4e97a875",
+      "public/modao/home/nav-5.svg": "0c82ec1031af0faadf95da002070145b0d665cb77900a8740a10a27fb843303c",
+      "public/modao/home/nav-6.svg": "95aa342230597664c0ff39210a51474f6e7c84ea9a71b5d408e0e0b0bc0b8581",
+      "public/modao/home/provenance.json": "7c00b838e2e4dcc4dc4cafd78f4eef59037b044b464b63c54bbc0410c348bdde",
+      "public/modao/home/quick-0.svg": "d06660156f123dca7584977e2509cb13ecc0ba43473f61cd30730e7bdad6cecf",
+      "public/modao/home/quick-1.svg": "49be9ca7b3f25aa6e2ce96e4db95e068df08ee0c04785f1b19651291cc5a1faa",
+      "public/modao/home/quick-2.svg": "1809d98f16371cf91d551086304d5ceb4cd6b9e629ef28c724d2ab32fd43e29c",
+      "public/modao/home/quick-3.svg": "37712f85bef1b278514390b00bb385b35818c93e5750cdf3e39a6e0893e2f8f1",
+      "public/modao/home/quick-4.svg": "b7fe1b1ef27b6695bcdeb3717011d984b1b1b8e098f7c664c669034bd971a242",
+      "public/modao/home/quick-5.svg": "a85b861539e51091f926ec01862630c2dc930e5adb1c8f2b02e63aad8a837cca",
+      "public/modao/home/quick-6.svg": "33dd730e14b79c612e12aea1cf53e16f99a70b98b1f0366ea950d6cae6dcbc03",
+      "public/modao/home/quick-7.svg": "62fa23f909c9f0f7782318bbef4ce06e82868fff14e1f5ba3cb81416019f1dc0",
+      "public/modao/home/search.svg": "22624935f58fe3b7cd4f22a04a50901983b09a39335ce47faa8a48af803f2a0f",
+      "public/modao/home/settings.svg": "95b4f154f3d471e84398e3adf17945959983d5f34a0f51c0686a82ae23c02348",
+      "public/modao/home/stat-0.svg": "12009ca2d1fa1286ec9e91e20083cb5277357b91fef9e694dec87a9cd8bb5bc5",
+      "public/modao/home/stat-1.svg": "0ff00a7442480eed97622ff442b1bc4264b672c326aa72d92a1258ad207841d7",
+      "public/modao/home/stat-2.svg": "55fd53ad39f2eede148e92b798d96c4fa09a0ddd4960945c1d0e7ae8def36faa",
+      "public/modao/home/stat-3.svg": "8e711de54381374145e0dff777c96e81b57a48787ca094c8fd893db46c25c620",
+      "public/modao/home/stat-4.svg": "2ccdbe5889f3e0c789b8e17a4b809f6fd4babfd9160a6f86d4164e3400de521f",
+      "public/modao/keys/provenance.json": "c715d7cddaa254ea1718dc5279fb80e217c3e35564109014bd5daeccb002602e",
+      "public/modao/keys/shield.svg": "23fd1c832f07cc9a3902aa22a4842f91b5cc2103bc1e0418ff130fcf8887bdfb",
+      "public/modao/keys/warning.svg": "b63002e62da908214ef3e8a77b496d5e272605528675aa5fe9fdf8dc3967458f",
+      "public/modao/library/blue-background.svg": "9f65ba24ecce61f2f9e4c87fa45f503cdac712f84bb64c8f5f10c8eb70f18449",
+      "public/modao/library/chevron-right.svg": "332fec1d41fddb97add676386aac224c48a08e0cd514b3e3aa14b4f2749a12ca",
+      "public/modao/library/classify.svg": "2e2b511b3be1884fb80f59c1ea3d181c2f1f9b3d1d4baf3991859538a0703923",
+      "public/modao/library/cover-blue.svg": "443c0234694c101affb2d239b93d4839e635da3dd79672daf5960d327ea0e1c2",
+      "public/modao/library/cover-green.svg": "0d467d1c95520079228f84ab8617a487fa106454d98fb1166e3263171e6bd7eb",
+      "public/modao/library/cover-purple.svg": "e1255f12ceff0c9f5837c47e4ede89020232b52ec96f95322d1f63dea71e7c08",
+      "public/modao/library/delete.svg": "8dc89c5aac4116a6699992fb5ac5e3665a592a2d6f498c166466f9e661406808",
+      "public/modao/library/development.svg": "7789d72de59e24b38e6df848a68aadbc324f40467e7676576b616400ca43e26e",
+      "public/modao/library/documents.svg": "1b6dc50e561617d4ef66bef2072cb3fbc78d0dd0978c23905081908a6c885b3a",
+      "public/modao/library/edit.svg": "b8bf14561e7fbf00aa83aab40e0533c4121403993f89c77232c4d04d35f49151",
+      "public/modao/library/export.svg": "a9dbe14557fbf72f050fc93f3bd1789317619f9fb306dcac7f9cddc89231d5fa",
+      "public/modao/library/file-markdown.svg": "b6668ee593b2831c79209991e1d977c7f7c1c758692e3a0e3086a240ba1d3d60",
+      "public/modao/library/file-pdf.svg": "388ec37ad31233215ff0c2a795db009fb9bfe1440bcc6ea8829dea47de2cd4a0",
+      "public/modao/library/file-web.svg": "69f74a2da6d2b2681e2e1f2aca4858d27caec2a2f5b7e8b184d8254f6ffc408c",
+      "public/modao/library/file-word.svg": "88be20d16f130dfc6bafda0f2f6c3e999e4014e0178d63878494f61c6d9ed883",
+      "public/modao/library/folder.svg": "3349c4193632b756aec6786de8597194e7bee8fa712a282223ce655c62c642d5",
+      "public/modao/library/green-background.svg": "a3cd5243b11ebac7c3d6dece8da285427e3e4e1199e457f88116680368a4ac82",
+      "public/modao/library/grid.svg": "f74be34cdb9ccbc8f67d5c892af31327d1a986322bc2746ca5763412937a9c3d",
+      "public/modao/library/history.svg": "c15dae2cd2b8e3dba9077d828ca2aac2f5c21dcabd7d9f3bf4f3d89a5e12d006",
+      "public/modao/library/internal.svg": "d2b204443a77572d361267e06984653ff6b25a8ed5e824fa7b231324120e95cc",
+      "public/modao/library/list.svg": "02686e5bb1d5e0ec350ba26b92925ce9319a179e1f3059856f4a520eafc8b140",
+      "public/modao/library/markdown.svg": "711cd3a4ebf7cba424f869a4ba25d544a96ab3dfb974e178025020ede60f39dd",
+      "public/modao/library/marketing.svg": "b3aefd87c6f567f0020d1ab4260bbe39bbf9ec561905d80fa3ae8c621cfa8a67",
+      "public/modao/library/move.svg": "96a488dce8a54dd39fb9091bca0f5fc27693443feb66937b2f72385db3d261a4",
+      "public/modao/library/operations.svg": "8cde385385d2772a898edb54003e4875799e204005dabc533b9f59eb3fd43120",
+      "public/modao/library/pdf.svg": "a8c291dc5879156f595550e0ffcde27fdc41c116bcb78a8564ea1b22131504a0",
+      "public/modao/library/plus.svg": "d7a376f6ba51561e8aae0dc3cc941178b85de75f2ebcd77cd27dbc3d29ecfa6c",
+      "public/modao/library/product.svg": "346cdffafac328c3fd866152668806f7f1c1396be34b3a4c38445b10b66bbc2c",
+      "public/modao/library/project-alpha.svg": "b6feecd92ce02e08d027040c9c5a424dee58bec57cd95c106e0c8de15d435129",
+      "public/modao/library/project-beta.svg": "25ad28444359d18844d3b9271889c3ac5e2704804cb9c16d8a7b71bb199757eb",
+      "public/modao/library/provenance.json": "8d1162f0407eeb0444f6ce02afc0ad653519789ebc64c8dfbc8fb73e5cb03014",
+      "public/modao/library/public.svg": "376775a043466b77bd437c17623973452edb43435e0b1cd6e690334d551d0c9c",
+      "public/modao/library/purple-background.svg": "cf5f0b4275c00fd53fc1a74b87844d5a78564005584214f559f24fc615b5ba1e",
+      "public/modao/library/restricted.svg": "85215efd2a5f83a2e7456db26f8b3b83529a5c39e97d6352e18294469ec5507a",
+      "public/modao/library/share.svg": "040f26d6284109ab1d9ee8d61900dc80684d90b70b19aeb7a94566474ca088a3",
+      "public/modao/library/storage.svg": "986869427bdafa861a79982da31cedd92474f49d381a9febb14f3326252bc0cf",
+      "public/modao/library/tag.svg": "6e98c6d468d5caf5fb304ea20e760854f3adfe4a9f166421937b5aa1d753ee64",
+      "public/modao/library/tags.svg": "d44d6c6982460c39fdea66ead46dbd69acae8265fc65624b22383494a5202b13",
+      "public/modao/library/trash.svg": "b5e7df918f50098258ba44d25db76ff5f95bac818463a40bef0a5853f61d0c4e",
+      "public/modao/library/view.svg": "e8127d6d355ef605d227e9dc15b578a0a80c1d99fe44b09d7f231650fba62401",
+      "public/modao/library/web.svg": "dda5ba65b7cc8d17d0a61b131c3136ff5ac3f1f9772e060a7d8b2017bff6d668",
+      "public/modao/library/word.svg": "ad55caa054997818359b1ce23d558485652fa37bfb24deb3da386d1d33efca97",
+      "public/modao/logs/export.svg": "f0d2633b7194d71f54c1657bae26b79c797fb761e036cdb738ff4f625ee21a21",
+      "public/modao/logs/provenance.json": "984991577e4234b477e04165e0ea7bb3cb5a4a2e4fbf60aef7c0c6c5a0f7247d",
+      "public/modao/logs/search.svg": "5b5426d24b721cc64a298a123784978743d4e8cf90a22033e62ced2a63398bb1",
+      "public/modao/permissions/book.svg": "72f3817faf36f86a299465368b491e2708749111caa66c14e683be53a619be74",
+      "public/modao/permissions/crown.svg": "4d466117c9fda5cf83d2e77f9a26257ffa70d1bf926d60d05c4c650813b7bd7a",
+      "public/modao/permissions/edit.svg": "9fa33c4bfe29ffc8da7ee42036f916b2ef65d6c84c95a0a3e9a1d5579df64052",
+      "public/modao/permissions/interaction-0.svg": "68fceb9e015acc9baa023c9336222c7aaf4b62c7396c8ff5a2976b9aa5ebaf4b",
+      "public/modao/permissions/interaction-1.svg": "1b9b24dac99f344d62f7a0785b82da16eaa09116022c93b6edd888853f051d13",
+      "public/modao/permissions/interaction-2.svg": "508baffefacda20545465a8b6fe765623a36db884dd6f9af69fa980e47222b59",
+      "public/modao/permissions/matrix.svg": "87ed45a768c44a211a168327f092e8548a0e6c3350e485ca91ed9cf91e90b9df",
+      "public/modao/permissions/members.svg": "65e1c616f408ec91cdd4caf89384acff8c7d1bfad21eb23931e487eee07401b7",
+      "public/modao/permissions/pen.svg": "c43ef0e14be7d0c40fa32c5c9bd95b64b338e9c9b0d4449ef93fa3901b93126f",
+      "public/modao/permissions/provenance.json": "fa6dca049b22a9fd1cc41789fdb2e495ea1f0a7ab83fe171149923cbdb1e14d6",
+      "public/modao/permissions/roles.svg": "a6e4cbb1bffa93ce96a941b4def94c39d618223e5ee954621e63a96bf74e266e",
+      "public/modao/permissions/security-0.svg": "cbb561f0df926875a0e8d149f04ea48ea503dcfa697087df90b68eea2c1dafb2",
+      "public/modao/permissions/security-1.svg": "4fe712edde9252c3c3c26fd74f867c9237e9e392efbab675a9af2c89cbc9fcc2",
+      "public/modao/permissions/security-2.svg": "fdd151ab98806df3f15dfc0233293bdfabe3fe7fd96dfded28a740938ce8bdf4",
+      "public/modao/permissions/security-3.svg": "a44ab12e2da13fd048243439a3879ae1f4969d7f2edb44e73aa0ed61ceee834a",
+      "public/modao/permissions/security.svg": "6ac073aa6a62521857747c7e2bede9de01d5bb3d2cf0353b8373e02159f13455",
+      "public/modao/permissions/shield.svg": "8b459e9119e401864a9ca71adc771e60ea66cf713997e09349e524f4f1486756",
+      "public/modao/permissions/trash.svg": "3d9f675e93af2a9c9053ea90621f1a298d9f5fc9a3a84d9da7af9765d95eb9c6",
+      "public/modao/permissions/user.svg": "f7a1fba3fdab0ba64fcd5b12c1eb6ff4d0bd8a35d4824d5c55b3d86bd301e0d8",
+      "public/modao/permissions/withdraw-0.svg": "c971894506af19c0c49e0a909c4ef5c54b21be30fb4e5b8069c0aaafbb8889f3",
+      "public/modao/permissions/withdraw-1.svg": "1ba04ab7533795bb68481172e74d70c77c6fbb17db9dcef4231567fe7904b34c",
+      "public/modao/permissions/withdraw-2.svg": "38f7995bdbb3ec90e5fdde7e0b36929944c5853de83ab7b260faa5d06542e8c2",
+      "public/modao/permissions/withdraw.svg": "e75000fb5acc19fe11a84e7e0a2b8ed685b1ad467076b2f84b8265f1e6d3bcaf",
+      "public/modao/review/provenance.json": "8020354816cf6616d52dc0df5d8433a2401da9eaa92a024e1d81f8bd0d7aacbf",
+      "public/modao/review/rule-0.svg": "a102fea01303c8219f908542250ae9a31bc3598dfc0381c21d36bd68d3176243",
+      "public/modao/review/rule-1.svg": "7df41b35b3c24fa3ca3074e81afe54331493370b9b8671978ad148119d2e11ab",
+      "public/modao/review/rule-2.svg": "13c3b9657548c773f2fa1c6ba2732c3cb908f633d6bf4a3cb29debbf91a983cf",
+      "public/modao/review/rule-3.svg": "50d98fb2d3726871685502f72327895236e8fc98cfa3bb7801ce9ae2aa65c75d",
+      "public/modao/review/search.svg": "244d465caf6697094691e188a8e36d660af5954d7767efa691958d9e385fb2ba",
+      "public/modao/search/author.svg": "a51703daed1cabb07e75f3fe84ea04f3272ef8be24ddb8d4e733e4ff8ec876b9",
+      "public/modao/search/calendar.svg": "06d06359bb958dc3b175d6741c06ff6582e7403805688d3d5acf381b33c755fe",
+      "public/modao/search/dislike.svg": "9805959b0ab8f25c2f5c94894b82dacc819d4ba48efc6af27b020d8dd7c05d5c",
+      "public/modao/search/download.svg": "13c7439ec738e1eb74cdd1d8aa462d9c1842798bef2c6dbc89e9359a2ca6b876",
+      "public/modao/search/export.svg": "c6a3f4f186f8b2effed1807b27f9d985cf4ae633340bd7ebb3fbdbebf534e4ad",
+      "public/modao/search/hybrid.svg": "4ea585c34d4c18765595278f6ca3bf65f5899ac35a5825181186fa636ffef7b6",
+      "public/modao/search/keyword.svg": "afea9cdba7094605f3f42c706ca6ee569d6da4a9e1b0c44c656bec32eff24083",
+      "public/modao/search/knowledge.svg": "d813366940e97ec51fee1ae2d2bf6462284f5b172c7c744497cdf9eec61dbf02",
+      "public/modao/search/like.svg": "b81455d8567a37447c39b3867a4fa431b5ec0426d38c18f04978b4111447e302",
+      "public/modao/search/provenance.json": "a4c7d8ee306a318f8e965c58e154704303223ea39492ddda54e2e9b84c8c4b29",
+      "public/modao/search/relevance.svg": "724f087f925ef750bc097919d921f21ddb1ec4d3f6ec76e8db5664753e1076b5",
+      "public/modao/search/search.svg": "7dd8c320ffb63ae7ead3e6841e458bc7c94528597423666b68c4fc6e82b9fd35",
+      "public/modao/search/semantic.svg": "02bab110cf35ca0668a3a175db25932d134b7c0e38357e0ee36b0906bd8b2bb4",
+      "public/modao/search/syntax.svg": "bb204e275a3137d93d154aa58740427df6605e2ad0b1caee0dd425cd59125bac",
+      "public/modao/upload/chunk.png": "ccc1208ff8de3d7d9283b934d74d526c270b5affdd9658645d352caa7fc642a5",
+      "public/modao/upload/cloud.svg": "c724cb7f7a2229ee04948cb678bf0c1c259c5437e95e50b62f7d43ad31b150b1",
+      "public/modao/upload/feishu.svg": "853879a66c95bbdfeb0cb00a2b9c61b579e9bc6dcb46e5ed1133d59dbce0d8c7",
+      "public/modao/upload/file-plus.svg": "39ffab3b0666ad00b4895beb82cc80bc77d56711e28b593d89f70319267bf043",
+      "public/modao/upload/folder.svg": "96234f84b4d31ccdf6e2dc4a9712fafe92f315d3f03f030515a507b33c8e2abf",
+      "public/modao/upload/format-0.svg": "2149535d4292a06b99a03b8da22c6b959d7b044963eac316462a6b6cb3182572",
+      "public/modao/upload/format-1.svg": "b947efa44b76cabae476b1a6cdfb044e627cd193b1ca3efe29e70353312fdc20",
+      "public/modao/upload/format-2.svg": "7fadb97dc93e96dc7cf2b584c82d9dc3c97ccc04564700c17a8bb705d8dbcdf2",
+      "public/modao/upload/format-3.svg": "3dce1781e774dc2bfc3b8f7e8a6a3941bdbe217d50f111b5a6b656dd6622a6e3",
+      "public/modao/upload/format-4.svg": "383141a0649c052df78294f1e4ee43dd440deb8af8eaa393788a3c2d398399e6",
+      "public/modao/upload/format-6.svg": "4db1593615add6554c1c5c3d59f8c6aa180bad7662e0ec6732e2cfc601d5d5f4",
+      "public/modao/upload/format-7.svg": "532c99d68d5fb4206419e509cbb941f18eb98d944822ab0c4713431adc007761",
+      "public/modao/upload/format-8.svg": "4f624200bfaa17adad39fb7854165b7c9b0b24b389a5b1d765ffd645b6b60b1a",
+      "public/modao/upload/list.svg": "f5676a292876b9266276214ccddcd32e44ef6a7ae37d404923517b78d5950b46",
+      "public/modao/upload/mode-0.svg": "29648aaf0d49c365a621c840261ef81ce9ce53786487e84643d74fe1b2a393ce",
+      "public/modao/upload/mode-1.svg": "5f93d83979ad29b9181bf629d3b6d42cccc2f6af5a06ed8d317569bddf3a6175",
+      "public/modao/upload/mode-2.svg": "3e3dc91d31494bd893539b25c98a122d92d3408aefae09b6ebadd02939e2180c",
+      "public/modao/upload/mode-3.svg": "fedd97d132e9a035be95b859e87c248c247da70f0d4e4149581887438e13c791",
+      "public/modao/upload/mode-4.svg": "5fb90f664b8208bc4fb6a161334f1ec1b7dfc67f4b501c886b81df8e2e1d72da",
+      "public/modao/upload/multimodal.svg": "ede510b5beb377b31b0e58b937a53717728761a75657fdd12e877a731f158420",
+      "public/modao/upload/network.svg": "837f5a9d5ddfa2f18a1370f259f7cabf4465443a562d2926853afff993cd45d3",
+      "public/modao/upload/pause.svg": "84b18229956706244ebf49447f664beced246217cf665f0045233bccc47a32d8",
+      "public/modao/upload/provenance.json": "5b5d5d53b32caeb835c42b243f1ad45d966523f5bbef5ec457342cff94467576",
+      "public/modao/upload/retry.svg": "897f6817efa1bbbc797debf64b9394f810a3da49f4e9cd68082009fa2f7573e9",
+      "public/modao/upload/status-0.svg": "89034e27aaff2700942a9bb8ac49d9a7779eafc2a74e25ae2f42150b78877052",
+      "public/modao/upload/status-1.svg": "ed4f290275fa87c58a78ec7f100c6696ce80d2904b6789e50fbbbf54358dadb4",
+      "public/modao/upload/status-3.svg": "12bfefd43466d7f90e3bfa4b83e500d826531d2a32911953376eedf1d472acd9",
+      "public/modao/upload/status-4.svg": "b5de6e845e03f16711c00ae0f040623fd5c1b501268f0978bd4f59f21167fe84",
+      "public/modao/upload/status-5.svg": "1fc64384dd307411473cfa6bbb593e6481e71adf7aa896da07e82d1ab4a8787e",
+      "public/modao/upload/task-doc.svg": "75b52d26de01006754a4c3ca2b848c04f4a584597d8a9a72767702ab31aafb3d",
+      "public/modao/upload/task-sheet.svg": "e384e0911db1a40355a824a6b9c7d7bdae5c2cf3e8b8555755caee44e7cee75e",
+      "public/modao/upload/task-video.svg": "977a5243fe12970356b3867fd956ed7ac8d122c3b33311dff3365eddf180facf",
+      "public/modao/upload/track.svg": "8627a017dde838c1febb5f3e6d25386bff98e4206a9f9298715318553318998d",
+      "public/modao/upload/yuque.svg": "a82ff6caa4b1387c82bb24a8af2ad1c9bb919c118524e230176676db63e22f4d",
+      "public/modao/users/add.svg": "73d4d92c7632d36f584bdda8eb91f190915678bec2b55fe30bf09550d3bc9295",
+      "public/modao/users/provenance.json": "d71c17ea0f42eb2fe2b99acdc68b074457d3a2335984d6bc98a516eb8d2b518f",
+      "public/modao/users/search.svg": "0439cac1b125a98e84a4d7341892cb6fb75785db0f515a9bdabb3d25f3a6d6b5",
+      "public/og.jpg": "ed10db765b1105da44b96216fb222b8849d300fa13d9c726b3c64403f90cd98c",
+      "scripts/app-env-plugin.mjs": "92962d2361a98413c0cef80b31266d49b063cf4ecf6421bb99f57f6eef4ed7b6",
+      "scripts/brand-check.mjs": "318f33ce7b29b55c386cc8847084068777880f795a5082043229bb06686be035",
+      "scripts/brand-check.test.mjs": "22250ef2eb189f13ea693614a80d259d3358489f84cd68ff7516d17c0f6dc6ce",
+      "scripts/browser-guard.mjs": "c6fb865defe5a37bd94e3805b00311d4e8267daf92812e39f62b1213d947265e",
+      "scripts/browser-smoke-verdict.mjs": "5699614f7fa62515e25ba9cca6397db2770cf6feb9b973f3c19f2915874c53de",
+      "scripts/browser-smoke-verdict.test.mjs": "48b3924b41d606f94a9b8faae47ff350b84978fdd5ab3f6ca01640ed4c7087d7",
+      "scripts/browser-smoke.mjs": "2e1cc3136f33bd74b73b4b3dba812e74ac299c24893b9a7c406e9bbeaf46571f",
+      "scripts/check-auth-invariant.mjs": "d712203c4bc92c197c342e5c91660fc5a141a31171f22f35c505a0bff45f98ee",
+      "scripts/check-auth-invariant.test.mjs": "496809a1968459f191f15379a4ad15f1fefc263175c83daaa6cf0ce194921d21",
+      "scripts/fixtures/agent-workspace/.grok/skills/og/SKILL.md": "8ef92890ee4f9b26465a4997ff0d877bff156a7f706017f98ac9dd174d1f7061",
+      "scripts/fixtures/agent-workspace/.grok/skills/og/references/banner.md": "c6fb4e99164c4dec9b6d079bcaab23e5dd9903f04823eb74a79b8fdafb54e96c",
+      "scripts/fixtures/agent-workspace/.grok/skills/og/references/site.md": "247758665e0bff1bd79744e738470064c38a31d048ac33bf162ea122a25f4bd9",
+      "scripts/fixtures/agent-workspace/AGENTS.md": "c128ffa699a11296f757fc88169a8a1823b9d2ec448f9a55277c6a8a632197cb",
+      "scripts/fixtures/modao-library-documents.json": "0eb0a891a8a2f52e440c2774547399a118d2afc9b9898ab2a1f6e82850b1ec6a",
+      "scripts/grok-pwa-plugin.mjs": "36331d0bc0664debb5068bd6869d3089dc41555b7770c9ccb577d8845958835c",
+      "scripts/grok-pwa-plugin.test.mjs": "e4e5259ec6dd76a59690358782b0ea0ace165c60a4a91676c2f22f93c49685e3",
+      "scripts/grok-pwa-shared.d.mts": "f4db33fcf35ef3f25fca05d1b42494b6f607c44a4d728ed3e989e65a3a1ea9d0",
+      "scripts/grok-pwa-shared.mjs": "99bf3caab5e4c2a30fe748a196cfa4074a9e039efec16f57c83efe325bcadd9e",
+      "scripts/install-page.html": "5f8fe91f837db8d74d68db5e057948918bd9299e097700e0bd18f1cf5f94e586",
+      "scripts/migrate.mjs": "e1a31c8046a099df37b4bcbcafa4f4f7d7d18b1f1f0dc6d79676d41c4be976be",
+      "scripts/migration-plan.mjs": "9305d8cfe8cdad73671065d675c89d0f20075d18c756f9aba5043b72e7c19a0d",
+      "scripts/migration-plan.test.mjs": "9787b5f5f1a7057db94f0a5a8c89abf6ec569fd22d26f99be1c248a2a9f0c082",
+      "scripts/modao-audit-server.py": "bcfd18e1cc9ae3e110d3205fe11ac2123624740c985458f84c321c2c91361584",
+      "scripts/modao-autonomous-capture.mjs": "c56d0d836c3de880bce482dace0d36bc21a583ca698a7dcdc8104dda4170e64c",
+      "scripts/modao-autonomous-regression.mjs": "3104d40845f17c85475b85a316ae1be9b50c06b53f858bfc7e395aab9cd72bbd",
+      "scripts/modao-autonomous-warmup.mjs": "693da8be5d4b97fed0c2516762a2b9762401ec76d3adf14290fc5b477beff9ae",
+      "scripts/modao-browser-ready.mjs": "845acf6765c01f763ae640758bfc98c379a8cd1a8472dc713f776f3f6417f683",
+      "scripts/modao-library-regression.mjs": "1873c74695e9426c55dda3c2f713e10555bc30da7f506b8c8f65614ff47c77e6",
+      "scripts/modao-pr11-regression.mjs": "ecdf72d7909bbe8b96033228c1f77bfdbe8ff6afd7c3a1a1b080df6aeac76449",
+      "scripts/modao-search-regression.mjs": "125af6786bdbb982200f98ed0147d7ddf7495b882502ed0559852c606b040b16",
+      "scripts/modao-v15-regression.mjs": "5a7764cd6d7ad518b15e53a496e24fa9af7d870f006d3d5d4bab728ac3708710",
+      "scripts/modao-v16-regression.mjs": "50fa509d724479964c543016a6163fc67ac8421992fece3b32e760ed09bb05f7",
+      "scripts/modao-zip-inventory.py": "d127ef43f492b74a18e857063f2addd0cea6f57b74f4c72eca6651e8bfca93c1",
+      "scripts/preview-thumbnail.mjs": "fd7263a1dd76f788c2b51e9381e1f1de1a58993fd94e01040285556cd38c0c40",
+      "scripts/preview.mjs": "b366b1c28844cda81d21e36a88af5f548bdec6a5a4b3000aac12be3ec99cf605",
+      "scripts/preview.test.mjs": "0105fe41d056ecc22c586a191a9cbd7d0e838b7c878d6993c8c9573c7ea708b1",
+      "scripts/sign-out-plan.mjs": "32ae072de23b5138bf849c344caf72ab2dab6cb4617ab9915db4e4f5b9c7e2f0",
+      "scripts/sign-out-plan.test.mjs": "1942e32f4b6a9d8b62733338b0f0e1a7d84ed278b4e6c4f24fa7616a3abc694e",
+      "scripts/with-app-env.mjs": "a846b68bd3645299c23eef965d9ef226df3a500d345d7576c23f7a2b2ff643c7",
+      "scripts/with-app-env.test.mjs": "5db9aeb4c506830e36e99b914d109f1c687c5509286882115e53f31d150a3b3e",
+      "scripts/write-atomic.mjs": "650b62e8aa38697e1b931049025afe3aac829e6761a8aadf428712faef8b1544",
+      "scripts/write-atomic.test.mjs": "352d4de337dc5e9df57634851d2b38107e31d4e06abc75e7363bbf163968dd7f",
+      "server/middleware/grok-pwa.ts": "340f1fed44355a61fefdaf29a752c524ac029afb00bea3f40cc996cdb289d2f8",
+      "server/virtual-grok-og-identity.d.ts": "74847f2b2bade154ac07dabb239c4718a745c095df530e78b8f1ef9f053edfa2",
+      "src/components/app-shell.tsx": "a0dca0f5e6a0b2d08a86e54485f93995f067d358fc548db06db0d1fd5e8f3cfd",
+      "src/components/kb/personal-settings-dialog.css": "5a31ab775b7559aecfa6d53f8fa8a6177b5aab97ef39eba38f38d40a8231ed9c",
+      "src/components/kb/personal-settings-dialog.tsx": "20815a5935c3a42b5ce2e2f2f77b0f68e69c1a2030c9e736456f9243bdb3035b",
+      "src/components/kb/share-document-dialog.css": "bb6f54787cc022001dbf5d3e25f7d5ad51b06619b9c79a777228563e66b16342",
+      "src/components/kb/share-document-dialog.tsx": "068b4c85160170cf05b9d2dbc81753922131cc82fb7c52dae5f9283269119c0a",
+      "src/components/preview-host-bridge.tsx": "e4277e80ce127e7305057fb280d03d0703c5c7115b17d2e2aecf000e4867555e",
+      "src/lib/app-data/app-data.test.ts": "ec0c40fdaafb4e3d551086de9f9b4a745da7c252f7fbbc5c51a8b1b0a541391e",
+      "src/lib/app-data/client.server.ts": "bf8ad23cd1dab75ade428de3d78b4cc5441bc052eb9d117c29674f6ef46af1a9",
+      "src/lib/app-data/errors.ts": "8e0dd8d761b2a5a1cafcb7523e2063151f0b6677837b19c3f6d494af148f3889",
+      "src/lib/app-data/index.ts": "72cf57dc1a863f9693d34c11772ba4bae790cc17d9efb1e8619b8a2e6247a7fa",
+      "src/lib/app-data/login.ts": "fbc723841bb67148dd9de12ed614ba6c095d799a533309857cc4d202d6be5ad9",
+      "src/lib/app-data/readiness-schedule.test.ts": "97c87401c474b9f87f2e21152fb377744f353736848f0044466ba2e260b06745",
+      "src/lib/app-data/readiness-schedule.ts": "3ea7f192220446b08747f3ef76c7d2fe150356470621f2220738b23e7976f683",
+      "src/lib/app-data/readiness.ts": "377786c1cf739eb9dc7c8b2bdcd09991686a700375a67a0c6e73b4334d394da1",
+      "src/lib/app-data/server-only.ts": "82821474088face6b9fcadad49793629e5f07a16386402b816262a1c070a3210",
+      "src/lib/app-data/types.ts": "65f3c7566db12661ee9d3633eaae66a85505e00f57a61c258fa72bd22881489f",
+      "src/lib/app-data/use-connector-readiness.ts": "57e6d2b3709be83ac2eed9c42eaa822a067fb5aa44a6098c982892c43f3a4f2f",
+      "src/lib/auth/client.ts": "4bca649afb627b11231a7b31acfcffe9323efddebc05944b2d769d2b8589294f",
+      "src/lib/auth/email-password.ts": "9b1da7c786e48adfa9a6f7c485bcf5817cf2075a601d8726a965f11171910354",
+      "src/lib/auth/gate-identity.server.ts": "96546b8b6910a01163c36c34a0d417d803bec222b93304be764d810838764159",
+      "src/lib/auth/gate-identity.test.ts": "21202fb2b56ffd10cb9b5bb7d9f305be88cce3902b858f73cea914df05ce2652",
+      "src/lib/auth/gate-session-marker.ts": "3dbf8cb789b0288f9d5c53b1515a3e87d265fcb22e11fe28dc3289c4bd7c06eb",
+      "src/lib/auth/gate-session.server.ts": "68aa500523ca2f0ad5c7ba34372c10aa1851a9774f8567c6b7781af5dd6cf204",
+      "src/lib/auth/gates.tsx": "39950c211bd4ad4f7129082bf5a43a42ff23975e681b99fd7cfbce372f83a5be",
+      "src/lib/auth/isolation.server.ts": "a4adf6a5d548e70a0be52d7efdc7433126028908072b47bf9f92135d9ee558a0",
+      "src/lib/auth/middleware.ts": "8dc37c4e9bd583f175402330d0952ef4d584c7410723cc2649c4046d5084bd80",
+      "src/lib/auth/pglite-dialect.ts": "bd66925574245cd47cdd98b5c068dd7b4ee4a51c9439e8421dc54c62fe7c4f50",
+      "src/lib/auth/popup.server.ts": "81f8833d9ab639f76b86f4bb23fed42a04cec4b0c6d90b7a67425a9232c9bb4a",
+      "src/lib/auth/preview.ts": "d52a3654a5cef7e841cbca789fd106dc464ea55db574f02aa5d295b7350f8664",
+      "src/lib/auth/provider.tsx": "4cbbc7f8cc1765788ad65455a33f64dcdafc6fe4ed1d13f90ccfa0ba4c13d1f3",
+      "src/lib/auth/providers.ts": "4acefac17931529bdeab053588a917b06e44abdb67a275a2ca1c7841080c6a78",
+      "src/lib/auth/server.ts": "e0544cadbfa1a09c3cb4cf2a0ec187dbbb2831aebf7de887a3c858abdd72ca43",
+      "src/lib/auth/sign-in-gate.test.ts": "2c352588cb6a8f58faf3aecc1d1f418ae827ddbb6a5eca8e56668ec72cd328d2",
+      "src/lib/auth/sign-in-gate.ts": "d2c65c20ab50ae41657ceecd61ded005fac29315deace9fc4d966cf56300754c",
+      "src/lib/auth/use-current-user.ts": "6444e7a0e6b908ad47c73981d63552ec0d33225f24a6c63370b9cec8088442d6",
+      "src/lib/auth/verify.server.ts": "42a7d5c1b17027ba004d6524a7f7bb4827b908d75ee3c3aefc940fa9c891c2ee",
+      "src/lib/db.ts": "8decf7689ff4833ad2f6f263eff9041dd2a68ce923824fa1d55ad620dea72e49",
+      "src/lib/env.server.ts": "9b834e0978ae76332a65a05f5bc75f80684db8c6aa638916869385c12e3343d5",
+      "src/lib/error-component.tsx": "d219e4297409810a21bd382e60169faf69243d49dafd17cb0ea3a1888082b2f4",
+      "src/lib/kb/access.ts": "4df02cde45de585cd9634cf65e65c9b720a51b55e8c03717dfec9ba1e07395ad",
+      "src/lib/kb/ask.functions.ts": "58be5664f3e74d5dc32120becebf82d9ebb2a32e7c9caad056a1618b257c4aa6",
+      "src/lib/kb/chunk.ts": "d530e1fddbdc6f74318ef40a84af63f0f4b1867e4e312e3be011d40685de36e6",
+      "src/lib/kb/collections.ts": "8bba45981ebc1a06711ffda8342fb37c0e7fcaeb8fb19955fd01ee7ad217c43a",
+      "src/lib/kb/local-search.ts": "ecee4625d9859319b9d509e93c3ff1d5eda50dba7f6e5370a2ed7fa993ea5660",
+      "src/lib/kb/model-catalog.server.ts": "4ebbc84e01a650951beccc1a1146e2af92d5f0ba22d9222fbeedbf9d0cbdd196",
+      "src/lib/kb/query.ts": "adecbb1c8e392422d0d7eb4ff22ac6a6df25c03791eaa50135e4fe38d2c8ba9e",
+      "src/lib/kb/seed.ts": "1d5e1b8036003a51033234aa3478f6a9865f9e9a1a2f6466498886ffccd44ead",
+      "src/lib/kb/store.ts": "2aa8589917d987c7fd7fc5217fdfed44f80a2736290065f460ae2bb386cfc429",
+      "src/lib/kb/types.ts": "3819aec6769bb2903654c4c485d999b5d35159ef90d5a72ab40fde62d077b0b3",
+      "src/lib/kb/use-can.ts": "57c002ef12df2261f46a17997967b57e24f21104d91dfef446c25586d551a811",
+      "src/lib/og/site.json": "b4fb5cddb69edf035bcc930f39327ee0d2176abc8bb67c3a6d882d4efd84fbb0",
+      "src/lib/preview-embedder-origin.ts": "c2d5e1acc5653ff2abc08a5eeb5feb3331f4e3d7c751ec83d60dee83cf33a6ee",
+      "src/lib/preview-host-bridge.ts": "63a91311378037680b6be414937295069ec2950520d1dc959741cf430ba6b38b",
+      "src/lib/preview-path-prefix.test.ts": "08da80da191446ed449da9a1180ccaaeebb8eaf295bf3ef9f0a5fcca51860ce1",
+      "src/lib/preview-path-prefix.ts": "d46d4c21d47c2765198352b649037def35371c3995525cc42f5aff6a0f1519b7",
+      "src/lib/utils.ts": "51aba36553e926e80e7b1197597063c3451cecaf4c00475c93123c828654977f",
+      "src/modao.css": "ec906478ac581aee6128833c77e699ae1cc62a4632d2e085196a9b7dae7febe8",
+      "src/routeTree.gen.ts": "c67743e7a7938060f5f469b1dfefb5645e230c6222392b80eb0995340632accc",
+      "src/router.tsx": "0b72f2ad19d5a6e60d1e699d2fe0e4c0a2fa00d88881314e51a0e79fb1541611",
+      "src/routes/__root.tsx": "b046b6bd2865a6dc94e0f6f628f276a336a4e5a0549c5f10b4241a5c65f6b6ee",
+      "src/routes/_app.tsx": "8c9fb2b6abde2236d6c208591aa361d8809c7b4312badfb7d4c0996e671cabac",
+      "src/routes/_app/admin.config.tsx": "a21089785014406b5d0164bb4be323aa27b3408cea1babe919d5ec65c8aff8e8",
+      "src/routes/_app/admin.index.tsx": "47d7f7c5ab74f13bac7bf2f23692b1c0deb886f4c30dd96858ea483a319a9b5a",
+      "src/routes/_app/admin.keys.tsx": "3695e6503417907d3bb048d1ab56a692613d8dfdf8e0b6e2a7efa4362b850628",
+      "src/routes/_app/admin.logs.tsx": "0b97fa907fab30ba88fbb6ba9b847fd12290d737230eb00d1a063b9b37c366ee",
+      "src/routes/_app/admin.review.tsx": "897085ba250e889021c4c060d1f4fd73067aaca7b79d208426068b1a267cdb90",
+      "src/routes/_app/admin.roles.tsx": "ea3c662ffe4815b0e7875a006d6994b109e5c78da5ec12c9b2c7d3ff7db59008",
+      "src/routes/_app/admin.users.tsx": "610a523d5c01313a2bd110b7fc36134ca8254532ea3f890cde24889f5218fe23",
+      "src/routes/_app/ask-visual.css": "50f809a5e7b37cd77621de585c0e1b9b1568ca6eb49a6d39517d0b94a4ed0032",
+      "src/routes/_app/ask.tsx": "0da3db2822991a438b0a27367a4a2785178163e599befb7676a59f7d4c0d90cd",
+      "src/routes/_app/audit-visual.css": "4a41b932ebb6140a040e1d664849f06a124cc56baade23703f9bbc0daca377e1",
+      "src/routes/_app/audit.tsx": "68751495142afb6b4c54d6ff7cd588a8e469cc091609eb4765e5e1954ccbe269",
+      "src/routes/_app/config-visual.css": "42af607f600dfff6628e9c375f44f116985db5fede610f4f78ef95d79e26fea7",
+      "src/routes/_app/dashboard-visual.css": "1af9acc5707ea61e2e5b9a9d9430b6233fc117cb802080927156fcc3b5ccd0eb",
+      "src/routes/_app/home-visual.css": "54d0f9755f9e8df7067661625d9ff00c0899ac06e4200e2e932946d4d81ed75a",
+      "src/routes/_app/index.tsx": "f04c8c80c025ac751cdb17ebe2ee8960d1c4776b19995bb0674f73c5d2fbd2d5",
+      "src/routes/_app/keys-visual.css": "93d0448758daeb35c3c6307641f0a18654f3db0296ced8daf7bd11c4db202cf5",
+      "src/routes/_app/library-visual.css": "9df4ce5d0bb4a43311bff16c68775c866a24e298d2bff18ba6241d0952d1a5a3",
+      "src/routes/_app/library.tsx": "7eb944761bbf03bda167f78d337ecd3ca17eb808bd0d82b2219c550b77afb545",
+      "src/routes/_app/logs-visual.css": "645cb9ade6a5e0645e8e65fc9a93f0f4ed5ad4b6954eb17b041ffcd2578e583c",
+      "src/routes/_app/permissions-visual.css": "88cea563e7e34f01f303273a96d0ca844c5907d7d1e9a3a99d827ad562f8124e",
+      "src/routes/_app/permissions.tsx": "f77737d9b9b8b9cfc084076943fc1942c58bf6ee5d84add4bf77d7a6748f5410",
+      "src/routes/_app/review-visual.css": "55ecb47b471530ecda9a4850aa9671461cfe57fe8bb93bd603a289b26c0c8376",
+      "src/routes/_app/roles-visual.css": "249f5d80bf21b0e48245707644501e21bd275122f7dd891d2723eafe421c08f3",
+      "src/routes/_app/search-visual.css": "cd3c3891d2eb16fc44c05f5b914478ad6eac7196341ab7fd572067850b228de3",
+      "src/routes/_app/search.tsx": "9b0f615b6ff36f74ca05ad31a2f3197870e87aa441c93e50760995e371897952",
+      "src/routes/_app/upload-visual.css": "163cad0cf12e8c75a3af437ff1b0df69cfbb7b3267d2564c8ec6002bddc3b161",
+      "src/routes/_app/upload.tsx": "9ff9b0aff04caac9784aaddf5f9a833dd7baaaa5d81913ecd2f7a63fb585d789",
+      "src/routes/_app/users-visual.css": "139393407f707ddf8f6f192ebaca823aa1357fee8f22f02dc3f3a0ab82cb045b",
+      "src/shell-source-visual.css": "08f1527caefa0d1d0d9c1f45d346b54b547e34430ad9e6d4eac6d3cf802ea431",
+      "src/styles.css": "ccb0facec8970ad613faba3d58e1e459e5939263767c7592fac0619a8610d62a",
+      "startup.sh": "5f0db062bbfcc0f7e7d1f8cc4302c4d1bf8fa49676457ec3de68cb74b01f80b8",
+      "tsconfig.json": "8abad87a6c62322f1f4fdff02d5f3f764ea10a98c49cfafccdc288a0dced492f",
+      "vercel.json": "b621d84931055b57a73e6d4547ab4b161b6bfbf091806354d3f6f67d0f57700f",
+      "vite.config.ts": "5451c22b17e7d8408674909b3d231f0ae4a4d017b740491ce7df008d961a7eee"
+    }
+  },
+  "requiredChecks": [
+    {
+      "command": "npm ci",
+      "exitCode": 0,
+      "logSha256": "c783d80e800d1c6d0e47d5644f24ff24672e42a2f64624e017fb14805c9e2e75"
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "logSha256": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f"
+    },
+    {
+      "command": "npm run build:dev",
+      "exitCode": 0,
+      "logSha256": "efe21325d6048a48f6d6ec259880b99b27b4564fb52b9f771fe57aaa8409373f"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "logSha256": "cdbaab5f12bca0b7af0f858a0e108a139b802836cb8513f6b5dbbdc4dd66360b"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "logSha256": "da2c9dd50bcccfcdd18d17298a768f059e47e656371fa95e63d96804d470d1a3"
+    }
+  ],
+  "unitTests": {
+    "scripts": 198,
+    "src": 59,
+    "passed": 257,
+    "failed": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 33,
+    "baselineWarnings": 33
+  },
+  "browser": [
+    {
+      "suite": "core6",
+      "script": "scripts/modao-pr11-regression.mjs",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "resultsSha256": "8eaa564ee7d233ca1a5bbb5b2d23abf425d9d55e96448915a062275a7afb4f6c",
+      "pageErrors": 0,
+      "consoleErrors": 38,
+      "failedRequestHosts": [
+        "fonts.googleapis.com",
+        "grok.com"
+      ]
+    },
+    {
+      "suite": "v16-15",
+      "script": "scripts/modao-v16-regression.mjs",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "resultsSha256": "e44ad18f694db1c48c54301193fc349516d31804861fc12149ea56725f7aa070",
+      "pageErrors": 0,
+      "consoleErrors": 48,
+      "failedRequestHosts": [
+        "fonts.googleapis.com",
+        "grok.com"
+      ]
+    },
+    {
+      "suite": "v15-19",
+      "script": "scripts/modao-v15-regression.mjs",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "resultsSha256": "bd4f4f38cd26d52b34997767894983338eff695c9d361201b20c1d90e823b38c",
+      "pageErrors": 0,
+      "consoleErrors": 54,
+      "failedRequestHosts": [
+        "fonts.googleapis.com",
+        "grok.com"
+      ]
+    },
+    {
+      "suite": "library13",
+      "script": "scripts/modao-library-regression.mjs",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "resultsSha256": "95614ab28ca0e6bea0cbfde1bc7b22870c09652169bc5c8faa5722917aeafece",
+      "pageErrors": 0,
+      "consoleErrors": 34,
+      "failedRequestHosts": [
+        "fonts.googleapis.com",
+        "grok.com"
+      ]
+    },
+    {
+      "suite": "search24",
+      "script": "scripts/modao-search-regression.mjs",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "resultsSha256": "b849b7e0cf707a6e881854086d6afed46b0a3417a0622cd097a3044bdb3c0682",
+      "pageErrors": 0,
+      "consoleErrors": 104,
+      "failedRequestHosts": [
+        "fonts.googleapis.com",
+        "grok.com"
+      ]
+    },
+    {
+      "suite": "new76",
+      "script": "scripts/modao-autonomous-regression.mjs",
+      "passed": 76,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "resultsSha256": "d1f08216a2614b18d06cccf7cd3214ee957d2fa6283f8acae658a2507145f9f3",
+      "pageErrors": 0,
+      "consoleErrors": 256,
+      "failedRequestHosts": [
+        "fonts.googleapis.com",
+        "grok.com"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/pr9-verify.yml",
+      "bytes": 666,
+      "action": "删除",
+      "reason": "只监听旧分支，与当前integration CI重复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": ".github/workflows/repository-integration.yml",
+      "bytes": 1256,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 112,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": ".prettierrc",
+      "bytes": 90,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "README.md",
+      "bytes": 4682,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 2310,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/archive-inventory.md",
+      "bytes": 7812,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-ask-comparison.png",
+      "bytes": 311823,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-ask-evidence.zip",
+      "bytes": 51029134,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-ask-evidence.zip.sha256",
+      "bytes": 103,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-audit-comparison.png",
+      "bytes": 270926,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-audit-evidence.zip",
+      "bytes": 38470268,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-audit-evidence.zip.sha256",
+      "bytes": 105,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-config-comparison.png",
+      "bytes": 372601,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-config-evidence.zip",
+      "bytes": 20238697,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-config-evidence.zip.sha256",
+      "bytes": 106,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-config-rowbox-comparison.png",
+      "bytes": 280452,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-config-rowbox-evidence.zip",
+      "bytes": 11077238,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-config-rowbox-evidence.zip.sha256",
+      "bytes": 113,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-dashboard-comparison.png",
+      "bytes": 290402,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-dashboard-evidence.zip",
+      "bytes": 12089736,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-dashboard-evidence.zip.sha256",
+      "bytes": 109,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-artifacts.json",
+      "bytes": 827,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-ask-comparison.png",
+      "bytes": 242282,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-audit-comparison.png",
+      "bytes": 260951,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-config-comparison.png",
+      "bytes": 289159,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-core53.zip",
+      "bytes": 68241445,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-core53.zip.sha256",
+      "bytes": 103,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-dashboard-comparison.png",
+      "bytes": 241368,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-home-comparison.png",
+      "bytes": 221336,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-keys-comparison.png",
+      "bytes": 290666,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-library-comparison.png",
+      "bytes": 432391,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-logs-comparison.png",
+      "bytes": 252015,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-new32.zip",
+      "bytes": 23709304,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-new32.zip.sha256",
+      "bytes": 102,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-new44.zip",
+      "bytes": 36052255,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-new44.zip.sha256",
+      "bytes": 102,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-overview.png",
+      "bytes": 848179,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-permissions-comparison.png",
+      "bytes": 282482,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-results.json",
+      "bytes": 1903,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-review-comparison.png",
+      "bytes": 370949,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-roles-comparison.png",
+      "bytes": 244149,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-search-comparison.png",
+      "bytes": 409591,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-search24.zip",
+      "bytes": 31828259,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-search24.zip.sha256",
+      "bytes": 105,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-upload-comparison.png",
+      "bytes": 289208,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-users-comparison.png",
+      "bytes": 227361,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-visual.zip",
+      "bytes": 19063473,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-final-visual.zip.sha256",
+      "bytes": 103,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-home-comparison.png",
+      "bytes": 286150,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-home-evidence.zip",
+      "bytes": 97785919,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-home-evidence.zip.sha256",
+      "bytes": 104,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-keys-comparison.png",
+      "bytes": 378803,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-keys-evidence.zip",
+      "bytes": 10785188,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-keys-evidence.zip.sha256",
+      "bytes": 104,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-keys-rowbox-comparison.png",
+      "bytes": 338147,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-keys-rowbox-evidence.zip",
+      "bytes": 5561515,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-keys-rowbox-evidence.zip.sha256",
+      "bytes": 111,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-logs-comparison.png",
+      "bytes": 292705,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-logs-evidence.zip",
+      "bytes": 19569428,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-logs-evidence.zip.sha256",
+      "bytes": 104,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-permissions-comparison.png",
+      "bytes": 339412,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-permissions-evidence.zip",
+      "bytes": 24930930,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-permissions-evidence.zip.sha256",
+      "bytes": 111,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-review-comparison.png",
+      "bytes": 439515,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-review-evidence.zip",
+      "bytes": 12285914,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-review-evidence.zip.sha256",
+      "bytes": 106,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-roles-comparison.png",
+      "bytes": 274897,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-roles-evidence.zip",
+      "bytes": 26978912,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-roles-evidence.zip.sha256",
+      "bytes": 105,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-roles-order-comparison.png",
+      "bytes": 212666,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-roles-order-evidence.zip",
+      "bytes": 8811343,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-roles-order-evidence.zip.sha256",
+      "bytes": 111,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-upload-comparison.png",
+      "bytes": 361007,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-upload-evidence.zip",
+      "bytes": 49184272,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-upload-evidence.zip.sha256",
+      "bytes": 106,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-comparison.png",
+      "bytes": 260630,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-evidence.zip",
+      "bytes": 17481388,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-evidence.zip.sha256",
+      "bytes": 105,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-fixture-diagnostic.zip",
+      "bytes": 13187343,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-fixture-diagnostic.zip.sha256",
+      "bytes": 115,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-rowbox-comparison.png",
+      "bytes": 223321,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-rowbox-evidence.zip",
+      "bytes": 6776366,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-20261109-users-rowbox-evidence.zip.sha256",
+      "bytes": 112,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-ask.md",
+      "bytes": 3019,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-audit.md",
+      "bytes": 2385,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-backlog.md",
+      "bytes": 4475,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-config.md",
+      "bytes": 3631,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-dashboard.md",
+      "bytes": 2888,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-decisions.md",
+      "bytes": 3248,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-final-report.md",
+      "bytes": 14734,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-home.md",
+      "bytes": 2942,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-keys.md",
+      "bytes": 3303,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-logs.md",
+      "bytes": 2910,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-permissions.md",
+      "bytes": 2867,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-progress.md",
+      "bytes": 9514,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-review.md",
+      "bytes": 2631,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-roles.md",
+      "bytes": 3747,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-upload.md",
+      "bytes": 3488,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-users-fixture-diagnostic.md",
+      "bytes": 1538,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/autonomous-users.md",
+      "bytes": 3419,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/library-phase1.md",
+      "bytes": 3722,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr11-regression-evidence.zip",
+      "bytes": 14462701,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr11-regression-evidence.zip.sha256",
+      "bytes": 95,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr11-regression.md",
+      "bytes": 6049,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr12-v16-regression-evidence.zip",
+      "bytes": 46073471,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr12-v16-regression-evidence.zip.sha256",
+      "bytes": 99,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr12-v16-regression.md",
+      "bytes": 10672,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-baseline-diagnostics.zip",
+      "bytes": 23729182,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-baseline-diagnostics.zip.sha256",
+      "bytes": 100,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-comparison.png",
+      "bytes": 172221,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-full-viewport.png",
+      "bytes": 380136,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-regression-evidence.zip",
+      "bytes": 46182641,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-regression-evidence.zip.sha256",
+      "bytes": 99,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-regression.md",
+      "bytes": 16398,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr14-v15-structure.png",
+      "bytes": 109076,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-1280-before-after.png",
+      "bytes": 205267,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-authentic-covers.png",
+      "bytes": 107580,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-baseline-diagnostics.zip",
+      "bytes": 6620801,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-baseline-diagnostics.zip.sha256",
+      "bytes": 104,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-before-source-after.png",
+      "bytes": 571907,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-full-default.png",
+      "bytes": 436811,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-full-matched.png",
+      "bytes": 436167,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-regression-evidence.zip",
+      "bytes": 71401771,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-regression-evidence.zip.sha256",
+      "bytes": 103,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-regression.md",
+      "bytes": 21324,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr15-library-structure.png",
+      "bytes": 352929,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-existing-53-regression-evidence.zip",
+      "bytes": 65088001,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-existing-53-regression-evidence.zip.sha256",
+      "bytes": 107,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-baseline-diagnostics.zip",
+      "bytes": 63573039,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-baseline-diagnostics.zip.sha256",
+      "bytes": 103,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-before-source-after.png",
+      "bytes": 552943,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-full-viewport.png",
+      "bytes": 416021,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-real-pagination-9.png",
+      "bytes": 130560,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-regression.md",
+      "bytes": 24181,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-structure.png",
+      "bytes": 431083,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-visual-evidence.zip",
+      "bytes": 36664473,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/pr16-search-visual-evidence.zip.sha256",
+      "bytes": 98,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/search-phase1.md",
+      "bytes": 4322,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/source-inventory.md",
+      "bytes": 2856,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/v15-implementation.md",
+      "bytes": 4369,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/v15-v16-component-plan.md",
+      "bytes": 15465,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/v16-implementation.md",
+      "bytes": 3601,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/visual-audit-reproduce.md",
+      "bytes": 3591,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/visual-audit.md",
+      "bytes": 17909,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/visual-evidence.zip",
+      "bytes": 23677082,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/acceptance/modao-v1/visual-evidence.zip.sha256",
+      "bytes": 86,
+      "action": "删除",
+      "reason": "最终证据和总报告已保留；中间历史材料可由基线Git恢复",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/adr/0002-internal-chat-model-catalog.md",
+      "bytes": 3278,
+      "action": "保留并移动",
+      "reason": "保留动态模型目录决策原文，收敛文档目录",
+      "finalPath": "docs/architecture/internal-chat-model-catalog.md",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/architecture/current-code-audit.md",
+      "bytes": 6468,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/architecture/overview.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/architecture/implementation-upgrade-plan.md",
+      "bytes": 5605,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/architecture/overview.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/architecture/rag-service-contract-v0.1.md",
+      "bytes": 5893,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/deploy/internal-model-env.example",
+      "bytes": 579,
+      "action": "保留",
+      "reason": "最终成果/必要导航/有效ADR/独立RAG草案/部署配置",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "docs/planning/implementation-backlog.md",
+      "bytes": 3352,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/planning/modao-v1-frontend-fidelity-requirements.md",
+      "bytes": 3981,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/planning/modao-v1-full-frontend-delivery.md",
+      "bytes": 3252,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/planning/modao-v1-homepage-screenshot-review.md",
+      "bytes": 4149,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/planning/modao-v1-prototype-page-inventory.md",
+      "bytes": 7491,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/planning/modao-v1-visual-acceptance-baseline.md",
+      "bytes": 4489,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/planning/v1-product-implementation-matrix.md",
+      "bytes": 5265,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/product-analysis.md",
+      "bytes": 2005,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/product/v1.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/repository-cleanup/plan-and-audit.md",
+      "bytes": 7781,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/acceptance/repository-cleanup.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/trial-run.md",
+      "bytes": 1734,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/deploy/README.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/upstream-research/lightrag-source-study.md",
+      "bytes": 2523,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/architecture/overview.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "docs/upstream-research/ragflow-source-study.md",
+      "bytes": 3962,
+      "action": "合并",
+      "reason": "有价值结论并入product/v1.md、architecture/overview.md、deploy/README.md",
+      "mergedInto": [
+        "docs/architecture/overview.md"
+      ],
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "eslint.config.mjs",
+      "bytes": 1277,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "migrations/auth/0001_auth.sql",
+      "bytes": 2739,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 261937,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "package.json",
+      "bytes": 3542,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "prototype/智能知识库V1.0.zip",
+      "bytes": 15462702,
+      "action": "保留",
+      "reason": "原始产品原型，CRC/SHA保留",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/icon-180.png",
+      "bytes": 2100,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/install/assets/homescreen/glass-puzzle.svg",
+      "bytes": 1811,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/install/assets/homescreen/glass-share.svg",
+      "bytes": 2388,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/install/assets/homescreen/logo-grok.svg",
+      "bytes": 1059,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/install/assets/homescreen/ob-ipad.png",
+      "bytes": 101843,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/install/assets/homescreen/ob-phone.png",
+      "bytes": 103612,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/install/assets/homescreen/plus.svg",
+      "bytes": 2401,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/__grok/install/styles.css",
+      "bytes": 6717,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/favicon.svg",
+      "bytes": 527,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/attachment.svg",
+      "bytes": 760,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/dislike.svg",
+      "bytes": 677,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/file.svg",
+      "bytes": 845,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/help.svg",
+      "bytes": 635,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/like.svg",
+      "bytes": 678,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/microphone.svg",
+      "bytes": 595,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/provenance.json",
+      "bytes": 8851,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/robot.svg",
+      "bytes": 773,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/send.svg",
+      "bytes": 633,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/shield.svg",
+      "bytes": 708,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/sparkles.svg",
+      "bytes": 932,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/ask/star.svg",
+      "bytes": 751,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/audit/export.svg",
+      "bytes": 639,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/audit/provenance.json",
+      "bytes": 2653,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/audit/query.svg",
+      "bytes": 571,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/audit/reset.svg",
+      "bytes": 584,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/provenance.json",
+      "bytes": 5837,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/schedule-0.svg",
+      "bytes": 700,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/schedule-1.svg",
+      "bytes": 620,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/schedule-2.svg",
+      "bytes": 673,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/source-0.svg",
+      "bytes": 833,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/source-1.svg",
+      "bytes": 640,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/source-2.svg",
+      "bytes": 601,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/config/source-3.svg",
+      "bytes": 516,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/announcement.svg",
+      "bytes": 825,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/feed-0.svg",
+      "bytes": 748,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/feed-1.svg",
+      "bytes": 747,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/feed-2.svg",
+      "bytes": 666,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/feed-3.svg",
+      "bytes": 756,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/nav-0.svg",
+      "bytes": 808,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/nav-1.svg",
+      "bytes": 1233,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/nav-2.svg",
+      "bytes": 443,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/nav-3.svg",
+      "bytes": 933,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/nav-4.svg",
+      "bytes": 944,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/nav-5.svg",
+      "bytes": 732,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/nav-6.svg",
+      "bytes": 936,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/provenance.json",
+      "bytes": 16404,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/quick-0.svg",
+      "bytes": 748,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/quick-1.svg",
+      "bytes": 611,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/quick-2.svg",
+      "bytes": 723,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/quick-3.svg",
+      "bytes": 676,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/stat-0.svg",
+      "bytes": 748,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/stat-1.svg",
+      "bytes": 613,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/stat-2.svg",
+      "bytes": 599,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/dashboard/stat-3.svg",
+      "bytes": 653,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/bell.svg",
+      "bytes": 667,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/eye.svg",
+      "bytes": 682,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/feed-0.svg",
+      "bytes": 662,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/feed-1.svg",
+      "bytes": 562,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/feed-2.svg",
+      "bytes": 763,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/feed-3.svg",
+      "bytes": 807,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/gap-0.svg",
+      "bytes": 653,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/gap-1.svg",
+      "bytes": 653,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/gap-2.svg",
+      "bytes": 653,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/gap-3.svg",
+      "bytes": 653,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/help.svg",
+      "bytes": 619,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/logo.svg",
+      "bytes": 1443,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/nav-0.svg",
+      "bytes": 796,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/nav-1.svg",
+      "bytes": 678,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/nav-2.svg",
+      "bytes": 585,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/nav-3.svg",
+      "bytes": 788,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/nav-4.svg",
+      "bytes": 809,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/nav-5.svg",
+      "bytes": 443,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/nav-6.svg",
+      "bytes": 732,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/provenance.json",
+      "bytes": 27628,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-0.svg",
+      "bytes": 706,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-1.svg",
+      "bytes": 600,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-2.svg",
+      "bytes": 805,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-3.svg",
+      "bytes": 814,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-4.svg",
+      "bytes": 740,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-5.svg",
+      "bytes": 921,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-6.svg",
+      "bytes": 733,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/quick-7.svg",
+      "bytes": 427,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/search.svg",
+      "bytes": 596,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/settings.svg",
+      "bytes": 848,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/stat-0.svg",
+      "bytes": 651,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/stat-1.svg",
+      "bytes": 877,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/stat-2.svg",
+      "bytes": 590,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/stat-3.svg",
+      "bytes": 594,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/home/stat-4.svg",
+      "bytes": 632,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/keys/provenance.json",
+      "bytes": 1786,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/keys/shield.svg",
+      "bytes": 744,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/keys/warning.svg",
+      "bytes": 654,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/blue-background.svg",
+      "bytes": 401,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/chevron-right.svg",
+      "bytes": 492,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/classify.svg",
+      "bytes": 852,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/cover-blue.svg",
+      "bytes": 3293,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/cover-green.svg",
+      "bytes": 1219,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/cover-purple.svg",
+      "bytes": 495,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/delete.svg",
+      "bytes": 804,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/development.svg",
+      "bytes": 619,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/documents.svg",
+      "bytes": 769,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/edit.svg",
+      "bytes": 687,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/export.svg",
+      "bytes": 589,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/file-markdown.svg",
+      "bytes": 844,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/file-pdf.svg",
+      "bytes": 871,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/file-web.svg",
+      "bytes": 695,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/file-word.svg",
+      "bytes": 908,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/folder.svg",
+      "bytes": 914,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/green-background.svg",
+      "bytes": 401,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/grid.svg",
+      "bytes": 726,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/history.svg",
+      "bytes": 657,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/internal.svg",
+      "bytes": 643,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/list.svg",
+      "bytes": 726,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/markdown.svg",
+      "bytes": 804,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/marketing.svg",
+      "bytes": 756,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/move.svg",
+      "bytes": 667,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/operations.svg",
+      "bytes": 561,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/pdf.svg",
+      "bytes": 839,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/plus.svg",
+      "bytes": 552,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/product.svg",
+      "bytes": 726,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/project-alpha.svg",
+      "bytes": 889,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/project-beta.svg",
+      "bytes": 634,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/provenance.json",
+      "bytes": 34061,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/public.svg",
+      "bytes": 601,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/purple-background.svg",
+      "bytes": 401,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/restricted.svg",
+      "bytes": 599,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/share.svg",
+      "bytes": 833,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/storage.svg",
+      "bytes": 819,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/tag.svg",
+      "bytes": 647,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/tags.svg",
+      "bytes": 815,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/trash.svg",
+      "bytes": 796,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/view.svg",
+      "bytes": 670,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/web.svg",
+      "bytes": 656,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/library/word.svg",
+      "bytes": 867,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/logs/export.svg",
+      "bytes": 579,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/logs/provenance.json",
+      "bytes": 1798,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/logs/search.svg",
+      "bytes": 553,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/book.svg",
+      "bytes": 665,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/crown.svg",
+      "bytes": 751,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/edit.svg",
+      "bytes": 652,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/interaction-0.svg",
+      "bytes": 756,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/interaction-1.svg",
+      "bytes": 723,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/interaction-2.svg",
+      "bytes": 572,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/matrix.svg",
+      "bytes": 756,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/members.svg",
+      "bytes": 1245,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/pen.svg",
+      "bytes": 909,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/provenance.json",
+      "bytes": 17883,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/roles.svg",
+      "bytes": 748,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/security-0.svg",
+      "bytes": 596,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/security-1.svg",
+      "bytes": 854,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/security-2.svg",
+      "bytes": 830,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/security-3.svg",
+      "bytes": 613,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/security.svg",
+      "bytes": 643,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/shield.svg",
+      "bytes": 639,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/trash.svg",
+      "bytes": 766,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/user.svg",
+      "bytes": 589,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/withdraw-0.svg",
+      "bytes": 737,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/withdraw-1.svg",
+      "bytes": 710,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/withdraw-2.svg",
+      "bytes": 560,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/permissions/withdraw.svg",
+      "bytes": 757,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/review/provenance.json",
+      "bytes": 4154,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/review/rule-0.svg",
+      "bytes": 625,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/review/rule-1.svg",
+      "bytes": 692,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/review/rule-2.svg",
+      "bytes": 548,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/review/rule-3.svg",
+      "bytes": 674,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/review/search.svg",
+      "bytes": 553,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/author.svg",
+      "bytes": 589,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/calendar.svg",
+      "bytes": 690,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/dislike.svg",
+      "bytes": 677,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/download.svg",
+      "bytes": 661,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/export.svg",
+      "bytes": 639,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/hybrid.svg",
+      "bytes": 638,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/keyword.svg",
+      "bytes": 635,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/knowledge.svg",
+      "bytes": 616,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/like.svg",
+      "bytes": 678,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/provenance.json",
+      "bytes": 10708,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/relevance.svg",
+      "bytes": 609,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/search.svg",
+      "bytes": 597,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/semantic.svg",
+      "bytes": 937,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/search/syntax.svg",
+      "bytes": 621,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/chunk.png",
+      "bytes": 1641,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/cloud.svg",
+      "bytes": 662,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/feishu.svg",
+      "bytes": 628,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/file-plus.svg",
+      "bytes": 791,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/folder.svg",
+      "bytes": 595,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-0.svg",
+      "bytes": 833,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-1.svg",
+      "bytes": 861,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-2.svg",
+      "bytes": 687,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-3.svg",
+      "bytes": 637,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-4.svg",
+      "bytes": 631,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-6.svg",
+      "bytes": 849,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-7.svg",
+      "bytes": 679,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/format-8.svg",
+      "bytes": 923,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/list.svg",
+      "bytes": 783,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/mode-0.svg",
+      "bytes": 549,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/mode-1.svg",
+      "bytes": 255,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/mode-2.svg",
+      "bytes": 733,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/mode-3.svg",
+      "bytes": 659,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/mode-4.svg",
+      "bytes": 620,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/multimodal.svg",
+      "bytes": 1300,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/network.svg",
+      "bytes": 656,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/pause.svg",
+      "bytes": 623,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/provenance.json",
+      "bytes": 26962,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/retry.svg",
+      "bytes": 607,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/status-0.svg",
+      "bytes": 349,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/status-1.svg",
+      "bytes": 270,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/status-3.svg",
+      "bytes": 937,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/status-4.svg",
+      "bytes": 735,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/status-5.svg",
+      "bytes": 948,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/task-doc.svg",
+      "bytes": 502,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/task-sheet.svg",
+      "bytes": 506,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/task-video.svg",
+      "bytes": 2626,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/track.svg",
+      "bytes": 601,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/upload/yuque.svg",
+      "bytes": 1048,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/users/add.svg",
+      "bytes": 508,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/users/provenance.json",
+      "bytes": 1743,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/modao/users/search.svg",
+      "bytes": 521,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "public/og.jpg",
+      "bytes": 52258,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/app-env-plugin.mjs",
+      "bytes": 1278,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/brand-check.mjs",
+      "bytes": 9609,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/brand-check.test.mjs",
+      "bytes": 15269,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/browser-guard.mjs",
+      "bytes": 1724,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/browser-smoke-verdict.mjs",
+      "bytes": 4663,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/browser-smoke-verdict.test.mjs",
+      "bytes": 15643,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/browser-smoke.mjs",
+      "bytes": 6042,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/check-auth-invariant.mjs",
+      "bytes": 4203,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/check-auth-invariant.test.mjs",
+      "bytes": 4606,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/fixtures/agent-workspace/.grok/skills/og/SKILL.md",
+      "bytes": 655,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/fixtures/agent-workspace/.grok/skills/og/references/banner.md",
+      "bytes": 104,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/fixtures/agent-workspace/.grok/skills/og/references/site.md",
+      "bytes": 109,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/fixtures/agent-workspace/AGENTS.md",
+      "bytes": 264,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/fixtures/modao-library-documents.json",
+      "bytes": 552,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/grok-pwa-plugin.mjs",
+      "bytes": 6615,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/grok-pwa-plugin.test.mjs",
+      "bytes": 22236,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/grok-pwa-shared.d.mts",
+      "bytes": 3206,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/grok-pwa-shared.mjs",
+      "bytes": 18225,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/install-page.html",
+      "bytes": 5658,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/migrate.mjs",
+      "bytes": 3181,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/migration-plan.mjs",
+      "bytes": 1525,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/migration-plan.test.mjs",
+      "bytes": 3558,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-ask-extract-assets.py",
+      "bytes": 2366,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-audit-extract-assets.py",
+      "bytes": 2221,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-audit-gallery.py",
+      "bytes": 5163,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-audit-server.py",
+      "bytes": 1348,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-autonomous-capture.mjs",
+      "bytes": 10994,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-autonomous-regression.mjs",
+      "bytes": 74879,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-autonomous-warmup.mjs",
+      "bytes": 1981,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-browser-ready.mjs",
+      "bytes": 255,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-config-extract-assets.py",
+      "bytes": 2332,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-dashboard-extract-assets.py",
+      "bytes": 2669,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-home-extract-assets.py",
+      "bytes": 2932,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-interaction-audit.mjs",
+      "bytes": 12225,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-inventory.py",
+      "bytes": 3187,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-keys-extract-assets.py",
+      "bytes": 2182,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-library-extract-assets.py",
+      "bytes": 5287,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-library-regression.mjs",
+      "bytes": 14756,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-library-visual-capture.mjs",
+      "bytes": 7490,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-logs-extract-assets.py",
+      "bytes": 2188,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-permissions-extract-assets.py",
+      "bytes": 2653,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-pr11-regression.mjs",
+      "bytes": 10516,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-prototype-states.mjs",
+      "bytes": 5622,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-react-capture.mjs",
+      "bytes": 3574,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-review-extract-assets.py",
+      "bytes": 2244,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-search-extract-assets.py",
+      "bytes": 2437,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-search-regression.mjs",
+      "bytes": 19412,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-search-visual-capture.mjs",
+      "bytes": 11554,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-upload-extract-assets.py",
+      "bytes": 3848,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-users-extract-assets.py",
+      "bytes": 2178,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-v15-regression.mjs",
+      "bytes": 20106,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-v15-v16-plan-capture.mjs",
+      "bytes": 6977,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-v15-visual-capture.mjs",
+      "bytes": 4170,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-v16-regression.mjs",
+      "bytes": 19040,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/modao-v16-visual-capture.mjs",
+      "bytes": 3997,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-visual-audit.mjs",
+      "bytes": 7603,
+      "action": "删除",
+      "reason": "引用已核查；一次性提取或已被通用采集/有效回归替代",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "scripts/modao-zip-inventory.py",
+      "bytes": 2905,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/preview-thumbnail.mjs",
+      "bytes": 1762,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/preview.mjs",
+      "bytes": 11074,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/preview.test.mjs",
+      "bytes": 9207,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/sign-out-plan.mjs",
+      "bytes": 5971,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/sign-out-plan.test.mjs",
+      "bytes": 8659,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/with-app-env.mjs",
+      "bytes": 4601,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/with-app-env.test.mjs",
+      "bytes": 4993,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/write-atomic.mjs",
+      "bytes": 3607,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "scripts/write-atomic.test.mjs",
+      "bytes": 7622,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "server/middleware/grok-pwa.ts",
+      "bytes": 3606,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "server/virtual-grok-og-identity.d.ts",
+      "bytes": 262,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/components/app-shell.tsx",
+      "bytes": 12904,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/components/kb/personal-settings-dialog.css",
+      "bytes": 9015,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/components/kb/personal-settings-dialog.tsx",
+      "bytes": 16914,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/components/kb/share-document-dialog.css",
+      "bytes": 9676,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/components/kb/share-document-dialog.tsx",
+      "bytes": 10270,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/components/preview-host-bridge.tsx",
+      "bytes": 668,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/app-data.test.ts",
+      "bytes": 15944,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/client.server.ts",
+      "bytes": 11951,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/errors.ts",
+      "bytes": 1994,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/index.ts",
+      "bytes": 598,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/login.ts",
+      "bytes": 856,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/readiness-schedule.test.ts",
+      "bytes": 1146,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/readiness-schedule.ts",
+      "bytes": 506,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/readiness.ts",
+      "bytes": 366,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/server-only.ts",
+      "bytes": 476,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/types.ts",
+      "bytes": 1361,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/app-data/use-connector-readiness.ts",
+      "bytes": 3892,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/client.ts",
+      "bytes": 9714,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/email-password.ts",
+      "bytes": 442,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/gate-identity.server.ts",
+      "bytes": 5706,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/gate-identity.test.ts",
+      "bytes": 14346,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/gate-session-marker.ts",
+      "bytes": 879,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/gate-session.server.ts",
+      "bytes": 11980,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/gates.tsx",
+      "bytes": 4924,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/isolation.server.ts",
+      "bytes": 2386,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/middleware.ts",
+      "bytes": 2462,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/pglite-dialect.ts",
+      "bytes": 4088,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/popup.server.ts",
+      "bytes": 6133,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/preview.ts",
+      "bytes": 1679,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/provider.tsx",
+      "bytes": 593,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/providers.ts",
+      "bytes": 1486,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/server.ts",
+      "bytes": 12548,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/sign-in-gate.test.ts",
+      "bytes": 854,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/sign-in-gate.ts",
+      "bytes": 332,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/use-current-user.ts",
+      "bytes": 3626,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/auth/verify.server.ts",
+      "bytes": 3874,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/db.ts",
+      "bytes": 9525,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/env.server.ts",
+      "bytes": 477,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/error-component.tsx",
+      "bytes": 1029,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/access.ts",
+      "bytes": 1738,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/ask.functions.ts",
+      "bytes": 4651,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/chunk.ts",
+      "bytes": 2319,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/collections.ts",
+      "bytes": 446,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/local-search.ts",
+      "bytes": 2616,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/model-catalog.server.ts",
+      "bytes": 2422,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/query.ts",
+      "bytes": 1718,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/seed.ts",
+      "bytes": 6358,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/store.ts",
+      "bytes": 20061,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/types.ts",
+      "bytes": 2726,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/kb/use-can.ts",
+      "bytes": 276,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/multiplayer/index.ts",
+      "bytes": 169,
+      "action": "删除",
+      "reason": "Only re-exports p2p; no import, re-export or dynamic entry outside this isolated directory.",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "src/lib/multiplayer/p2p.ts",
+      "bytes": 20579,
+      "action": "删除",
+      "reason": "Only referenced by sibling index.ts; no P2PRoom/defaultIceServers consumer, /api/rtc backend route or signaling.server.ts implementation. Unwired template code.",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "src/lib/og/site.json",
+      "bytes": 47,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/preview-embedder-origin.ts",
+      "bytes": 1855,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/preview-host-bridge.ts",
+      "bytes": 9595,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/preview-path-prefix.test.ts",
+      "bytes": 1794,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/preview-path-prefix.ts",
+      "bytes": 1458,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "bytes": 757,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/modao-home.css",
+      "bytes": 5020,
+      "action": "删除",
+      "reason": "No import/URL/path reference anywhere outside file; its old .modao-home selectors do not occur in current source. Current homepage imports home-visual.css and __root imports styles.css -> modao.css.",
+      "presentAtOriginalPath": false
+    },
+    {
+      "path": "src/modao.css",
+      "bytes": 9125,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routeTree.gen.ts",
+      "bytes": 11284,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/router.tsx",
+      "bytes": 382,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/__root.tsx",
+      "bytes": 1444,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app.tsx",
+      "bytes": 244,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/admin.config.tsx",
+      "bytes": 11908,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/admin.index.tsx",
+      "bytes": 6151,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/admin.keys.tsx",
+      "bytes": 11413,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/admin.logs.tsx",
+      "bytes": 9201,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/admin.review.tsx",
+      "bytes": 10770,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/admin.roles.tsx",
+      "bytes": 7465,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/admin.users.tsx",
+      "bytes": 10315,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/ask-visual.css",
+      "bytes": 9682,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/ask.tsx",
+      "bytes": 20545,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/audit-visual.css",
+      "bytes": 8656,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/audit.tsx",
+      "bytes": 18483,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/config-visual.css",
+      "bytes": 7367,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/dashboard-visual.css",
+      "bytes": 4769,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/home-visual.css",
+      "bytes": 5251,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/index.tsx",
+      "bytes": 10842,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/keys-visual.css",
+      "bytes": 3676,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/library-visual.css",
+      "bytes": 11407,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/library.tsx",
+      "bytes": 28274,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/logs-visual.css",
+      "bytes": 4177,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/permissions-visual.css",
+      "bytes": 7125,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/permissions.tsx",
+      "bytes": 10711,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/review-visual.css",
+      "bytes": 3489,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/roles-visual.css",
+      "bytes": 3417,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/search-visual.css",
+      "bytes": 12648,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/search.tsx",
+      "bytes": 27956,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/upload-visual.css",
+      "bytes": 11631,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/upload.tsx",
+      "bytes": 22325,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/routes/_app/users-visual.css",
+      "bytes": 3751,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/shell-source-visual.css",
+      "bytes": 3970,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "src/styles.css",
+      "bytes": 1322,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "startup.sh",
+      "bytes": 191,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 722,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 70,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    },
+    {
+      "path": "vite.config.ts",
+      "bytes": 6750,
+      "action": "保留",
+      "reason": "运行源码/配置、有效测试或实际资源",
+      "presentAtOriginalPath": true
+    }
+  ],
+  "newFiles": [
+    {
+      "path": "docs/acceptance/modao-v1/README.md",
+      "reason": "必要文档合并、导航或最终清理交付"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/README.md",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/manifest.sha256",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/provenance.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/source-verification.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-expiry-options-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-expiry-options-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-expiry-options-native.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-expiry-options.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-share-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-share-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-share-native.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v15/v15-share.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/appearance-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/appearance-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/appearance.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/notifications-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/notifications-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/notifications.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/page-size-options-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/page-size-options-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/page-size-options.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/profile-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/profile-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/profile.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/search-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/search-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/search-mode-options-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/search-mode-options-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/search-mode-options.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/search.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/sort-options-editor.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/sort-options-geometry.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/sort-options.png",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/modao-v1/prototype-dialogs/v16/source-hashes.json",
+      "reason": "独特原型源证据及来源校验"
+    },
+    {
+      "path": "docs/acceptance/repository-cleanup-files.json",
+      "reason": "必要文档合并、导航或最终清理交付"
+    },
+    {
+      "path": "docs/acceptance/repository-cleanup.md",
+      "reason": "必要文档合并、导航或最终清理交付"
+    },
+    {
+      "path": "docs/architecture/internal-chat-model-catalog.md",
+      "reason": "必要文档合并、导航或最终清理交付"
+    },
+    {
+      "path": "docs/architecture/overview.md",
+      "reason": "必要文档合并、导航或最终清理交付"
+    },
+    {
+      "path": "docs/deploy/README.md",
+      "reason": "必要文档合并、导航或最终清理交付"
+    },
+    {
+      "path": "docs/product/v1.md",
+      "reason": "必要文档合并、导航或最终清理交付"
+    }
+  ],
+  "after": {
+    "fileCount": 438,
+    "bytes": 207910422,
+    "docsMarkdown": 10,
+    "zipCount": 6,
+    "imageCount": 239,
+    "scriptFileCount": 42,
+    "scriptToolCount": 26
+  }
+}

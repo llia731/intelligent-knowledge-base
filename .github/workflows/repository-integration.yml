@@ -27,13 +27,10 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Syntax checks for prototype audit tools
+      - name: Syntax checks for retained browser and prototype tools
         run: |
-          node --check scripts/modao-react-capture.mjs
-          node --check scripts/modao-interaction-audit.mjs
-          node --check scripts/modao-prototype-states.mjs
-          node --check scripts/modao-visual-audit.mjs
-          python -m py_compile scripts/modao-inventory.py scripts/modao-zip-inventory.py scripts/modao-audit-gallery.py scripts/modao-audit-server.py
+          for file in scripts/modao-*.mjs; do node --check "$file"; done
+          python -c "import ast, pathlib; [ast.parse(p.read_text(), filename=str(p)) for p in pathlib.Path('scripts').glob('modao-*.py')]"
       - name: Typecheck
         run: npm run typecheck
       - name: Development build

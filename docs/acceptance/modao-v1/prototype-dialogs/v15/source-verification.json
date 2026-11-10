@@ -1,0 +1,58 @@
+[
+  {
+    "name": "v15-expiry-options-editor.png",
+    "previousManifestVerified": true,
+    "sha256": "e23a5b052be048f68d72b909d7c9394fe28eca73d7f69235c7bf43c2ace64c0b",
+    "freshCaptureSha256": "e23a5b052be048f68d72b909d7c9394fe28eca73d7f69235c7bf43c2ace64c0b",
+    "sameBytes": true
+  },
+  {
+    "name": "v15-expiry-options-geometry.json",
+    "previousManifestVerified": true,
+    "sha256": "ecfe88e97a92fc79a8e8fd0fb9d5ee795acc0e4b68cfc37921b4f35f408b0ea2",
+    "freshCaptureSha256": "ecfe88e97a92fc79a8e8fd0fb9d5ee795acc0e4b68cfc37921b4f35f408b0ea2",
+    "sameBytes": true
+  },
+  {
+    "name": "v15-expiry-options-native.png",
+    "previousManifestVerified": true,
+    "sha256": "e9a251f27873afc72afc3769b0112f3c051aa9568d31381f876a6db1c99d45f5",
+    "freshCaptureSha256": "e9a251f27873afc72afc3769b0112f3c051aa9568d31381f876a6db1c99d45f5",
+    "sameBytes": true
+  },
+  {
+    "name": "v15-expiry-options.png",
+    "previousManifestVerified": true,
+    "sha256": "e860817f209c5bd9b64dd7145dc1df8d6718e7ec0f84471a12a299dc3cb22bd7",
+    "freshCaptureSha256": "e860817f209c5bd9b64dd7145dc1df8d6718e7ec0f84471a12a299dc3cb22bd7",
+    "sameBytes": true
+  },
+  {
+    "name": "v15-share-editor.png",
+    "previousManifestVerified": true,
+    "sha256": "9f57c0531b7dfdaf5fb8727ecfee31ce779b12680ecedd307a416369ef6823fd",
+    "freshCaptureSha256": "9f57c0531b7dfdaf5fb8727ecfee31ce779b12680ecedd307a416369ef6823fd",
+    "sameBytes": true
+  },
+  {
+    "name": "v15-share-geometry.json",
+    "previousManifestVerified": true,
+    "sha256": "a0b9b2e04a59ceef144ff0cf0b434770608596676c730046685d0e0ff04a44af",
+    "freshCaptureSha256": "a0b9b2e04a59ceef144ff0cf0b434770608596676c730046685d0e0ff04a44af",
+    "sameBytes": true
+  },
+  {
+    "name": "v15-share-native.png",
+    "previousManifestVerified": true,
+    "sha256": "e2a6d986cb15b42703f603dd6d66f2b0aafe3650923b7eadefceeb2f48e7553d",
+    "freshCaptureSha256": "e2a6d986cb15b42703f603dd6d66f2b0aafe3650923b7eadefceeb2f48e7553d",
+    "sameBytes": true
+  },
+  {
+    "name": "v15-share.png",
+    "previousManifestVerified": true,
+    "sha256": "3fa5808cdf294a822a01165587d8a1d5c6f4ccd2886f478b6267443b17d6fdbe",
+    "freshCaptureSha256": "3fa5808cdf294a822a01165587d8a1d5c6f4ccd2886f478b6267443b17d6fdbe",
+    "sameBytes": true
+  }
+]

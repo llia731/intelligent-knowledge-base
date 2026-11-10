@@ -27,22 +27,22 @@
 
 “阶段可复核”表示结构和已定义本地行为通过浏览器检查；不表示相关生产服务完成。14页React均从同一最终源码取图；V15/V16原型旧证据保留，最终窗口截图/trace在核心53归档。
 
-| 页面 | 当前状态 / 专项 | 原型与React最终对照 | 详细阶段报告 |
+| 页面 | 当前状态 / 专项 | 原型与React最终对照 | 最终原始证据 |
 |---|---|---|---|
-| 首页 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-home-comparison.png) | [差异/修复/证据](autonomous-home.md) |
-| 知识上传 | 本轮界面阶段可复核 · 12/12 | [1920×1080对照](autonomous-20261109-final-upload-comparison.png) | [差异/修复/证据](autonomous-upload.md) |
-| 智能检索 | 保留既有验收并复测 · 24/24 | [1920×1080对照](autonomous-20261109-final-search-comparison.png) | [差异/修复/证据](pr16-search-regression.md) |
-| AI问答 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-ask-comparison.png) | [差异/修复/证据](autonomous-ask.md) |
-| 知识管理 | 保留既有验收并复测 · 13/13 | [1920×1080对照](autonomous-20261109-final-library-comparison.png) | [差异/修复/证据](pr15-library-regression.md) |
-| 权限设置 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-permissions-comparison.png) | [差异/修复/证据](autonomous-permissions.md) |
-| 审计日志 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-audit-comparison.png) | [差异/修复/证据](autonomous-audit.md) |
-| 总览仪表盘 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-dashboard-comparison.png) | [差异/修复/证据](autonomous-dashboard.md) |
-| 用户管理 | 本轮界面阶段可复核 · 7/7 | [1920×1080对照](autonomous-20261109-final-users-comparison.png) | [差异/修复/证据](autonomous-users.md) |
-| 角色权限 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-roles-comparison.png) | [差异/修复/证据](autonomous-roles.md) |
-| 知识库配置 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-config-comparison.png) | [差异/修复/证据](autonomous-config.md) |
-| 内容审核 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-review-comparison.png) | [差异/修复/证据](autonomous-review.md) |
-| 系统日志 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-logs-comparison.png) | [差异/修复/证据](autonomous-logs.md) |
-| API密钥 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-keys-comparison.png) | [差异/修复/证据](autonomous-keys.md) |
+| 首页 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-home-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 知识上传 | 本轮界面阶段可复核 · 12/12 | [1920×1080对照](autonomous-20261109-final-upload-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 智能检索 | 保留既有验收并复测 · 24/24 | [1920×1080对照](autonomous-20261109-final-search-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| AI问答 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-ask-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 知识管理 | 保留既有验收并复测 · 13/13 | [1920×1080对照](autonomous-20261109-final-library-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 权限设置 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-permissions-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 审计日志 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-audit-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 总览仪表盘 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-dashboard-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 用户管理 | 本轮界面阶段可复核 · 7/7 | [1920×1080对照](autonomous-20261109-final-users-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 角色权限 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-roles-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 知识库配置 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-config-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 内容审核 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-review-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| 系统日志 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-logs-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
+| API密钥 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-keys-comparison.png) | [最终归档](autonomous-20261109-final-artifacts.json) |
 
 原型 source-editor.png 是原始离线编辑器截图；source-native/source.png 是从真实运行原型提取的DOM/SVG单页，未重新绘制，保留组件坐标与CID。source-full 是仅解除裁剪的补充长图，不能冒称原始1080视口。本轮最后一次角色显示顺序修正后，重新采集14页React，原型原图从同一未改ZIP的既有实测截图原字节复用；commands.json记录来源与每图哈希。所有未经缩放的原图、结构JSON和请求/错误报告在最终视觉ZIP内，解压打开 gallery/index.html 可逐页浏览。
 
@@ -50,11 +50,11 @@
 
 | 类别 | 实际发现 | 处理与证据 |
 |---|---|---|
-| 原基线本地功能缺陷 | 上传不支持格式仍入库、超长静默截断，暂停/取消/离开页面后仍可能写入；知识库配置表单在持久化恢复前读取默认参数；用户页伪1/1分页；审核选择跨页签残留；后台总览子路由同时高亮 | 已最小修正。上传先做UTF-8/大小/格式校验并防迟到写入；参数随持久化恢复；真实分页；仅当前可见open审核单可批量处理；exact激活菜单。阶段报告保留失败日志。 |
+| 原基线本地功能缺陷 | 上传不支持格式仍入库、超长静默截断，暂停/取消/离开页面后仍可能写入；知识库配置表单在持久化恢复前读取默认参数；用户页伪1/1分页；审核选择跨页签残留；后台总览子路由同时高亮 | 已最小修正。上传先做UTF-8/大小/格式校验并防迟到写入；参数随持久化恢复；真实分页；仅当前可见open审核单可批量处理；exact激活菜单。旧失败日志可从清理前Git树恢复。 |
 | 已定义本地功能补齐 | 问答本地会话/收藏/复制失败反馈、角色草稿状态、用户/密钥/助手/帮助弹窗键盘闭环、日志当前页真实下载 | 浏览器实际鼠标、键盘、刷新、取消与失败路径验证；无服务的动作明确禁用或说明，未用静态检查替代浏览器。 |
 | 基线遗留视觉差异 | 角色列表直接按权限枚举顺序显示，管理员位于末位，原型位于首位 | 依据实际原型CID/纵坐标添加页面显示序列；底层枚举与授权规则不变，严格顺序断言先5/6、后6/6。 |
-| 本轮布局/样式问题 | 角色窄屏溢出、问答卡宽/源间距、日志行盒高度、首页旧margin叠加grid、SVG徽标蒙版、三张后台表格行盒 | 均保留中间图并复测。用户卡413→407px；密钥449→411px保留2条真实行（另有明确隔离四行夹具289px）；配置表y237/h219与七SVG位置严格断言。 |
-| 测试/环境因素 | 冷启动Vite依赖优化触发动态导入重载；新增测试模糊名称同时匹配全局/页内搜索；辅助替换脚本一次格式不匹配 | 新增只读两轮14页预热；新定位器改精确名称而不改断言；辅助失败说明保留。原77脚本和断言未删、未跳过、未降低。 |
+| 本轮布局/样式问题 | 角色窄屏溢出、问答卡宽/源间距、日志行盒高度、首页旧margin叠加grid、SVG徽标蒙版、三张后台表格行盒 | 均在阶段修复后复测，中间图可从清理前Git树恢复。用户卡413→407px；密钥449→411px保留2条真实行（另有明确隔离四行夹具289px）；配置表y237/h219与七SVG位置严格断言。 |
+| 测试/环境因素 | 冷启动Vite依赖优化触发动态导入重载；新增测试模糊名称同时匹配全局/页内搜索；辅助替换脚本一次格式不匹配 | 新增只读两轮14页预热；新定位器改精确名称而不改断言；辅助失败说明可从清理前Git树恢复。原77脚本和断言未删、未跳过、未降低。 |
 | 仍有能力缺口 | B04细粒度非查看权限/动态角色、模型/向量、同步、真实分享、用户目录、网关/日志服务 | 作为真实业务待办保留，不能以页面完成覆盖。 |
 
 原型与默认本地数据存在合理差异：权限页实际5名用户；密钥页有2条真实本地记录；审核显示实际单与计数；分块值保留真实280/40而非硬写原型512/64；无模型时发送禁用。示例指标、排行、动态、来源/计划/告警均标注，未删除真实记录以换取相似截图。
@@ -68,11 +68,13 @@
 - **日志/监控**：客户端无IP/统一成功状态/Tokens/点击/召回协议，显示未采集；正式时区、导出合同、Bad Case闭环与统计采集需确认。真实服务状态不能从本地示例反推。
 - **产品与视觉确认**：后台跨资源全局搜索仍只进入用户管理，跨实体检索合同待定义；原型未定义的正式编辑/移动/导出/版本业务不自行补造。离线原型缺失PingFang字库及fa5.css，原始字体不可用时用共同Noto对照，仍需人工复核品牌字形、少量字体渲染及数据性差异，不宣称逐像素零差异。
 
-## 原始失败、修复记录与可追溯性
+## 历史诊断与可追溯性
 
-每页报告链接初验ZIP、失败目录、trace和后续行盒ZIP。上传两轮原始失败、角色375px布局失败、问答冷优化/间距失败、日志两轮行盒失败、配置恢复/标签与margin失败均保留。首页/总览自动化通过后通过原图发现的额外视觉问题也保留前图，并新增严格断言再复测。新增用户测试定位器失败属于基础设施，未伪称业务缺陷。最终153计数只取冻结版最终run，不用旧轮通过数覆盖新轮失败。首轮153虽然用例计数通过，独立控制台归因发现4条用户边界无效夹具的React警告；[严格6/7复现、完整字段修复7/7与原始证据](autonomous-users-fixture-diagnostic.md)单独保留。随后最终概览发现角色显示次序仍沿用权限枚举而与原型不同，新增顺序/首项选中态断言真实复现5/6；仅修页面显示序列，6/6复测通过。最终取加入React警告及角色顺序断言、修正页面之后的最后一轮完整153结果。
+本报告的153项结果属于2026-11-09的受测源码，不自动证明清理分支；当前验证见[仓库清理验收](../repository-cleanup.md)。五个最终ZIP、校验值及最终图片原字节保留。核心53包含V15/V16的React图；独特的墨刀弹窗、展开态源图另保留于[原型弹窗证据](prototype-dialogs/README.md)。
 
-权限初版归档中的 parentHead 是整理证据前的临时提交上下文，不能当现分支祖先；原归档未改写，请以归档 testedSourceSha256 与 be977b1 阶段提交核对。后续归档记录 prePackagingHead/beforeCommitHead 同样表示提交前上下文，受测文件哈希与该页最终提交共同证明版本。
+2026-11-10按当前清理授权删除旧阶段报告、重复截图、失败日志和27个非最终包，未上传公开Release。它们不是五final包的逐字节副本：保留最终结论、修复分类及下列原始提交，可从清理前基线 `bacaf1355fcd9232c5275d81156fe0ac333fdc0b` 的Git树恢复旧过程记录。首轮无效用户边界夹具曾产生4条React key警告；先加断言复现6/7，再捕获完整模板恢复7/7。角色顺序断言曾复现5/6，页面排序修复后6/6；最终153采用这些严格断言之后的完整结果。旧环境字体/Grok请求失败仍在最终原始trace中，未把它们算作应用异常。
+
+归档中的prePackagingHead/parentHead是打包时上下文，不一定是现分支祖先；请以testedSourceSha256、原型ZIP SHA、源图CID与下列阶段提交核对版本。此处不再依赖已删除的阶段文档。
 
 ## 本轮源码/测试阶段 Commit
 
@@ -102,6 +104,6 @@
 - [autonomous-20261109-final-new44.zip](autonomous-20261109-final-new44.zip) — 34.4 MiB；[SHA256](autonomous-20261109-final-new44.zip.sha256)。
 - [autonomous-20261109-final-visual.zip](autonomous-20261109-final-visual.zip) — 18.2 MiB；[SHA256](autonomous-20261109-final-visual.zip.sha256)。
 
-ZIP包含逐文件SHA256、CRC检查、PNG解码校验、实际命令/退出码、运行时版本和源码快照。最终 core53/search24/new32/new44 四包完整覆盖153例；视觉包覆盖14页。早期77项原报告/截图/ZIP未覆盖或删除。
+ZIP包含逐文件SHA256、CRC检查、PNG解码校验、实际命令/退出码、运行时版本和源码快照。最终 core53/search24/new32/new44 四包完整覆盖153例；视觉包覆盖14页。旧过程材料已按本轮授权移出当前文件树；历史版本仍可由Git恢复。
 
 本地功能与结构阶段已完成所有可独立推进页面；下一阶段涉及上述产品、安全、后端与真实服务决策。PR说明在提交最终报告后同步更新；不改变Draft/Open、base或合并状态。最后报告提交仅增补文档与任务产物，受测源码保持此页顶部Commit与哈希记录。
