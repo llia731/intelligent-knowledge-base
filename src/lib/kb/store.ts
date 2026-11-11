@@ -13,6 +13,7 @@ import type {
   ResourceLink,
   ReviewItem,
   Role,
+  PersonalPreferences,
   Sensitivity,
   Trace,
 } from "./types";
@@ -33,6 +34,7 @@ type KbState = {
   collections: string[];
   traces: Trace[];
   profile: { name: string; dept: string };
+  personalPreferences: PersonalPreferences;
   docs: KbDoc[];
   chats: Conversation[];
   activeChatId: string;
@@ -52,6 +54,7 @@ type KbState = {
   addCollection: (name: string) => void;
   addUser: (input: { name: string; email: string; dept: string }) => void;
   saveProfile: (profile: { name: string; dept: string }) => void;
+  savePersonalSettings: (profile: { name: string; dept: string }, preferences: PersonalPreferences) => void;
   recordTrace: (input: Omit<Trace, "id" | "at" | "actor">) => void;
   trashDocs: (ids: string[]) => void;
   restoreDocs: (ids: string[]) => void;
@@ -68,6 +71,7 @@ type KbState = {
     sensitivity: Sensitivity;
   }) => { doc: KbDoc; review: boolean };
   removeDoc: (id: string) => void;
+  updateDoc: (id: string, patch: { title: string; content: string; collection: string; sensitivity: Sensitivity }) => void;
   shareDoc: (id: string, note: string) => void;
   saveSettings: (settings: KbSettings) => void;
   saveConnections: (connections: ResourceLink[]) => void;
@@ -145,13 +149,20 @@ export const DEFAULT_CONNECTIONS: ResourceLink[] = [
   },
 ];
 
+export const DEFAULT_PERSONAL_PREFERENCES: PersonalPreferences = {
+  avatar: "user", theme: "light", defaultLayout: "list", compactSidebar: true,
+  searchMode: "hybrid", searchSort: "relevance", searchPageSize: 10,
+  expandSynonyms: true, notificationChannels: ["inbox", "email"],
+  notificationFrequency: "hourly",
+};
+
 const initialChat = welcomeChat();
 
 export const useKb = create<KbState>()(
   persist(
     (set, get) => ({
-      role: "user",
-      accessRole: "普通用户",
+      role: "admin",
+      accessRole: "系统管理员",
       grants: DEFAULT_GRANTS,
       acl: {},
       settings: { chunkSize: 280, overlap: 40, strict: true },
@@ -160,6 +171,7 @@ export const useKb = create<KbState>()(
       collections: [],
       traces: [],
       profile: { name: "当前用户", dept: "产品部" },
+      personalPreferences: DEFAULT_PERSONAL_PREFERENCES,
       docs: SEED_DOCS,
       chats: [initialChat],
       activeChatId: initialChat.id,
@@ -234,6 +246,12 @@ export const useKb = create<KbState>()(
         set((s) => ({
           profile,
           logs: [log(profile.name || "当前用户", "更新个人资料", profile.dept, "成功"), ...s.logs],
+        })),
+      savePersonalSettings: (profile, preferences) =>
+        set((s) => ({
+          profile,
+          personalPreferences: preferences,
+          logs: [log(profile.name || "当前用户", "保存个人设置", profile.dept, "成功"), ...s.logs],
         })),
       recordTrace: (input) =>
         set((s) => ({
@@ -354,6 +372,28 @@ export const useKb = create<KbState>()(
           logs: [log(actor(get), "删除文档", title, "进入回收站"), ...s.logs],
         }));
       },
+      updateDoc: (id, patch) => {
+        const { settings } = get();
+        const title = patch.title.trim() || "未命名文档";
+        const content = patch.content.trim();
+        set((s) => ({
+          docs: s.docs.map((d) => {
+            if (d.id !== id || d.status === "trashed") return d;
+            const sensitive = patch.sensitivity === "restricted" || looksSensitive(content);
+            return {
+              ...d,
+              title,
+              content,
+              collection: patch.collection,
+              sensitivity: patch.sensitivity,
+              status: sensitive ? "pending" : "indexed",
+              updatedAt: new Date().toISOString(),
+              chunks: sensitive ? [] : chunkText(content, settings.chunkSize, settings.overlap),
+            };
+          }),
+          logs: [log(actor(get), "编辑文档", title, "已保存到本地知识库"), ...s.logs],
+        }));
+      },
       trashDocs: (ids) => {
         const titles = get()
           .docs.filter((d) => ids.includes(d.id))
@@ -376,7 +416,7 @@ export const useKb = create<KbState>()(
       shareDoc: (id, note) => {
                 set((s) => ({
           docs: s.docs.map((d) => (d.id === id ? { ...d, shareNote: note } : d)),
-          logs: [log(actor(get), "分享文档", get().docs.find((d) => d.id === id)?.title ?? id, "已记录附言"), ...s.logs],
+          logs: [log(actor(get), "保存推荐摘要", get().docs.find((d) => d.id === id)?.title ?? id, "已本地保存，未创建分享链接"), ...s.logs],
         }));
       },
       saveSettings: (settings) => {
@@ -465,11 +505,20 @@ export const useKb = create<KbState>()(
     {
       name: "zhishi-kb-v1",
       skipHydration: true,
+      // Raw one-time demo tokens must never be stored in browser localStorage.
+      partialize: (state) => ({ ...state, freshSecret: "" }),
+      onRehydrateStorage: () => (state, error) => {
+        // Re-write the sanitized state so legacy tokens also leave storage,
+        // rather than only disappearing from the in-memory merged state.
+        if (!error && state) state.dismissSecret();
+      },
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<KbState>;
         return {
           ...current,
           ...saved,
+          // Also clear secrets written by older persisted store versions.
+          freshSecret: "",
           connections: saved.connections && saved.connections.length > 0 ? saved.connections : current.connections,
           grants: saved.grants ?? current.grants,
           accessRole: saved.accessRole ?? current.accessRole,
@@ -477,6 +526,7 @@ export const useKb = create<KbState>()(
           collections: saved.collections ?? [],
           traces: saved.traces ?? [],
           profile: saved.profile ?? current.profile,
+          personalPreferences: { ...DEFAULT_PERSONAL_PREFERENCES, ...(saved.personalPreferences ?? {}) },
           acl: saved.acl ?? {},
           can: current.can,
         };

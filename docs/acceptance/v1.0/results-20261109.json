@@ -1,0 +1,90 @@
+{
+  "testedSourceCommit": "a0c06167405f018881c1010139e6efb205a60647",
+  "summary": {
+    "core": {
+      "expected": 6,
+      "passed": 6,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 38,
+      "failedRequests": 38,
+      "exit": 0
+    },
+    "v16": {
+      "expected": 15,
+      "passed": 15,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 48,
+      "failedRequests": 48,
+      "exit": 0
+    },
+    "v15": {
+      "expected": 19,
+      "passed": 19,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 54,
+      "failedRequests": 54,
+      "exit": 0
+    },
+    "library": {
+      "expected": 13,
+      "passed": 13,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 34,
+      "failedRequests": 34,
+      "exit": 0
+    },
+    "search": {
+      "expected": 24,
+      "passed": 24,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 104,
+      "failedRequests": 104,
+      "exit": 0
+    },
+    "autonomous": {
+      "expected": 76,
+      "passed": 76,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 256,
+      "failedRequests": 256,
+      "exit": 0
+    }
+  },
+  "runtime": {
+    "node": "v24.22.1",
+    "npm": "11.9.0",
+    "chromium": "Chromium 155.0.8059.79 built on Debian GNU/Linux 13 (trixie)",
+    "time": "2026-11-09T04:56:39.239899+00:00",
+    "browserTimezone": "Asia/Tokyo",
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "zoom": 1
+    },
+    "nativeAndNotoVariantsSeparate": true
+  },
+  "captures": 14,
+  "protectedFiles": 51,
+  "sourceFilesFrozen": 357,
+  "commandExits": {
+    "typecheck": 0,
+    "build": 0,
+    "warmup": 0,
+    "core": 0,
+    "v16": 0,
+    "v15": 0,
+    "library": 0,
+    "search": 0,
+    "autonomous": 0
+  },
+  "reactWarnings": 0,
+  "externalConsoleRecords": 534,
+  "firstCompleteRunDiagnostic": "autonomous-users-fixture-diagnostic.md"
+}

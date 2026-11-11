@@ -1,0 +1,46 @@
+{
+  "prototypeZipSha256": "8c585bc0e158a22603410dc2578bf6fe9b6e6207285b124dd4eaf45c0646603b",
+  "captureGeometrySha256": "45d8924368ea7615e093a3be68078d8e1a152f5ce7289e39ffd64b745cbeb20e",
+  "assets": [
+    {
+      "file": "search.svg",
+      "cid": "wicVY7I0VY7I7j0zYIujFT",
+      "rect": {
+        "x": 481,
+        "y": 199,
+        "width": 16,
+        "height": 16,
+        "top": 199,
+        "right": 497,
+        "bottom": 215,
+        "left": 481
+      },
+      "sourceSvgSha256": "d22dccbb04f5ab11789715bb0b9a597281b32788fe883e0f1b18d52661b1aa21",
+      "sha256": "0439cac1b125a98e84a4d7341892cb6fb75785db0f515a9bdabb3d25f3a6d6b5",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "0f6cf0cb57da2a257e0577bc0ea70057fd6c63984164e29389427aed9581eaf3",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    },
+    {
+      "file": "add.svg",
+      "cid": "wicVY7I0VY7I7j0WM3Rl8K",
+      "rect": {
+        "x": 1611,
+        "y": 199,
+        "width": 16,
+        "height": 16,
+        "top": 199,
+        "right": 1627,
+        "bottom": 215,
+        "left": 1611
+      },
+      "sourceSvgSha256": "24f4d41a31fa0d8ee66a0fb7b07c80f66be286b5a15e61caad26abb88da399f1",
+      "sha256": "73d4d92c7632d36f584bdda8eb91f190915678bec2b55fe30bf09550d3bc9295",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "7a678a54616693cef5b818db94f77603d95cd5cc6600666e7eb017d30eec2084",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    }
+  ]
+}

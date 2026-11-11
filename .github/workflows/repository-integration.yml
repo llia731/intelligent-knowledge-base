@@ -1,0 +1,41 @@
+name: Repository integration checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Syntax checks for retained browser and prototype tools
+        run: |
+          for file in scripts/modao-*.mjs; do node --check "$file"; done
+          python -c "import ast, pathlib; [ast.parse(p.read_text(), filename=str(p)) for p in pathlib.Path('scripts').glob('modao-*.py')]"
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Development build
+        run: npm run build:dev
+      - name: Run tests
+        run: npm test
+      - name: Lint
+        run: npm run lint

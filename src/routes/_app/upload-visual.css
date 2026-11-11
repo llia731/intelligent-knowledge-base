@@ -1,0 +1,608 @@
+/* Source: upload-before/source-geometry.json. Local editor is explicitly outside prototype. */
+.upload-page {
+  margin-top: -4px;
+  margin-left: -3px;
+  width: 1280px;
+  max-width: calc(100% + 3px);
+}
+.upload-page .page-h {
+  font-weight: 700;
+}
+.upload-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 66.04126%) minmax(0, 1fr);
+  grid-template-rows: minmax(392px, auto) minmax(283px, auto) minmax(220px, auto) auto;
+  gap: 24px;
+  margin-top: 24px;
+}
+.upload-layout > .card {
+  min-width: 0;
+  padding: 24px;
+  box-shadow: 0 1px 2px #0d11171a;
+}
+.upload-drop-card {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 392px;
+}
+.upload-network {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-height: 392px;
+}
+.upload-progress {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 283px;
+}
+.upload-track {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: start;
+  height: 490px;
+  position: relative;
+}
+.upload-multimodal {
+  grid-column: 1;
+  grid-row: 3;
+  min-height: 220px;
+}
+.upload-local-editor {
+  grid-column: 1/-1;
+  grid-row: 4;
+}
+.upload-page h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.upload-page h2 > .upload-icon {
+  width: 18px;
+  height: 18px;
+}
+.upload-page .btn {
+  border-radius: 12px;
+  height: 36px;
+  font-weight: 400;
+  padding: 0 12px;
+}
+.upload-page .field {
+  height: 36px;
+  border-radius: 12px;
+  font-size: 14px;
+  min-width: 0;
+}
+.upload-page .drop {
+  height: 270px;
+  min-height: 270px;
+  border: 2px dashed #e2e6ec;
+  padding: 24px;
+}
+.upload-hero {
+  width: 64px;
+  height: 64px;
+}
+.upload-hero > .upload-icon {
+  width: 32px;
+  height: 32px;
+}
+.upload-page .drop > p:first-of-type {
+  margin-top: 16px;
+  line-height: 24px;
+}
+.upload-page .drop > p + p {
+  font-size: 12px;
+  line-height: 20px;
+}
+.upload-page .drop > div {
+  margin-top: 20px;
+}
+.upload-page .drop .btn {
+  height: 38px;
+  white-space: nowrap;
+}
+.upload-drop-card > p {
+  margin-top: 20px;
+  line-height: 18px;
+}
+.upload-drop-card > .flex {
+  margin-top: 8px;
+  gap: 8px;
+}
+.upload-drop-card .chip {
+  height: 24px;
+  border-radius: 8px;
+  background: #f4f6f8;
+  padding: 0 8px;
+  font-size: 12px;
+  gap: 6px;
+}
+.upload-drop-card .chip .upload-icon {
+  width: 14px;
+  height: 14px;
+}
+.upload-network > .note {
+  position: absolute;
+  top: 50px;
+  left: 24px;
+  right: 24px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.upload-network > label {
+  margin-top: 16px;
+  font-weight: 400;
+}
+.upload-network > label:first-of-type {
+  margin-top: 20px;
+}
+.upload-network > label > div {
+  margin-top: 6px;
+}
+.upload-network > p:last-of-type {
+  margin-top: 16px;
+  font-weight: 400;
+}
+.upload-network > .grid {
+  margin-top: 8px;
+  gap: 8px;
+}
+.upload-network .upload-icon {
+  color: #1d6cff;
+}
+.upload-network > .grid > button:first-child .upload-icon {
+  color: #10b981;
+}
+.upload-layout > .upload-progress {
+  padding: 0;
+}
+.upload-queue-header {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--m-line);
+}
+.upload-queue-header h2 {
+  white-space: nowrap;
+}
+.upload-queue-header h2 > span:last-child {
+  font-size: 10px;
+  font-weight: 400;
+  color: #4a5568;
+}
+.upload-queue-header .btn {
+  font-size: 12px;
+  height: 30px;
+  white-space: nowrap;
+}
+.upload-progress ul > li {
+  height: 73px;
+  padding: 16px 24px;
+  gap: 16px;
+}
+.upload-progress ul > li > span:first-child {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+.upload-progress .icon-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.upload-progress li .upload-icon {
+  width: 20px;
+  height: 20px;
+}
+.upload-example-label {
+  font-size: 9px;
+  font-weight: 400;
+  color: #8b97a8;
+  margin-left: 8px;
+}
+.upload-track > .note {
+  position: absolute;
+  top: 51px;
+  left: 24px;
+  right: 24px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.upload-track > ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.upload-track > ul > li {
+  height: 56px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8f9fb;
+}
+.upload-track > ul > li > span {
+  gap: 12px;
+}
+.upload-track > ul > li > b {
+  font-weight: 500;
+  color: #1d6cff;
+}
+.upload-track-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e8f0ff;
+  color: #1d6cff;
+}
+.upload-track-icon .upload-icon {
+  width: 16px;
+  height: 16px;
+}
+.upload-track-icon-0 {
+  background: #fff4ce;
+  color: #d97706;
+}
+.upload-track-icon-2,
+.upload-track-icon-3 {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+.upload-track-icon-4 {
+  background: #d1fae5;
+  color: #10b981;
+}
+.upload-track-icon-5 {
+  background: #ffe4e6;
+  color: #e11d48;
+}
+.upload-multimodal > div {
+  margin-top: 20px;
+  gap: 16px;
+}
+.upload-multimodal button {
+  height: 126px;
+  padding: 16px;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: white;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.upload-mode-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f5f3ff;
+  color: #7c3aed;
+  flex: none;
+}
+.upload-mode-icon > .upload-icon {
+  width: 20px;
+  height: 20px;
+}
+.upload-multimodal button > p:first-of-type {
+  margin-top: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.upload-multimodal button > p + p {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.upload-mode-1 {
+  background: #fff1f2;
+  color: #e11d48;
+}
+.upload-mode-2 {
+  background: #ecfeff;
+  color: #06b6d4;
+}
+.upload-mode-3 {
+  background: #fff7ed;
+  color: #ea580c;
+}
+.upload-mode-4 {
+  background: #f8f9fb;
+  color: #4a5568;
+}
+.upload-local-editor > p {
+  margin-top: 8px;
+  line-height: 20px;
+}
+.upload-notice {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  display: flex;
+  gap: 12px;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 30px #0d111722;
+  font-size: 12px;
+  line-height: 20px;
+}
+.upload-notice > button {
+  flex: none;
+  align-self: start;
+  font-size: 20px;
+  line-height: 20px;
+}
+.upload-icon {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--upload-icon) center/contain no-repeat;
+}
+@media (max-width: 1200px) {
+  .upload-queue-header {
+    height: auto;
+    min-height: 62px;
+    flex-wrap: wrap;
+  }
+  .upload-queue-header h2 {
+    white-space: normal;
+  }
+}
+@media (max-width: 1000px) {
+  .upload-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .upload-layout > .card {
+    grid-column: 1;
+    grid-row: auto;
+    height: auto;
+    min-height: 0;
+  }
+  .upload-track {
+    height: 490px !important;
+  }
+  .upload-page .drop {
+    height: auto;
+    min-height: 270px;
+  }
+  .upload-drop-card > .flex {
+    flex-wrap: wrap;
+  }
+  .upload-multimodal button > p {
+    white-space: normal !important;
+  }
+}
+@media (max-width: 500px) {
+  .upload-page .drop {
+    padding: 16px;
+  }
+  .upload-progress ul > li {
+    gap: 8px;
+    padding: 12px;
+  }
+  .upload-progress ul > li > span.text-xs {
+    display: none;
+  }
+  .upload-multimodal > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .upload-queue-header {
+    padding: 16px;
+  }
+  .upload-example-label {
+    display: none;
+  }
+}
+
+.upload-icon-cloud {
+  --upload-icon: url("/modao/upload/cloud.svg");
+}
+.upload-icon-file-plus {
+  --upload-icon: url("/modao/upload/file-plus.svg");
+}
+.upload-icon-folder {
+  --upload-icon: url("/modao/upload/folder.svg");
+}
+.upload-icon-network {
+  --upload-icon: url("/modao/upload/network.svg");
+}
+.upload-icon-list {
+  --upload-icon: url("/modao/upload/list.svg");
+}
+.upload-icon-track {
+  --upload-icon: url("/modao/upload/track.svg");
+}
+.upload-icon-multimodal {
+  --upload-icon: url("/modao/upload/multimodal.svg");
+}
+.upload-icon-task-doc {
+  --upload-icon: url("/modao/upload/task-doc.svg");
+}
+.upload-icon-task-sheet {
+  --upload-icon: url("/modao/upload/task-sheet.svg");
+}
+.upload-icon-task-video {
+  --upload-icon: url("/modao/upload/task-video.svg");
+}
+.upload-icon-yuque {
+  --upload-icon: url("/modao/upload/yuque.svg");
+}
+.upload-icon-feishu {
+  --upload-icon: url("/modao/upload/feishu.svg");
+}
+.upload-icon-status-0 {
+  --upload-icon: url("/modao/upload/status-0.svg");
+}
+.upload-icon-status-1 {
+  --upload-icon: url("/modao/upload/status-1.svg");
+}
+.upload-icon-status-3 {
+  --upload-icon: url("/modao/upload/status-3.svg");
+}
+.upload-icon-status-4 {
+  --upload-icon: url("/modao/upload/status-4.svg");
+}
+.upload-icon-status-5 {
+  --upload-icon: url("/modao/upload/status-5.svg");
+}
+.upload-icon-mode-0 {
+  --upload-icon: url("/modao/upload/mode-0.svg");
+}
+.upload-icon-mode-1 {
+  --upload-icon: url("/modao/upload/mode-1.svg");
+}
+.upload-icon-mode-2 {
+  --upload-icon: url("/modao/upload/mode-2.svg");
+}
+.upload-icon-mode-3 {
+  --upload-icon: url("/modao/upload/mode-3.svg");
+}
+.upload-icon-mode-4 {
+  --upload-icon: url("/modao/upload/mode-4.svg");
+}
+.upload-icon-format-0 {
+  --upload-icon: url("/modao/upload/format-0.svg");
+}
+.upload-icon-format-1 {
+  --upload-icon: url("/modao/upload/format-1.svg");
+}
+.upload-icon-format-2 {
+  --upload-icon: url("/modao/upload/format-2.svg");
+}
+.upload-icon-format-3 {
+  --upload-icon: url("/modao/upload/format-3.svg");
+}
+.upload-icon-format-4 {
+  --upload-icon: url("/modao/upload/format-4.svg");
+}
+.upload-icon-format-6 {
+  --upload-icon: url("/modao/upload/format-6.svg");
+}
+.upload-icon-format-7 {
+  --upload-icon: url("/modao/upload/format-7.svg");
+}
+.upload-icon-format-8 {
+  --upload-icon: url("/modao/upload/format-8.svg");
+}
+
+.upload-network .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.upload-network label > div > .field {
+  flex: 1;
+  width: 0;
+}
+.upload-queue-header {
+  height: 63.5px;
+}
+.upload-progress ul > li {
+  height: 72.5px;
+  padding-left: 23.5px;
+  padding-right: 23.5px;
+}
+.upload-progress .tag[class] {
+  background: transparent;
+  padding: 0;
+  height: 20px;
+  white-space: nowrap;
+}
+.upload-progress .tag.green {
+  color: #009966;
+}
+.upload-progress .tag.orange {
+  color: #e07100;
+}
+.upload-progress .tag.red {
+  color: #e7000b;
+}
+.upload-task-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.upload-task-title > p {
+  min-width: 0;
+}
+.upload-task-title > span {
+  flex: none;
+  white-space: nowrap;
+}
+.upload-progress .icon-btn:disabled {
+  opacity: 0.45;
+}
+.upload-icon-pause {
+  --upload-icon: url("/modao/upload/pause.svg");
+}
+.upload-icon-retry {
+  --upload-icon: url("/modao/upload/retry.svg");
+}
+.upload-track-icon-0 {
+  color: #e17100;
+  background: rgb(254, 243, 198);
+}
+.upload-track li:nth-child(1) > b {
+  color: #e17100;
+}
+.upload-track-icon-1 {
+  color: #266fff;
+  background: rgb(219, 234, 254);
+}
+.upload-track li:nth-child(2) > b {
+  color: #266fff;
+}
+.upload-track-icon-2 {
+  color: #4f39f6;
+  background: rgb(224, 231, 255);
+}
+.upload-track li:nth-child(3) > b {
+  color: #4f39f6;
+}
+.upload-track-icon-3 {
+  color: #7f22fe;
+  background: rgb(237, 233, 254);
+}
+.upload-track li:nth-child(4) > b {
+  color: #7f22fe;
+}
+.upload-track-icon-4 {
+  color: #009966;
+  background: rgb(208, 250, 229);
+}
+.upload-track li:nth-child(5) > b {
+  color: #009966;
+}
+.upload-track-icon-5 {
+  color: #e7000b;
+  background: rgb(255, 226, 226);
+}
+.upload-track li:nth-child(6) > b {
+  color: #e7000b;
+}
+
+@media (max-width: 1200px) {
+  .upload-queue-header {
+    height: auto;
+    min-height: 63.5px;
+  }
+}

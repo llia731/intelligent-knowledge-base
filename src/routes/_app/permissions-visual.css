@@ -1,0 +1,327 @@
+/* Source: autonomous-20261109/permissions-before/source-geometry.json. Scoped only. */
+.permissions-page {
+  margin-top: -4px;
+  margin-left: -3px;
+  width: 1280px;
+  max-width: calc(100% + 3px);
+}
+.permissions-page .page-h {
+  font-weight: 700;
+}
+.permissions-page > .head-row {
+  margin-bottom: 24px;
+}
+.permissions-page h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.permissions-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 32px;
+  margin-bottom: 16px;
+}
+.permissions-page > .card {
+  padding: 20px;
+  margin-top: 24px;
+}
+.permissions-page > .permissions-roles {
+  margin-top: 0;
+}
+.permissions-page .btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 12px;
+}
+.permissions-role-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.permissions-role-card {
+  height: 94px;
+  padding: 16px;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+.permissions-role-card h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.permissions-role-card p {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.permissions-icon {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: var(--permission-icon) center/contain no-repeat;
+}
+.permissions-toolbar h2 > .permissions-icon {
+  color: #1d6cff;
+}
+.permissions-role-card .permissions-icon {
+  width: 16px;
+  height: 16px;
+}
+.permissions-icon-roles {
+  --permission-icon: url("/modao/permissions/roles.svg");
+}
+.permissions-icon-members {
+  --permission-icon: url("/modao/permissions/members.svg");
+}
+.permissions-icon-matrix {
+  --permission-icon: url("/modao/permissions/matrix.svg");
+}
+.permissions-icon-shield {
+  --permission-icon: url("/modao/permissions/shield.svg");
+}
+.permissions-icon-crown {
+  --permission-icon: url("/modao/permissions/crown.svg");
+}
+.permissions-icon-pen {
+  --permission-icon: url("/modao/permissions/pen.svg");
+  color: #1d6cff;
+}
+.permissions-icon-book {
+  --permission-icon: url("/modao/permissions/book.svg");
+}
+.permissions-icon-user {
+  --permission-icon: url("/modao/permissions/user.svg");
+}
+.permissions-icon-edit {
+  --permission-icon: url("/modao/permissions/edit.svg");
+}
+.permissions-icon-trash {
+  --permission-icon: url("/modao/permissions/trash.svg");
+}
+.permissions-member-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.permissions-member-actions input {
+  width: 180px;
+  height: 36px;
+  font-size: 14px;
+}
+.permissions-table-scroll {
+  overflow: auto;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+}
+.permissions-page .table {
+  font-size: 14px;
+}
+.permissions-page .table th {
+  font-weight: 400;
+  background: #f8f9fb;
+  color: #4a5568;
+  height: 44px;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+.permissions-page .table td {
+  height: 53px;
+  padding: 10px 16px;
+  line-height: 20px;
+}
+.permissions-page .table td small {
+  display: block;
+  font-size: 11px;
+  color: #8b97a8;
+  line-height: 14px;
+}
+.permissions-members th:first-child {
+  width: 18%;
+}
+.permissions-members th:nth-child(2) {
+  width: 18%;
+}
+.permissions-members th:nth-child(3) {
+  width: 21%;
+}
+.permissions-members th:nth-child(4) {
+  width: 32%;
+}
+.permissions-members td:last-child {
+  white-space: nowrap;
+}
+.permissions-members .icon-btn {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+}
+.permissions-members .icon-btn:disabled {
+  opacity: 0.4;
+}
+.permissions-members .permissions-icon {
+  width: 16px;
+  height: 16px;
+}
+.permissions-matrix .table td {
+  height: 46px;
+}
+.permissions-matrix input {
+  accent-color: #1d6cff;
+  width: 14px;
+  height: 14px;
+}
+.permissions-boundary {
+  margin-top: 16px;
+  line-height: 20px;
+}
+.permissions-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #0006;
+}
+.permissions-dialog {
+  position: fixed;
+  z-index: 81;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+}
+.permissions-dialog h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.permissions-dialog p {
+  margin: 12px 0 20px;
+  line-height: 24px;
+  color: #4a5568;
+}
+.permissions-dialog .btn {
+  margin-right: 8px;
+}
+@media (max-width: 1100px) {
+  .permissions-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .permissions-role-card {
+    height: auto;
+    min-height: 94px;
+  }
+  .permissions-toolbar {
+    height: auto;
+    min-height: 32px;
+    flex-wrap: wrap;
+  }
+  .permissions-member-actions {
+    flex-wrap: wrap;
+  }
+  .permissions-table-scroll,
+  .permissions-matrix {
+    overflow: auto;
+  }
+  .permissions-page .table {
+    min-width: 720px;
+  }
+}
+@media (max-width: 500px) {
+  .permissions-role-grid {
+    grid-template-columns: 1fr;
+  }
+  .permissions-member-actions input {
+    width: 100%;
+  }
+}
+
+.permissions-icon-withdraw {
+  --permission-icon: url("/modao/permissions/withdraw.svg");
+}
+.permissions-icon-security {
+  --permission-icon: url("/modao/permissions/security.svg");
+}
+.permissions-icon-withdraw-0 {
+  --permission-icon: url("/modao/permissions/withdraw-0.svg");
+}
+.permissions-icon-withdraw-1 {
+  --permission-icon: url("/modao/permissions/withdraw-1.svg");
+}
+.permissions-icon-withdraw-2 {
+  --permission-icon: url("/modao/permissions/withdraw-2.svg");
+}
+.permissions-icon-security-0 {
+  --permission-icon: url("/modao/permissions/security-0.svg");
+}
+.permissions-icon-security-1 {
+  --permission-icon: url("/modao/permissions/security-1.svg");
+}
+.permissions-icon-security-2 {
+  --permission-icon: url("/modao/permissions/security-2.svg");
+}
+.permissions-icon-security-3 {
+  --permission-icon: url("/modao/permissions/security-3.svg");
+}
+.permissions-icon-interaction-0 {
+  --permission-icon: url("/modao/permissions/interaction-0.svg");
+}
+.permissions-icon-interaction-1 {
+  --permission-icon: url("/modao/permissions/interaction-1.svg");
+}
+.permissions-icon-interaction-2 {
+  --permission-icon: url("/modao/permissions/interaction-2.svg");
+}
+.permissions-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.permissions-data-policies {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.permissions-policy-grid article {
+  padding: 16px;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+.permissions-policy-grid article > .permissions-icon {
+  color: #1d6cff;
+}
+.permissions-policy-grid h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.permissions-policy-grid p {
+  font-size: 12px;
+  line-height: 18px;
+  color: #4a5568;
+}
+.permissions-policy-sub {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 16px 0 12px;
+}
+@media (max-width: 900px) {
+  .permissions-policy-grid,
+  .permissions-data-policies {
+    grid-template-columns: 1fr;
+  }
+}
+
+.permissions-roles .btn,.permissions-member-actions .btn{width:104px}.permissions-members .permissions-toolbar{height:36px}

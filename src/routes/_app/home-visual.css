@@ -1,0 +1,293 @@
+.home-page {
+  margin-top: -4px;
+  margin-left: -3px;
+  margin-right: 3px;
+}
+.home-page .page-h {
+  font-weight: 700;
+}
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.home-stats > .stat {
+  height: 122px;
+  padding: 16px;
+  position: relative;
+}
+.home-stats .k {
+  font-size: 12px;
+  align-self: center;
+}
+.home-stats .v {
+  font-size: 26px;
+  line-height: 36px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.home-stats .d {
+  font-size: 12px;
+  color: #4a5568;
+  margin-top: 0;
+}
+.home-stat-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.home-stat-icon-0,
+.home-stat-icon-1 {
+  border-radius: 9px;
+  background: #e1eaff;
+  color: #2f6bff;
+}
+.home-data-label {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 9px;
+  color: #8b97a8;
+}
+.home-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--home-icon) center/contain no-repeat;
+  flex: none;
+}
+.home-stat-0 {
+  --home-icon: url("/modao/home/stat-0.svg");
+}
+.home-stat-1 {
+  --home-icon: url("/modao/home/stat-1.svg");
+}
+.home-stat-2 {
+  --home-icon: url("/modao/home/stat-2.svg");
+}
+.home-stat-3 {
+  --home-icon: url("/modao/home/stat-3.svg");
+}
+.home-stat-4 {
+  --home-icon: url("/modao/home/stat-4.svg");
+}
+.home-quick {
+  margin-top: 24px;
+  padding: 20px;
+  height: 301px;
+}
+.home-quick > h2 {
+  height: 20px;
+}
+.home-quick-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+.home-quick .quick {
+  height: 102px;
+  min-height: 102px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  background: #f8f9fb;
+  border: 1px solid #dce1eb;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.home-quick .bubble {
+  width: 40px;
+  height: 40px;
+  background: #e1eaff;
+}
+.home-quick .home-icon {
+  width: 20px;
+  height: 20px;
+}
+.home-quick-0 {
+  --home-icon: url("/modao/home/quick-0.svg");
+}
+.home-quick-1 {
+  --home-icon: url("/modao/home/quick-1.svg");
+}
+.home-quick-2 {
+  --home-icon: url("/modao/home/quick-2.svg");
+}
+.home-quick-3 {
+  --home-icon: url("/modao/home/quick-3.svg");
+}
+.home-quick-4 {
+  --home-icon: url("/modao/home/quick-4.svg");
+}
+.home-quick-5 {
+  --home-icon: url("/modao/home/quick-5.svg");
+}
+.home-quick-6 {
+  --home-icon: url("/modao/home/quick-6.svg");
+}
+.home-quick-7 {
+  --home-icon: url("/modao/home/quick-7.svg");
+}
+.home-two {
+  margin-top: 25px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.home-two > .card {
+  height: 406px;
+  padding: 20px;
+  min-width: 0;
+}
+.home-two h2 small {
+  font-size: 9px;
+  font-weight: 400;
+  color: #8b97a8;
+  margin-left: 6px;
+}
+.home-two > .card > div {
+  height: 20px;
+  margin-bottom: 16px;
+}
+.home-feed ul {
+  display: grid;
+  gap: 16px;
+}
+.home-feed li {
+  height: 54px;
+}
+.home-feed li > span {
+  background: transparent;
+  color: #0d1117;
+}
+.home-feed li:first-child > span {
+  background: #e1eaff;
+  color: #2f6bff;
+}
+.home-feed-0 {
+  --home-icon: url("/modao/home/feed-0.svg");
+}
+.home-feed-1 {
+  --home-icon: url("/modao/home/feed-1.svg");
+}
+.home-feed-2 {
+  --home-icon: url("/modao/home/feed-2.svg");
+}
+.home-feed-3 {
+  --home-icon: url("/modao/home/feed-3.svg");
+}
+.home-rank ol {
+  display: grid;
+  gap: 12px;
+}
+.home-rank li {
+  margin: 0;
+}
+.home-rank li button {
+  height: 56px;
+  background: transparent;
+  padding: 8px 10px;
+  gap: 12px;
+}
+.home-rank .home-eye {
+  margin-left: auto;
+  color: #4a5568;
+  --home-icon: url("/modao/home/eye.svg");
+}
+.home-gaps {
+  margin-top: 24px;
+  padding: 20px;
+  min-height: 142px;
+}
+.home-gaps > div:first-child {
+  height: 20px;
+  margin-bottom: 16px;
+}
+.home-gaps > .grid {
+  gap: 16px;
+}
+.home-gaps > .grid > button {
+  height: 64px;
+  border-style: solid;
+  background: #f8f9fb;
+}
+.home-gaps p:first-child {
+  white-space: nowrap;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-gap-0 {
+  --home-icon: url("/modao/home/gap-0.svg");
+}
+.home-gap-1 {
+  --home-icon: url("/modao/home/gap-1.svg");
+}
+.home-gap-2 {
+  --home-icon: url("/modao/home/gap-2.svg");
+}
+.home-gap-3 {
+  --home-icon: url("/modao/home/gap-3.svg");
+}
+.home-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #0d111766;
+}
+.home-modal.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 81;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+@media (max-width: 1200px) {
+  .home-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-quick-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-quick {
+    height: auto;
+  }
+  .home-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-two > .card {
+    height: auto;
+    min-height: 406px;
+  }
+}
+@media (max-width: 600px) {
+  .home-stats,
+  .home-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-feed li {
+    height: auto;
+    min-height: 54px;
+  }
+  .home-rank li button {
+    height: auto;
+    min-height: 56px;
+  }
+  .home-page {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .home-gaps p:first-child {
+    white-space: normal;
+  }
+}

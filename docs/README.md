@@ -1,0 +1,16 @@
+# 文档导航
+
+新接手者先读[根README](../README.md)和[贡献指南](../CONTRIBUTING.md)，再按任务进入下列文档。AI助手同时遵守[AGENTS](../AGENTS.md)。
+
+| 用途 | 入口 |
+|---|---|
+| 产品范围、14页功能矩阵、当前能力与生产缺口 | [产品说明](product/v1.md) |
+| 模块职责、数据流及后续接入边界 | [架构说明](architecture/overview.md) |
+| 已确认的内部动态模型目录规则 | [模型目录决策](architecture/internal-chat-model-catalog.md) |
+| 尚未批准实施的后端接口草案 | [RAG服务契约](architecture/rag-service-contract-v0.1.md) |
+| 运行与部署、环境字段及迁移边界 | [部署说明](deploy/README.md) |
+| 历史最终验收、14页对照和证据归档索引 | [验收成果](acceptance/v1.0/README.md) |
+| 分享窗口、个人中心及菜单的设计状态、布局与来源 | [界面设计参考](acceptance/v1.0/ui-reference/dialogs.md) |
+| 最新仓库交接、实际验证与对应源码 | [开发交接记录](acceptance/handoff.md) |
+
+历史验收仅适用于报告中的受测版本；新提交的验证结果单独记录。模型目录决策、接口草案和真实业务能力的状态应分别核对，不能将界面完成等同生产服务交付。过程材料可从Git历史追溯，历史证据归档的位置与完整性说明以验收成果索引为准。

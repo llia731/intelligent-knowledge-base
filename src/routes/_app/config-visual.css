@@ -1,0 +1,404 @@
+.config-page {
+  margin-top: -4px;
+}
+.config-page .page-h {
+  font-weight: 700;
+}
+.config-top {
+  display: grid;
+  grid-template-columns: calc((100% - 12px) * 2 / 3) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.config-top > .card {
+  min-width: 0;
+  min-height: 356px;
+  padding: 20px;
+}
+.config-heading {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.config-heading h2,
+.config-page h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.config-heading .btn {
+  height: 32px;
+  font-size: 12px;
+  border-radius: 12px;
+}
+.config-sources .table {
+  table-layout: fixed;
+}
+.config-sources th {
+  height: 44px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #4a5568;
+}
+.config-sources td {
+  height: 46px;
+  padding: 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.config-sources th:nth-child(1) {
+  width: 27%;
+}
+.config-sources th:nth-child(2) {
+  width: 17%;
+}
+.config-sources th:nth-child(3) {
+  width: 13%;
+}
+.config-sources th:nth-child(4) {
+  width: 26%;
+}
+.config-sources th:last-child {
+  text-align: right;
+}
+.config-sources td:last-child {
+  font-size: 12px;
+  text-align: right;
+}
+.config-sources td .tag {
+  padding: 0;
+  background: none;
+  color: #0d1117;
+  font-size: 12px;
+}
+.config-source-note {
+  font-size: 10px;
+  color: #8b97a8;
+  margin: 7px 12px 0;
+}
+.config-icon {
+  display: inline-block;
+  background: currentColor;
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 8px;
+  mask: var(--config-icon) center/contain no-repeat;
+}
+.config-source-0 {
+  --config-icon: url("/modao/config/source-0.svg");
+  color: #2f6bff;
+}
+.config-source-1 {
+  --config-icon: url("/modao/config/source-1.svg");
+}
+.config-source-2 {
+  --config-icon: url("/modao/config/source-2.svg");
+}
+.config-source-3 {
+  --config-icon: url("/modao/config/source-3.svg");
+}
+.config-configure {
+  color: #2f6bff;
+  font-size: 14px;
+}
+.config-index > .config-heading {
+  height: 24px;
+  margin-bottom: 12px;
+}
+.config-index .select {
+  height: 36px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.config-index label {
+  font-size: 12px;
+  color: #4a5568;
+}
+.config-range {
+  position: relative;
+  padding-bottom: 0;
+}
+.config-range output {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  color: #0d1117;
+  font-size: 14px;
+}
+.config-range input {
+  display: block;
+  width: calc(100% - 60px);
+  height: 20px;
+  accent-color: #2f6bff;
+}
+.config-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  min-height: 28px;
+}
+.config-index .config-switch {
+  font-size: 14px;
+  color: #0d1117;
+}
+.config-switch input {
+  appearance: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 99px;
+  background: #e1e6ed;
+  position: relative;
+  opacity: 0.65;
+}
+.config-switch input:checked {
+  background: #2f6bff;
+}
+.config-switch input:before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+}
+.config-switch input:checked:before {
+  left: 18px;
+}
+.config-bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+.config-bottom > .card {
+  min-height: 344px;
+  padding: 20px;
+  min-width: 0;
+}
+.config-schedule > div {
+  height: 62px;
+  margin-top: 12px;
+  border: 1px solid #dce1eb;
+  border-radius: 12px;
+  padding: 12px;
+}
+.config-schedule .config-icon {
+  margin: 0 12px 0 0;
+  flex: none;
+}
+.config-schedule-title {
+  flex: 1;
+}
+.config-schedule-0 {
+  --config-icon: url("/modao/config/schedule-0.svg");
+  color: #2f6bff;
+}
+.config-schedule-1 {
+  --config-icon: url("/modao/config/schedule-1.svg");
+}
+.config-schedule-2 {
+  --config-icon: url("/modao/config/schedule-2.svg");
+}
+.config-schedule .tag {
+  font-size: 12px;
+  background: none;
+  color: #0d1117;
+  padding: 0;
+}
+.config-schedule > .note {
+  font-size: 10px;
+}
+.config-model {
+  height: 62px;
+  border: 1px solid #dce1eb;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.config-model.is-example {
+  border-color: #2f6bff;
+}
+.config-model small {
+  display: block;
+  font-size: 12px;
+  color: #4a5568;
+}
+.config-model input {
+  appearance: none;
+  border: 1px solid #2f6bff;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.config-model input:checked {
+  background: #2f6bff;
+  box-shadow: inset 0 0 0 3px white;
+}
+.config-models .config-heading {
+  height: 24px;
+}
+.config-model-note {
+  margin: 24px 12px 0;
+}
+.config-local {
+  margin-top: 24px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+.config-local form {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+}
+.config-local form label {
+  flex: 1;
+}
+.config-local label {
+  font-size: 12px;
+}
+.config-local h3 {
+  font-weight: 600;
+}
+.config-local > .btn {
+  justify-self: start;
+}
+.config-page button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+@media (max-width: 1200px) {
+  .config-top,
+  .config-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .config-sources {
+    overflow: auto;
+  }
+  .config-sources .table {
+    min-width: 800px;
+  }
+}
+@media (max-width: 600px) {
+  .config-local form {
+    display: grid;
+  }
+  .config-source-note {
+    min-width: 700px;
+  }
+}
+
+.config-sources table {
+  margin-top: 4px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.config-sources th {
+  height: 36px;
+  line-height: 20px;
+  padding: 7px 12px;
+  border-bottom: 0;
+}
+.config-sources td {
+  height: 46px;
+  line-height: 20px;
+}
+.config-source-name {
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+.config-sources tbody tr:first-child td {
+  height: 45.5px;
+  padding-top: 11.75px;
+  padding-bottom: 11.75px;
+}
+.config-sources tbody tr:last-child td {
+  height: 45.5px;
+  border-bottom: 0;
+}
+.config-sources .config-icon {
+  transform: translateY(0.5px);
+}
+.config-sources tbody tr:first-child .config-icon,
+.config-sources tbody tr:last-child .config-icon {
+  transform: translateY(0.25px);
+}
+.config-schedule > div:first-of-type {
+  margin-top: 16px;
+}
+
+.config-sources > .config-heading {
+  margin-bottom: 16px;
+}
+.config-sources table {
+  margin-top: 0;
+}
+.config-schedule-bubble {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-right: 12px;
+}
+.config-schedule-bubble > .config-icon {
+  margin: 0;
+}
+.config-schedule > div:first-of-type .config-schedule-bubble {
+  border-radius: 50%;
+  background: #e8efff;
+}
+.config-schedule .tag:not(.green) {
+  background: #f2f4f7;
+  color: #4a5568;
+  padding: 0 8px;
+}
+.config-sources td .tag {
+  display: block;
+  height: 20px;
+  line-height: 20px;
+}
+
+.config-range input {
+  appearance: none;
+  background-color: transparent;
+  background-size: 100% 4px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.config-range input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+  border: 0;
+}
+.config-range input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #2f6bff;
+  border-radius: 50%;
+  background: white;
+  margin-top: -6px;
+}
+.config-range input::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+.config-range input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #2f6bff;
+  border-radius: 50%;
+  background: white;
+}

@@ -1,0 +1,46 @@
+{
+  "prototypeZipSha256": "8c585bc0e158a22603410dc2578bf6fe9b6e6207285b124dd4eaf45c0646603b",
+  "captureGeometrySha256": "9e8abc5acd56af4ef6e86f47a8be6a66c28051ddf79e674bd984a119be6b66ed",
+  "assets": [
+    {
+      "file": "warning.svg",
+      "cid": "/wbVYB7z8J4fgiVQp/wicVY7OJVY7OMEsPrpOPK9",
+      "rect": {
+        "x": 1134,
+        "y": 659,
+        "width": 16,
+        "height": 16,
+        "top": 659,
+        "right": 1150,
+        "bottom": 675,
+        "left": 1134
+      },
+      "sourceSvgSha256": "7f50f3a13c66154de5a5f9e886244fee2a8a0285e30427942988ea2513bd2ceb",
+      "sha256": "b63002e62da908214ef3e8a77b496d5e272605528675aa5fe9fdf8dc3967458f",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "c48197d5a4b90162c9a102aafef1abb8867ad73e6a8ad1ae646bda4a4bfe7c35",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    },
+    {
+      "file": "shield.svg",
+      "cid": "/wbVYB7z8J4fgiVQp/wicVY7OJVY7OMEs3o40KiM",
+      "rect": {
+        "x": 1134,
+        "y": 733,
+        "width": 16,
+        "height": 16,
+        "top": 733,
+        "right": 1150,
+        "bottom": 749,
+        "left": 1134
+      },
+      "sourceSvgSha256": "80e197f465a72c9f190efc0a84694210cb6ff5eb17434b670b80acd42da5579b",
+      "sha256": "23fd1c832f07cc9a3902aa22a4842f91b5cc2103bc1e0418ff130fcf8887bdfb",
+      "drawingGeometryUnchanged": true,
+      "drawingGeometrySha256": "965f383919f274dbb885fe5f32d929855ba6af03e80032c646fb6c4bcdc8a4b4",
+      "zipEntry": "pm2mv9dlt722tkxks-mvak915c/extra/data.1.js#gzip-decoded",
+      "paint": "actual computed fill/stroke serialized; UI uses alpha mask/currentColor for state colors"
+    }
+  ]
+}
