@@ -1,5 +1,7 @@
 # V1.0 开发交接
 
+以下带日期的整理与验收记录保留当时的分支及 PR 状态。统一开发入口见下方“接手方式”；当前合并状态以 [PR #17](https://github.com/llia731/intelligent-knowledge-base/pull/17) 为准，历史分支无需作为克隆入口保留。
+
 2026-11-10（Asia/Shanghai）。开始前重新fetch确认基线`988597ff9269b08934bf67bb14baba597105a392`、分支`chore/repository-cleanup-integration`及干净工作树。本轮完成工程文档、历史证据外部交付和设计依据整理，不重构业务；现有PR #17继续Draft/Open、目标main。
 
 ## 2026-11-11 收尾复核
@@ -14,7 +16,7 @@
 
 ## 接手方式
 
-从[README](../../README.md)克隆当前交接分支，按[CONTRIBUTING](../../CONTRIBUTING.md)安装Node24依赖、配置隔离localhost演示、运行类型/构建/单元及六套浏览器回归。[AGENTS](../../AGENTS.md)列明产品、安全、状态真实性和测试约束。模块职责见[架构说明](../architecture/overview.md)，14页及能力边界见[产品说明](../product/v1.md)。
+从[README](../../README.md)克隆统一开发基线 `main`，按[CONTRIBUTING](../../CONTRIBUTING.md)安装Node24依赖、配置隔离localhost演示、运行类型/构建/单元及六套浏览器回归。[AGENTS](../../AGENTS.md)列明产品、安全、状态真实性和测试约束。模块职责见[架构说明](../architecture/overview.md)，14页及能力边界见[产品说明](../product/v1.md)。
 
 ```text
 README.md / AGENTS.md / CONTRIBUTING.md

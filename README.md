@@ -20,10 +20,10 @@
 
 ## 快速启动
 
-使用 Node.js 24。当前交接版本位于 PR #17 的 `chore/repository-cleanup-integration` 分支；在具有仓库访问权限的环境克隆该版本：
+使用 Node.js 24。`main` 是统一开发基线；在具有仓库访问权限的环境克隆该版本，新任务从 `main` 创建独立开发分支：
 
 ```sh
-git clone --branch chore/repository-cleanup-integration https://github.com/llia731/intelligent-knowledge-base.git
+git clone --branch main https://github.com/llia731/intelligent-knowledge-base.git
 cd intelligent-knowledge-base
 npm ci
 npm run dev
