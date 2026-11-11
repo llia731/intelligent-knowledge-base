@@ -1,5 +1,10 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
+  BrainCircuit,
+  Bell,
+  CircleHelp,
+  Menu,
+  ArrowLeftRight,
   House,
   KeyRound,
   LayoutDashboard,
@@ -52,16 +57,14 @@ function NavLink({
   onNavigate?: () => void;
 }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const active = path === to;
+  const active = path.replace(/\/$/, "") === to.replace(/\/$/, "");
   return (
     <Link
       to={to}
       onClick={onNavigate}
       className={cn(
         "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-        active
-          ? "bg-teal text-teal-fg"
-          : "text-sidebar-fg/90 hover:bg-white/10 hover:text-sidebar-fg",
+        active ? "bg-blue-50 text-teal" : "text-sidebar-fg hover:bg-paper hover:text-teal",
       )}
     >
       <Icon className="size-4 shrink-0" strokeWidth={1.75} />
@@ -71,18 +74,25 @@ function NavLink({
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const admin = path.startsWith("/admin");
+  const pagePermission = [...USER_NAV, ...ADMIN_NAV].find(
+    (item) => item.to.replace(/\/$/, "") === path.replace(/\/$/, ""),
+  )?.label;
+  const navigate = useNavigate();
   const accessRole = useKb((s) => s.accessRole);
   const setAccessRole = useKb((s) => s.setAccessRole);
   const profile = useKb((s) => s.profile);
   const saveProfile = useKb((s) => s.saveProfile);
+  const reviews = useKb((s) => s.reviews);
   const can = useCan();
   const [open, setOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [dialog, setDialog] = useState<"profile" | "help" | "notifications" | null>(null);
   const [name, setName] = useState(profile.name);
   const [dept, setDept] = useState(profile.dept);
+  const [query, setQuery] = useState("");
   const userNav = USER_NAV.filter((item) => can(item.label));
   const adminNav = ADMIN_NAV.filter((item) => can(item.label));
-
   useEffect(() => {
     void useKb.persist.rehydrate();
   }, []);
@@ -90,122 +100,250 @@ export function AppShell({ children }: { children: ReactNode }) {
     setName(profile.name);
     setDept(profile.dept);
   }, [profile.name, profile.dept]);
-
+  useEffect(() => {
+    const show = () => setDialog("profile");
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setDialog(null);
+      }
+    };
+    window.addEventListener("kb:profile", show);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("kb:profile", show);
+      window.removeEventListener("keydown", escape);
+    };
+  }, []);
+  useEffect(() => {
+    setOpen(false);
+  }, [path]);
   const nav = (
-    <div className="flex h-full min-h-0 flex-col px-3 py-5">
-      <Link to="/" className="flex shrink-0 items-center gap-3 px-2" onClick={() => setOpen(false)}>
-        <span className="grid size-9 place-items-center rounded-md bg-teal font-display text-lg text-teal-fg">
-          知
+    <div className="flex h-full flex-col">
+      <Link
+        to={admin ? "/admin" : "/"}
+        className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-6"
+      >
+        <span className="grid size-9 place-items-center rounded-xl bg-teal text-white">
+          <BrainCircuit className="size-6" />
         </span>
-        <span>
-          <span className="block font-display text-lg leading-none text-sidebar-fg">智识库</span>
-          <span className="mt-1 block text-xs tracking-wide text-sidebar-muted">企业知识 · 可溯源</span>
+        <span className="font-semibold text-ink">
+          {admin ? "智识库后台" : "智能知识库"}
+          {admin && (
+            <span className="block text-[10px] font-normal text-muted">AI 知识库管理系统</span>
+          )}
         </span>
       </Link>
-      <div className="mt-6 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
-        <nav className="flex flex-col gap-1">
-          {userNav.map((item) => (
-            <NavLink key={item.to} {...item} onNavigate={() => setOpen(false)} />
-          ))}
-        </nav>
-        {adminNav.length > 0 ? (
-          <div className="flex flex-col gap-1">
-            <p className="px-3 pb-1 text-xs tracking-wide text-sidebar-muted">后台</p>
-            {adminNav.map((item) => (
-              <NavLink key={item.to} {...item} onNavigate={() => setOpen(false)} />
-            ))}
-          </div>
-        ) : (
-          <p className="px-3 text-xs leading-5 text-sidebar-muted">当前角色没有后台权限。可在下方切换角色。</p>
-        )}
-      </div>
-      <div className="mt-4 shrink-0 rounded-lg border border-white/10 p-3">
-        <label className="text-xs text-sidebar-muted" htmlFor="role-switch">
-          当前角色
-        </label>
-        <select
-          id="role-switch"
-          value={accessRole}
-          onChange={(event) => setAccessRole(event.target.value as (typeof ACCESS_ROLES)[number])}
-          className="mt-2 min-h-10 w-full rounded-md bg-white/10 px-2 text-sm text-sidebar-fg"
+      <nav
+        aria-label={admin ? "后台导航" : "用户导航"}
+        className="flex-1 space-y-2 overflow-y-auto px-3 py-5"
+      >
+        {(admin ? adminNav : userNav).map((item) => (
+          <NavLink key={item.to} {...item} />
+        ))}
+      </nav>
+      {(admin || adminNav.length > 0) && (
+        <Link
+          className="mx-3 mb-3 flex min-h-10 items-center gap-3 rounded-md px-3 text-xs text-muted hover:bg-paper"
+          to={admin ? "/" : adminNav[0].to}
         >
-          {ACCESS_ROLES.map((item) => (
-            <option key={item} value={item} className="text-ink">
-              {item}
-            </option>
-          ))}
-        </select>
-      </div>
+          <ArrowLeftRight className="size-4" />
+          {admin ? "返回用户端" : "进入管理后台"}
+        </Link>
+      )}
+      <button
+        type="button"
+        onClick={() => setDialog("profile")}
+        className="flex min-h-20 items-center gap-3 border-t border-line px-6 text-left"
+        aria-label="个人中心"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-50 font-medium text-teal">
+          {profile.name.slice(0, 1)}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium">{profile.name}</span>
+          <span className="block text-xs text-muted">
+            {accessRole} · {profile.dept}
+          </span>
+        </span>
+      </button>
     </div>
   );
-
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 bg-sidebar lg:block">{nav}</aside>
-      {open ? (
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-sidebar lg:block">
+        {nav}
+      </aside>
+      {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
-            type="button"
             aria-label="关闭菜单"
-            className="absolute inset-0 bg-ink/40"
+            className="absolute inset-0 bg-ink/30"
             onClick={() => setOpen(false)}
           />
-          <aside className="relative h-full w-72 max-w-[85vw] bg-sidebar">{nav}</aside>
+          <aside className="relative h-full w-64 bg-card">{nav}</aside>
         </div>
-      ) : null}
+      )}
       <div className="lg:pl-60">
-        <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-line bg-paper/95 px-4 backdrop-blur">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-white px-4 sm:gap-4 sm:px-6">
           <button
-            type="button"
-            className="grid size-11 place-items-center rounded-md border border-line lg:hidden"
             aria-label="打开菜单"
+            className="grid size-10 shrink-0 place-items-center rounded-md hover:bg-paper lg:hidden"
             onClick={() => setOpen(true)}
           >
-            {open ? <X className="size-4" /> : <House className="size-4" />}
+            <Menu className="size-5" />
           </button>
-          <p className="hidden text-sm text-muted sm:block">AI 生成内容仅供参考</p>
-          <button
-            type="button"
-            onClick={() => {
-              setName(profile.name);
-              setDept(profile.dept);
-              setProfileOpen(true);
+          <form
+            className="relative w-full max-w-md"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (query.trim()) void navigate({ to: "/search", search: { q: query.trim() } });
             }}
-            className="ml-auto min-h-11 rounded-md border border-line px-3 text-sm"
           >
-            {profile.name || "个人中心"}
-          </button>
-        </header>
-        <main className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
-      </div>
-      {profileOpen ? (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <button type="button" aria-label="关闭个人中心" className="absolute inset-0 bg-ink/40" onClick={() => setProfileOpen(false)} />
-          <aside className="relative z-10 h-full w-full max-w-md overflow-auto bg-card p-6">
-            <p className="text-xs tracking-widest text-copper">当前身份</p>
-            <h2 className="mt-1 font-display text-3xl">个人中心</h2>
-            <p className="mt-2 text-sm text-muted">显示名称会出现在审计日志里。当前角色：{accessRole}。</p>
-            <label className="mt-5 block text-sm">
-              显示名称
-              <input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-line px-3" />
-            </label>
-            <label className="mt-3 block text-sm">
-              所属部门
-              <input value={dept} onChange={(event) => setDept(event.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-line px-3" />
-            </label>
+            <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted" />
+            <input
+              aria-label="全局搜索"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="全局搜索知识、文档、问答…"
+              className="h-10 w-full rounded-lg border border-line bg-paper pl-9 pr-3 text-sm"
+            />
+          </form>
+          <div className="ml-auto flex shrink-0 items-center gap-1 text-muted">
             <button
-              type="button"
-              onClick={() => {
-                saveProfile({ name: name.trim() || "当前用户", dept: dept.trim() || "未分配" });
-                setProfileOpen(false);
-              }}
-              className="mt-6 min-h-11 rounded-md bg-ink px-4 text-sm text-paper"
+              aria-label="通知"
+              title="通知"
+              onClick={() => setDialog("notifications")}
+              className="grid size-10 place-items-center rounded-md hover:bg-paper"
             >
-              保存
+              <Bell className="size-4" />
             </button>
-          </aside>
+            <button
+              aria-label="帮助"
+              title="帮助"
+              onClick={() => setDialog("help")}
+              className="grid size-10 place-items-center rounded-md hover:bg-paper"
+            >
+              <CircleHelp className="size-4" />
+            </button>
+            <button
+              aria-label="个人设置"
+              title="个人设置"
+              onClick={() => setDialog("profile")}
+              className="grid size-10 place-items-center rounded-md hover:bg-paper"
+            >
+              <Settings2 className="size-4" />
+            </button>
+          </div>
+        </header>
+        <main className="mx-auto max-w-[1480px] px-4 py-7 sm:px-8 xl:px-12">
+          {pagePermission ? <NeedPerm perm={pagePermission}>{children}</NeedPerm> : children}
+        </main>
+      </div>
+      {dialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            aria-label="关闭弹窗"
+            className="absolute inset-0 bg-ink/30"
+            onClick={() => setDialog(null)}
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shell-dialog-title"
+            className="relative max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl border border-line bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 id="shell-dialog-title" className="text-lg font-semibold">
+                {dialog === "profile" ? "个人中心" : dialog === "help" ? "使用帮助" : "通知中心"}
+              </h2>
+              <button
+                aria-label="关闭"
+                onClick={() => setDialog(null)}
+                className="grid size-9 place-items-center rounded-md hover:bg-paper"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            {dialog === "profile" ? (
+              <form
+                className="mt-5 space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveProfile({ name: name.trim() || "当前用户", dept: dept.trim() || "未分配" });
+                  setDialog(null);
+                }}
+              >
+                <label className="block text-sm">
+                  显示名称
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="mt-2 h-10 w-full rounded-md border border-line px-3"
+                  />
+                </label>
+                <label className="block text-sm">
+                  所属部门
+                  <input
+                    value={dept}
+                    onChange={(e) => setDept(e.target.value)}
+                    className="mt-2 h-10 w-full rounded-md border border-line px-3"
+                  />
+                </label>
+                <label className="block text-sm" htmlFor="role-switch">
+                  当前角色（本地演示）
+                </label>
+                <select
+                  id="role-switch"
+                  value={accessRole}
+                  onChange={(e) => setAccessRole(e.target.value as typeof accessRole)}
+                  className="h-10 w-full rounded-md border border-line px-3"
+                >
+                  {ACCESS_ROLES.map((role) => (
+                    <option key={role}>{role}</option>
+                  ))}
+                </select>
+                <p className="text-xs leading-5 text-muted">
+                  用于体验不同角色的页面与知识访问范围，尚未接入真实账号认证。
+                </p>
+                <button className="h-10 rounded-md bg-teal px-5 text-sm text-white">保存</button>
+              </form>
+            ) : dialog === "help" ? (
+              <div className="mt-4 space-y-3 text-sm leading-7 text-muted">
+                <p>
+                  先上传 TXT、Markdown 或 CSV 文本，待索引后即可检索。在 AI
+                  问答中提问，可打开来源核对原文。
+                </p>
+                <p>
+                  受限或含敏感内容的文档需审核后才能进入检索。没有配置模型时，只提供原文召回。AI
+                  生成内容仅供参考。
+                </p>
+                <p>本地演示数据保存在当前浏览器。可在个人中心切换演示角色，体验管理后台。</p>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3 text-sm">
+                {can("内容审核") ? (
+                  <>
+                    <p className="text-muted">
+                      当前有 {reviews.filter((r) => r.status === "open").length}{" "}
+                      项内容或反馈待审核。
+                    </p>
+                    <Link
+                      to="/admin/review"
+                      onClick={() => setDialog(null)}
+                      className="inline-flex rounded-md bg-teal px-4 py-2 text-white"
+                    >
+                      前往内容审核
+                    </Link>
+                  </>
+                ) : (
+                  <p className="text-muted">暂无个人通知。上传处理结果请在知识上传页面查看。</p>
+                )}
+              </div>
+            )}
+          </section>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -215,7 +353,7 @@ export function NeedPerm({ perm, children }: { perm: string; children: ReactNode
   if (!can(perm)) {
     return (
       <Panel className="p-6 text-sm leading-6">
-        当前角色没有「{perm}」权限。左下角可以切换角色；系统管理员也可以在角色权限里调整。
+        当前角色没有「{perm}」权限。个人中心可以切换演示角色；系统管理员也可以在角色权限里调整。
       </Panel>
     );
   }
@@ -234,8 +372,8 @@ export function PageTitle({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="text-xs tracking-widest text-copper">{kicker}</p>
-        <h1 className="mt-1 font-display text-3xl text-ink">{title}</h1>
+        <p className="sr-only">{kicker}</p>
+        <h1 className="font-display text-2xl font-semibold text-ink">{title}</h1>
       </div>
       {children}
     </div>
