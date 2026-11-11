@@ -12,11 +12,11 @@ export type AppUser = {
 };
 
 /**
- * Stable fallback user, used ONLY when auth is disabled
- * (`VITE_AUTH_ENABLED=false`, the shipped default). With auth on, the sandbox
- * live preview does real sign-in via the baked preview client. Its id is
- * `"dev-user"` — the SAME id `verify.server.ts` returns server-side — so per-user
- * rows written in that mode belong to one consistent owner.
+ * Stable fallback user, used ONLY when auth is explicitly disabled
+ * (`VITE_AUTH_ENABLED=false`); auth defaults on. With auth on, the sandbox
+ * live preview does real sign-in via the baked preview client. The fallback id
+ * is `"dev-user"`, matching `verify.server.ts` when no DATABASE_URL is set;
+ * with a database configured, the server rejects this disabled-auth mode.
  */
 export const DEV_USER: AppUser = {
   id: "dev-user",

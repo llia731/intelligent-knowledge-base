@@ -2,6 +2,16 @@
 
 2026-11-10（Asia/Shanghai）。开始前重新fetch确认基线`988597ff9269b08934bf67bb14baba597105a392`、分支`chore/repository-cleanup-integration`及干净工作树。本轮完成工程文档、历史证据外部交付和设计依据整理，不重构业务；现有PR #17继续Draft/Open、目标main。
 
+## 2026-11-11 收尾复核
+
+在远程与本地均为`2c0eb5fbfe631cd12cb7105c9e82ec3e05bd038e`、工作树干净的基础上继续整理。24张验收及弹窗参考图改用页面/组件名称，更新文档与JSON索引；图片字节、历史来源、原始结果和9套geometry数据保持不变。认证相关6个文件仅修正注释，明确默认开启、显式`false`才关闭；去除注释后的编译输出逐一比对相同。按用户要求保留内网IP和模型配置示例原文。
+
+本次重新执行`npm run typecheck`、`npm run build:dev`、`npm test`、`npm run lint`，全部退出0；单元测试257/257，无skip；Lint仍为0 error、33条既有warning。111条本地文档链接、24张图的哈希和解码、布局清单哈希、外部归档及五内包SHA256/CRC、原型ZIP和`git diff --check`均通过。没有运行带数据库迁移的`npm run build`。
+
+本次365个非文档文件的受测SHA256摘要为`86f1abdab445bbd4bc11d13eb9a98963a4939a388784ebdfed855099a59660ab`，计算方式同下方交接记录。测试、依赖与业务逻辑未改动；六套浏览器153/153保留为下方`2c0eb5f`的历史实测结果，本次未重跑。新日志与校验记录独立保存于任务产物`/workspace/work/final-touchup-20261111/`。
+
+归档仍可在当前任务目录读取，外层哈希不变；这不代表已有永久下载地址。[归档清单](v1.0/archive-manifest.json)将长期位置明确标为待登记，[索引](v1.0/README.md)补充了迁入内部存储后的复核步骤。模型动态目录的独立业务验收留待后续研发。
+
 ## 接手方式
 
 从[README](../../README.md)克隆当前交接分支，按[CONTRIBUTING](../../CONTRIBUTING.md)安装Node24依赖、配置隔离localhost演示、运行类型/构建/单元及六套浏览器回归。[AGENTS](../../AGENTS.md)列明产品、安全、状态真实性和测试约束。模块职责见[架构说明](../architecture/overview.md)，14页及能力边界见[产品说明](../product/v1.md)。
@@ -26,11 +36,11 @@ docs/
   acceptance/handoff.md
   acceptance/v1.0/
     README.md / report.md / results-20261109.json / archive-manifest.json
-    autonomous-20261109-final-*.png  （概览和14页对照）
+    overview.png / home.png / search.png / …  （概览和14页对照）
     ui-reference/  （9张独特原图、dialogs.md、layout.json、manifest.json）
 ```
 
-## 本轮精简
+## 2026-11-10 整理结果
 
 | 项目 | 基线 | 当前 |
 |---|---:|---:|
@@ -53,7 +63,7 @@ V15/V16从34文件/6,660,403字节收敛为12文件/2,309,070字节，依据独�
 
 外层7成员全部ZIP_STORED：五个原始ZIP、README.md、SHA256SUMS.txt。未解压重建内层ZIP。五内包源sidecar校验、ZIP CRC、封装后逐成员SHA及外层SHA/CRC全部通过。完整五包哈希和大小见[archive-manifest.json](v1.0/archive-manifest.json)，获取与校验见[成果索引](v1.0/README.md)。未上传公开Release。当前工作区路径不是永久团队下载地址。
 
-## 当前验证与历史结果
+## 2026-11-10 验证记录（2c0eb5f）
 
 Node v24.22.1、npm11.9.0、系统Chromium。非文档文件树365文件的受测SHA256摘要为`48b1aa6907ee6db293726a0289f302071021b82befcf8d69ae2b79703d656207`（按排序路径、NUL、文件SHA、换行计算），提交前再次核对；原始日志、结果、截图和trace保存在本次任务产物，不提交Git。
 

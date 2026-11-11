@@ -1,18 +1,18 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "units": "CSS px",
   "viewport": {
     "width": 1920,
     "height": 1080,
     "deviceScaleFactor": 1
   },
-  "coordinates": "Historical original prototype canvas coordinates; V16 and V15 centered in the content area to the right of the 256px navigation. Not full-viewport centering.",
+  "coordinates": "Historical original prototype canvas coordinates; Personal settings and share dialog centered in the content area to the right of the 256px navigation. Not full-viewport centering.",
   "reactFiles": {
-    "v15": [
+    "share-dialog": [
       "src/components/kb/share-document-dialog.tsx",
       "src/components/kb/share-document-dialog.css"
     ],
-    "v16": [
+    "personal-settings": [
       "src/components/kb/personal-settings-dialog.tsx",
       "src/components/kb/personal-settings-dialog.css"
     ]
@@ -20,14 +20,14 @@
   "reconstruction": "For each state, geometry.text is the original text and geometry.items indexes nodes. Reconstruct {text: state.geometry.text, items: state.geometry.items.map(id => nodes[id])}. This preserves every field from all nine original geometry JSON files, including background nodes; repeated nodes are stored once. keyNodeIds is only a navigation aid, not the complete geometry.",
   "limitations": [
     "Original geometry capture did not include native dropdown overlay nodes; use the corresponding PNG for menu appearance and option labels. No precise overlay coordinates are fabricated.",
-    "Source screenshots may lack original platform fonts/icon styles; orange interaction highlights in v16-sort-options.png are Modao editor hotspot overlays, not product colors.",
+    "Source screenshots may lack original platform fonts/icon styles; orange interaction highlights in sort-menu.png are Modao editor hotspot overlays, not product colors.",
     "Historical example link, document data, selected values and menu options are design reference, not proof of production features."
   ],
   "states": [
     {
-      "id": "v15-share",
-      "label": "V15 分享窗口",
-      "image": "v15-share.png",
+      "id": "share-dialog",
+      "label": "分享窗口",
+      "image": "share-dialog.png",
       "dialogCid": "wbVY6ZRClms6bqvy",
       "bounds": {
         "x": 752,
@@ -754,12 +754,13 @@
           679,
           680
         ]
-      }
+      },
+      "legacyId": "v15-share"
     },
     {
-      "id": "v15-expiry-options",
-      "label": "V15 有效期菜单展开",
-      "image": "v15-expiry-options.png",
+      "id": "share-expiry-menu",
+      "label": "有效期菜单展开",
+      "image": "share-expiry-menu.png",
       "dialogCid": "wbVY6ZRClms6bqvy",
       "bounds": {
         "x": 752,
@@ -1486,12 +1487,13 @@
           679,
           680
         ]
-      }
+      },
+      "legacyId": "v15-expiry-options"
     },
     {
-      "id": "v16-profile",
-      "label": "V16 个人资料",
-      "image": "v16-profile.png",
+      "id": "profile-settings",
+      "label": "个人资料",
+      "image": "profile-settings.png",
       "dialogCid": "/VY6zW5IaQOvfIt/wbVY6e1bVY6mmV3o5LXQzo",
       "bounds": {
         "x": 704,
@@ -2005,12 +2007,13 @@
           1146,
           1147
         ]
-      }
+      },
+      "legacyId": "v16-profile"
     },
     {
-      "id": "v16-appearance",
-      "label": "V16 界面偏好",
-      "image": "v16-appearance.png",
+      "id": "appearance-settings",
+      "label": "界面偏好",
+      "image": "appearance-settings.png",
       "dialogCid": "/VY6zW5IaQOvfIt/wbVY6e1bVY6mmV3o5LXQzo",
       "bounds": {
         "x": 704,
@@ -2542,12 +2545,13 @@
           1146,
           1147
         ]
-      }
+      },
+      "legacyId": "v16-appearance"
     },
     {
-      "id": "v16-search",
-      "label": "V16 检索偏好",
-      "image": "v16-search.png",
+      "id": "search-settings",
+      "label": "检索偏好",
+      "image": "search-settings.png",
       "dialogCid": "/VY6zW5IaQOvfIt/wbVY6e1bVY6mmV3o5LXQzo",
       "bounds": {
         "x": 704,
@@ -3052,12 +3056,13 @@
           1146,
           1147
         ]
-      }
+      },
+      "legacyId": "v16-search"
     },
     {
-      "id": "v16-notifications",
-      "label": "V16 通知偏好",
-      "image": "v16-notifications.png",
+      "id": "notification-settings",
+      "label": "通知偏好",
+      "image": "notification-settings.png",
       "dialogCid": "/VY6zW5IaQOvfIt/wbVY6e1bVY6mmV3o5LXQzo",
       "bounds": {
         "x": 704,
@@ -3601,12 +3606,13 @@
           1146,
           1147
         ]
-      }
+      },
+      "legacyId": "v16-notifications"
     },
     {
-      "id": "v16-search-mode-options",
-      "label": "V16 默认检索模式展开",
-      "image": "v16-search-mode-options.png",
+      "id": "search-mode-menu",
+      "label": "默认检索模式展开",
+      "image": "search-mode-menu.png",
       "dialogCid": "/VY6zW5IaQOvfIt/wbVY6e1bVY6mmV3o5LXQzo",
       "bounds": {
         "x": 704,
@@ -4111,12 +4117,13 @@
           1146,
           1147
         ]
-      }
+      },
+      "legacyId": "v16-search-mode-options"
     },
     {
-      "id": "v16-sort-options",
-      "label": "V16 默认排序展开",
-      "image": "v16-sort-options.png",
+      "id": "sort-menu",
+      "label": "默认排序展开",
+      "image": "sort-menu.png",
       "dialogCid": "/VY6zW5IaQOvfIt/wbVY6e1bVY6mmV3o5LXQzo",
       "bounds": {
         "x": 704,
@@ -4621,12 +4628,13 @@
           1146,
           1147
         ]
-      }
+      },
+      "legacyId": "v16-sort-options"
     },
     {
-      "id": "v16-page-size-options",
-      "label": "V16 每页条数展开",
-      "image": "v16-page-size-options.png",
+      "id": "page-size-menu",
+      "label": "每页条数展开",
+      "image": "page-size-menu.png",
       "dialogCid": "/VY6zW5IaQOvfIt/wbVY6e1bVY6mmV3o5LXQzo",
       "bounds": {
         "x": 704,
@@ -5131,9 +5139,14 @@
           1146,
           1147
         ]
-      }
+      },
+      "legacyId": "v16-page-size-options"
     }
   ],
+  "legacyComponentIds": {
+    "share-dialog": "v15",
+    "personal-settings": "v16"
+  },
   "nodes": [
     {"tag":"DIV","cls":"widget tree-node wBasket","cid":"VY72UOFQyjwcCR","text":"","rect":{"x":256,"y":0,"width":1664,"height":1080,"top":0,"right":1920,"bottom":1080,"left":256},"fontSize":"12px","borderRadius":"0px","borderColor":"rgb(91, 107, 115)","lineHeight":"18px","fontWeight":"400","color":"rgb(91, 107, 115)","background":"rgba(0, 0, 0, 0)","parent":null},
     {"tag":"DIV","cls":"styles__StyledBasketRunner-sc-13mo03b-1 bNBWWr widget wBasket overFlowHide panel","cid":null,"text":"","rect":{"x":256,"y":0,"width":1664,"height":1080,"top":0,"right":1920,"bottom":1080,"left":256},"fontSize":"12px","borderRadius":"0px","borderColor":"rgb(91, 107, 115)","lineHeight":"18px","fontWeight":"400","color":"rgb(91, 107, 115)","background":"rgba(0, 0, 0, 0)","parent":"position: absolute; top: 0px; left: 256px; z-index: 57; opacity: 1; width: 1664px; height: 1080px; pointer-events: none; visibility: visible; box-shadow: none; overflow: hidden;"},

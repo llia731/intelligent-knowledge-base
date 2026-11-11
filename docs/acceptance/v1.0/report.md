@@ -15,34 +15,34 @@
 | 套件 | 通过 | 退出码 |
 |---|---:|---:|
 | B01/B02/B03/B05核心 | 6/6 | 0 |
-| V16个人中心 | 15/15 | 0 |
-| V15分享 | 19/19 | 0 |
+| 个人中心 | 15/15 | 0 |
+| 分享窗口 | 19/19 | 0 |
 | 知识管理 | 13/13 | 0 |
 | 智能检索 | 24/24 | 0 |
 | 本轮12页与公共壳层 | 76/76 | 0 |
 
 ## 逐页完成状态与最终截图
 
-![14页概览；完整原图见逐页链接](autonomous-20261109-final-overview.png)
+![14页概览；完整原图见逐页链接](overview.png)
 
-“阶段可复核”表示结构和已定义本地行为通过浏览器检查；不表示相关生产服务完成。14页React均从同一最终源码取图；V15/V16原型旧证据保留，最终窗口截图/trace在核心53归档。
+“阶段可复核”表示结构和已定义本地行为通过浏览器检查；不表示相关生产服务完成。14页React均从同一最终源码取图；分享窗口与个人中心原型旧证据保留，最终窗口截图/trace在核心53归档。
 
 | 页面 | 当前状态 / 专项 | 原型与React最终对照 | 最终原始证据 |
 |---|---|---|---|
-| 首页 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-home-comparison.png) | [最终归档](archive-manifest.json) |
-| 知识上传 | 本轮界面阶段可复核 · 12/12 | [1920×1080对照](autonomous-20261109-final-upload-comparison.png) | [最终归档](archive-manifest.json) |
-| 智能检索 | 保留既有验收并复测 · 24/24 | [1920×1080对照](autonomous-20261109-final-search-comparison.png) | [最终归档](archive-manifest.json) |
-| AI问答 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-ask-comparison.png) | [最终归档](archive-manifest.json) |
-| 知识管理 | 保留既有验收并复测 · 13/13 | [1920×1080对照](autonomous-20261109-final-library-comparison.png) | [最终归档](archive-manifest.json) |
-| 权限设置 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-permissions-comparison.png) | [最终归档](archive-manifest.json) |
-| 审计日志 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-audit-comparison.png) | [最终归档](archive-manifest.json) |
-| 总览仪表盘 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-dashboard-comparison.png) | [最终归档](archive-manifest.json) |
-| 用户管理 | 本轮界面阶段可复核 · 7/7 | [1920×1080对照](autonomous-20261109-final-users-comparison.png) | [最终归档](archive-manifest.json) |
-| 角色权限 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](autonomous-20261109-final-roles-comparison.png) | [最终归档](archive-manifest.json) |
-| 知识库配置 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-config-comparison.png) | [最终归档](archive-manifest.json) |
-| 内容审核 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](autonomous-20261109-final-review-comparison.png) | [最终归档](archive-manifest.json) |
-| 系统日志 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](autonomous-20261109-final-logs-comparison.png) | [最终归档](archive-manifest.json) |
-| API密钥 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](autonomous-20261109-final-keys-comparison.png) | [最终归档](archive-manifest.json) |
+| 首页 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](home.png) | [最终归档](archive-manifest.json) |
+| 知识上传 | 本轮界面阶段可复核 · 12/12 | [1920×1080对照](upload.png) | [最终归档](archive-manifest.json) |
+| 智能检索 | 保留既有验收并复测 · 24/24 | [1920×1080对照](search.png) | [最终归档](archive-manifest.json) |
+| AI问答 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](ask.png) | [最终归档](archive-manifest.json) |
+| 知识管理 | 保留既有验收并复测 · 13/13 | [1920×1080对照](library.png) | [最终归档](archive-manifest.json) |
+| 权限设置 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](permissions.png) | [最终归档](archive-manifest.json) |
+| 审计日志 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](audit.png) | [最终归档](archive-manifest.json) |
+| 总览仪表盘 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](dashboard.png) | [最终归档](archive-manifest.json) |
+| 用户管理 | 本轮界面阶段可复核 · 7/7 | [1920×1080对照](users.png) | [最终归档](archive-manifest.json) |
+| 角色权限 | 本轮界面阶段可复核 · 6/6 | [1920×1080对照](roles.png) | [最终归档](archive-manifest.json) |
+| 知识库配置 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](config.png) | [最终归档](archive-manifest.json) |
+| 内容审核 | 本轮界面阶段可复核 · 5/5 | [1920×1080对照](review.png) | [最终归档](archive-manifest.json) |
+| 系统日志 | 本轮界面阶段可复核 · 8/8 | [1920×1080对照](logs.png) | [最终归档](archive-manifest.json) |
+| API密钥 | 本轮界面阶段可复核 · 4/4 | [1920×1080对照](keys.png) | [最终归档](archive-manifest.json) |
 
 原型 source-editor.png 是原始离线编辑器截图；source-native/source.png 是从真实运行原型提取的DOM/SVG单页，未重新绘制，保留组件坐标与CID。source-full 是仅解除裁剪的补充长图，不能冒称原始1080视口。本轮最后一次角色显示顺序修正后，重新采集14页React，原型原图从同一未改ZIP的既有实测截图原字节复用；commands.json记录来源与每图哈希。所有未经缩放的原图、结构JSON和请求/错误报告在最终视觉ZIP内，解压打开 gallery/index.html 可逐页浏览。
 
@@ -64,13 +64,13 @@
 - **权限/安全/后端决策**：B04非查看列仍是草稿；动态角色、成员、租户/部门数据域、正式鉴权与服务端安全规则未实施。保持 AccessRole/Perm/ACL、空ACL行为与NeedPerm授权模型。
 - **检索/问答服务**：语义/向量、可信相关度/召回率、复杂语法、附件/语音、生产模型与引用验证未接入；模型目录动态，无配置不伪造回答。首页助手仅本地预设。
 - **上传/配置**：当前只做明确支持的本地UTF-8文本、1MiB/20k UTF-16边界。PDF/Office/OCR、原文件存储、目录/批量、远端采集、调度与真实嵌入服务需方案；正式限制不能照原型示例进度推导。既有 chunkText 的大小为软目标（短段可到约1.3倍）、重叠会夹紧到块大小一半，正式“最大”/重叠合同需确认；本轮未改分块算法。部分本地演示名称输入120字符上限也须在正式字段规范中确认。语义去重/模型切换不虚假开启。
-- **分享/账号/密钥**：V15仅保存本地推荐摘要，未生成真实链接；演示用户不能登录，启停不是生产封禁；密钥只是本地演示元数据，无网关权限/配额/实时风控。完整演示值不持久化。
+- **分享/账号/密钥**：分享窗口仅保存本地推荐摘要，未生成真实链接；演示用户不能登录，启停不是生产封禁；密钥只是本地演示元数据，无网关权限/配额/实时风控。完整演示值不持久化。
 - **日志/监控**：客户端无IP/统一成功状态/Tokens/点击/召回协议，显示未采集；正式时区、导出合同、Bad Case闭环与统计采集需确认。真实服务状态不能从本地示例反推。
 - **产品与视觉确认**：后台跨资源全局搜索仍只进入用户管理，跨实体检索合同待定义；原型未定义的正式编辑/移动/导出/版本业务不自行补造。离线原型缺失PingFang字库及fa5.css，原始字体不可用时用共同Noto对照，仍需人工复核品牌字形、少量字体渲染及数据性差异，不宣称逐像素零差异。
 
 ## 历史诊断与可追溯性
 
-本报告的153项结果属于2026-11-09的受测源码，不自动证明清理分支；当前验证见[仓库清理验收](../handoff.md)。五个最终ZIP已按原字节封装到外部归档，校验值及最终图片保留。核心53包含V15/V16的React图；独特的墨刀弹窗、展开态源图另保留于[原型弹窗证据](ui-reference/dialogs.md)。
+本报告的153项结果属于2026-11-09的受测源码，不自动证明清理分支；当前验证见[仓库清理验收](../handoff.md)。五个最终ZIP已按原字节封装到外部归档，校验值及最终图片保留。核心53包含分享窗口与个人中心的React图；独特的墨刀弹窗、展开态源图另保留于[原型弹窗证据](ui-reference/dialogs.md)。
 
 2026-11-10第一轮清理按授权删除旧阶段报告、重复截图、失败日志和27个非最终包，未上传公开Release。它们不是五final包的逐字节副本：保留最终结论、修复分类及下列原始提交，可从清理前基线 `bacaf1355fcd9232c5275d81156fe0ac333fdc0b` 的Git树恢复旧过程记录。首轮无效用户边界夹具曾产生4条React key警告；先加断言复现6/7，再捕获完整模板恢复7/7。角色顺序断言曾复现5/6，页面排序修复后6/6；最终153采用这些严格断言之后的完整结果。旧环境字体/Grok请求失败仍在最终原始trace中，未把它们算作应用异常。
 

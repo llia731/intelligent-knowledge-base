@@ -6,7 +6,7 @@
 
 | 路径 | 现有职责 | 不应推导出的能力 |
 |---|---|---|
-| `src/routes/`、`src/components/` | React/TanStack Router/Start页面、公共框架、V15/V16及本地交互 | 页面可见不等于真实业务服务可用 |
+| `src/routes/`、`src/components/` | React/TanStack Router/Start页面、公共框架、分享窗口、个人中心及本地交互 | 页面可见不等于真实业务服务可用 |
 | `src/lib/kb/store.ts`、`types.ts`、`seed.ts` | Zustand持久化的本地文档、会话、审核、用户、密钥元数据、ACL和示例数据 | localStorage不是企业业务数据库或服务端授权依据 |
 | `src/lib/kb/chunk.ts`、`query.ts`、`local-search.ts` | 段落/字符分块、本地词项评分、文档筛选和演示查询 | 不等于BM25、向量服务、复杂语法解析或可信相关度 |
 | `src/lib/kb/ask.functions.ts`、`model-catalog.server.ts` | 经认证的模型目录和问答服务函数、受控内部模型适配 | 模型登记不证明推理健康；客户端contexts不构成可信证据链 |

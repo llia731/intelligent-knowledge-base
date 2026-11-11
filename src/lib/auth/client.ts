@@ -30,10 +30,10 @@ export const authClient = createAuthClient({
 
 /**
  * True when sign-in UI should be shown — i.e. whenever `VITE_AUTH_ENABLED` is
- * not `"false"`. The shipped template sets it to `"false"`
- * (`.grok/app-env.json`), which selects the dev user (see `use-current-user`);
- * with the key removed, sign-in is real in preview (baked preview client) and
- * when deployed (injected per-app client).
+ * not `"false"`. Auth is enabled when the flag is unset. Explicitly setting
+ * it to `"false"` selects the local demo user (see `use-current-user`).
+ * The environment wrapper may read the flag from `.grok/app-env.json`;
+ * an explicit process environment value takes precedence.
  */
 export const authEnabled = import.meta.env.VITE_AUTH_ENABLED !== "false";
 

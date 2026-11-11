@@ -10,7 +10,7 @@
 | 尚未批准实施的后端接口草案 | [RAG服务契约](architecture/rag-service-contract-v0.1.md) |
 | 运行与部署、环境字段及迁移边界 | [部署说明](deploy/README.md) |
 | 历史最终验收、14页对照和证据归档索引 | [验收成果](acceptance/v1.0/README.md) |
-| V15/V16独特弹窗/菜单设计状态、布局与来源 | [界面设计参考](acceptance/v1.0/ui-reference/dialogs.md) |
+| 分享窗口、个人中心及菜单的设计状态、布局与来源 | [界面设计参考](acceptance/v1.0/ui-reference/dialogs.md) |
 | 最新仓库交接、实际验证与对应源码 | [开发交接记录](acceptance/handoff.md) |
 
 历史验收仅适用于报告中的受测版本；新提交的验证结果单独记录。模型目录决策、接口草案和真实业务能力的状态应分别核对，不能将界面完成等同生产服务交付。过程材料可从Git历史追溯，历史证据归档的位置与完整性说明以验收成果索引为准。

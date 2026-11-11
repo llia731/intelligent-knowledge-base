@@ -5,6 +5,12 @@
   "zipMethod": "ZIP_STORED",
   "outerCRC": "pass",
   "downloadVerified": "User explicitly confirmed successful complete ZIP download in this task on 2026-11-10 (Asia/Shanghai).",
+  "storage": {
+    "taskExportDirectory": "/workspace/work/exports/intelligent-knowledge-base/",
+    "scope": "Current Codex Cloud task workspace; not a permanent shared download location.",
+    "longTermLocation": null,
+    "longTermStatus": "Pending maintainer registration and SHA256 verification of the retained copy."
+  },
   "sourceCommit": "988597ff9269b08934bf67bb14baba597105a392",
   "sourceIndexSha256": "ac29357131e33c1e6ad36cd15eb412ff84e3906e2ff207a79926ab7a7bee494b",
   "sourceIndexOriginalPath": "docs/acceptance/modao-v1/autonomous-20261109-final-artifacts.json",
