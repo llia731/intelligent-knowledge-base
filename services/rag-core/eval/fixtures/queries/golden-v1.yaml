@@ -1,0 +1,117 @@
+# golden-v1.yaml —— 评测查询集 v1（machine-draft 草稿，未经人工复核）
+#
+# 标注与使用约束（M0 定案）：
+# - annotated_status: machine-draft —— chunk 级相关标注由 evidence_snippet 推导生成，
+#   尚未人工复核；本集产出的指标仅用于观察基线稳定性，不得作为选型定论。
+# - expected_docs：人工标注的文档级相关性（由 seed.ts@b8f9e20 内容逐条核对草拟）。
+# - evidence_snippet：答案必须包含的原文片段；用于机器推导 chunk 级标注。
+# - no_answer 类：corpus 无答案，expected_docs 为空，单独统计 fp@5。
+# - 人工复核时请修改本文件并更新 annotated_status 与 reviewer/date 字段。
+
+version: 1
+annotated_status: machine-draft
+annotator: "machine-draft (GLM-5.3)"
+annotated_at: "2026-11-25"
+language: zh
+queries:
+  - id: q01_tenure_leave_days
+    query: "在公司工作满 10 年不满 20 年，一年有几天年假？"
+    expected_docs: ["doc_leave"]
+    evidence_snippet: "全年年休假 10 天"
+    category: factual
+
+  - id: q02_leave_apply_leadtime
+    query: "申请年假需要提前几天提交？"
+    expected_docs: ["doc_leave"]
+    evidence_snippet: "提前 3 个工作日"
+    category: factual
+
+  - id: q03_leave_approver
+    query: "年假申请由谁审批后生效？"
+    expected_docs: ["doc_leave"]
+    evidence_snippet: "直属上级审批后生效"
+    category: factual
+
+  - id: q04_expense_entry
+    query: "费用报销在哪里提交？"
+    expected_docs: ["doc_expense"]
+    evidence_snippet: "工作台 → 财务 → 报销单"
+    category: factual
+
+  - id: q05_travel_approval
+    query: "没有提前审批的机票能不能报销？"
+    expected_docs: ["doc_expense"]
+    evidence_snippet: "未审批的机票和酒店不予报销"
+    category: factual
+
+  - id: q06_probation_confirmdays
+    query: "标准试用期是多长时间？"
+    expected_docs: ["doc_probation"]
+    evidence_snippet: "标准试用期为 6 个月"
+    category: factual
+
+  - id: q07_probation_confirm_materials
+    query: "转正述职要提交哪些材料？"
+    expected_docs: ["doc_probation"]
+    evidence_snippet: "试用期目标完成情况"
+    category: factual
+
+  - id: q08_it_emergency_response
+    query: "电脑无法开机报紧急单多久响应？"
+    expected_docs: ["doc_it"]
+    evidence_snippet: "2 小时响应"
+    category: factual
+
+  - id: q09_room_max_duration
+    query: "会议室一次最多能预定多久？"
+    expected_docs: ["doc_room"]
+    evidence_snippet: "单次预定最长 2 小时"
+    category: factual
+
+  - id: q10_room_no_show
+    query: "预定了会议室没去签到会怎么样？"
+    expected_docs: ["doc_room"]
+    evidence_snippet: "系统自动释放"
+    category: factual
+
+  - id: q11_sensitivity_levels
+    query: "知识库的知识分几个密级？"
+    expected_docs: ["doc_secret"]
+    evidence_snippet: "知识分三级"
+    category: factual
+
+  - id: q12_api_internal
+    query: "外部 API 密钥能调用内部知识吗？"
+    expected_docs: ["doc_secret"]
+    evidence_snippet: "不通过外部 API 密钥返回"
+    category: factual
+
+  - id: q13_cross_probation_and_payroll
+    query: "转正通过后薪资怎么算，年假从哪天开始折算？"
+    expected_docs: ["doc_probation"]
+    evidence_snippet: "次月起按转正薪资计发"
+    category: cross_doc
+
+  - id: q14_it_channel
+    query: "IT 报修有哪几个入口？"
+    expected_docs: ["doc_it"]
+    evidence_snippet: "内线 8001"
+    category: factual
+
+  - id: q15_reimburse_topup
+    query: "餐饮招待报销有什么金额标准？"
+    expected_docs: ["doc_expense"]
+    evidence_snippet: "人均不超过 150 元"
+    category: factual
+
+  - id: q16_probation_review_deadline
+    query: "审批链某一方驳回转正后，多久内要补充材料？"
+    expected_docs: ["doc_probation"]
+    evidence_snippet: "在 5 个工作日内补充材料"
+    category: factual
+
+  - id: q17_no_answer_children_tuition
+    query: "公司对员工子女培训学费有报销比例吗？"
+    expected_docs: []
+    evidence_snippet: null
+    category: no_answer
