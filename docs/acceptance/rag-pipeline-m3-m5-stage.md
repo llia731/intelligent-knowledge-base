@@ -1,9 +1,9 @@
 # 阶段交付记录：M3 / M4 / M5（RAG 管线推进）
 
-> 交付日期：2026-11-26。受测源码：分支 `feat/rag-pipeline-m1` @ `e95472e`。
+> 交付日期：2026-11-26。受测源码：分支 `feat/rag-pipeline-m1`（`e95472e` 起，含补记增量 commits，见文末）。
 > 延续 [M2 完成补记](rag-pipeline-m1-stage.md) 与 [M0-M2 审阅](rag-pipeline-review-m0-m2.md)。
 > 用户授权范围：①PR 暂不推送（维持）；②152 sudo 可用（已用于 v2 装载与环境补齐）。
-> 测试基线：pytest **59 passed**（M0 27 + M1 6 + M3 chunker-v2 7 + M4/M5 19）。
+> 测试基线：pytest **63 passed**（M0-M5 全套 + evidence_only 降级 2 项 + 网关 HTTP 错误映射 2 项）。
 
 ## 1. M3：结构感知分块 + 双索引对照评测（commit `03820c8` + 本轮）
 
@@ -45,14 +45,16 @@
 | strategy=dense/hybrid API | 仍 **503 EMBEDDING_UNAVAILABLE（retriable）** | embedding 后端未部署（无 BGE 权重/torch；152 GPU 有 RTX 5090 可用但缺依赖），不因融合适配器存在而放宽语义 |
 | 152 实测融合证据 | RUN-M3-RRF（hit@10=1.0） | 词法+词法多通道；dense hybrid 待 embedding 后端开通后重评 |
 
+> 更新（§8）：网关已在线 `bge-m3`/`qwen3-embedding`/`bge-reranker-v2-m3`/`qwen3-reranker`，dense/重排腿可经网关 API 接入（见 §9-3）。
+
 ## 3. M5：单遍 QA（commit e95472e）
 
 | 组件 | 状态 | 诚实边界 |
 |---|---|---|
-| `generative/gateway_client.py`（ADR-0002 语义：允许列表∩网关在线列表、生成前服务端复验、transport 注入、任意异常统一 fail-closed） | ✅ 12 项单测 | API Key 只经 env（`INTERNAL_LLM_API_KEY`，无 VITE_ 前缀）；不入 Git/日志 |
-| `/v1/qa/answer`（受权检索→证据拼装→生成；拒答红线；503 fail-closed） | ✅ 端点测试 7 项（transport 注入不触网） | 引用语义=evidence_listed：**列出示给模型的证据，不声称模型逐句归属**（答复正文【eN】提示除外，如实标 notes） |
+| `generative/gateway_client.py`（ADR-0002 语义：允许列表∩网关在线列表、生成前服务端复验、transport 注入、任意异常统一 fail-closed） | ✅ 12 项单测 + HTTP 错误映射 2 项（commit `e19ecea`） | API Key 只经 env（`INTERNAL_LLM_API_KEY`，无 VITE_ 前缀）；不入 Git/日志 |
+| `/v1/qa/answer`（受权检索→证据拼装→生成；拒答红线；503 fail-closed） | ✅ 端点测试（transport 注入不触网） | 引用语义=evidence_listed：**列出示给模型的证据，不声称模型逐句归属**（答复正文【eN】提示除外，如实标 notes） |
 | 无证据拒答 | ✅ 确定性用例（报销仅 internal 文档 + public 天花板 → 0 命中） | `answer=null`、`refused_no_evidence`、**不得调用网关**（测试用 transport 抛错验证） |
-| **正例（真实网关调用）** | ⏳ **被阻塞** | 内网网关 172.16.12.3:4000 需 `INTERNAL_LLM_API_KEY`（未授权给本会话）——代码与负例路径全通过，正例待密钥注入后补测 |
+| **正例（真实网关调用）** | ✅ **已闭环（§8.3）** | 真实网关生成 200 `generated`；此前阻塞原因（缺 `INTERNAL_LLM_API_KEY`）已由用户提供密钥解除 |
 
 > **网关现状核实（2026-11-26，152 探测）**：服务在线（TCP 4000 开放；网关为内网 Sub2API 型 AI API Gateway），
 > `/v1/models`、`/v1/chat/completions`、`/v1/messages`、`/v1/responses` 均存在且统一鉴权（401 `API_KEY_REQUIRED`，
@@ -68,15 +70,15 @@
 
 ## 5. 本轮尚未完成 / 需用户决断的事项
 
-1. ~~**ikb_document_version / ikb_parse_job 仍为空表**~~ **已部分解决（§7 端到端补记）**：e2e 单文档已真实写入血缘三表（pending_review）；**批量接入仍待用户确认**（document_id 命名与 manifest 字段映射已由 e2e 验证可行，正式接入范围需确认）。
-2. **M5 正例被阻塞**：需要 `INTERNAL_LLM_API_KEY`（服务端注入，不落 Git/日志， 不经会话）。
+1. ~~**ikb_document_version / ikb_parse_job 仍为空表**~~ **已部分解决（§7 端到端补记）**：e2e 单文档已真实写入血缘三表（pending_review）；批量接入仍待用户确认（document_id 命名与 manifest 字段映射已由 e2e 验证可行）。
+2. ~~**M5 正例被阻塞**~~ **已解除（§8）**：`INTERNAL_LLM_API_KEY` 已注入，真实生成正例闭环通过。
 3. **golden 人工复核**：421+17 条 machine-draft；M3 的 v2 "持平不下结论"、M4 的融合增益均以此为选型前置。
-4. **dense 腿**：152 需装 torch/transformers/BGE-M3（或调用内网 embedding 网关）——需磁盘/GPU 授权；开通前 hybrid 保持 503 如实。
+4. **dense 腿**：152 需装 torch/transformers/BGE-M3（或调用内网 embedding 网关）——需磁盘/GPU 授权；开通前 hybrid 保持 503 如实。（§8 后有新解法，见 §9-3）
 5. ES 遥测腿接入 API：RRF 双词法通道在 152 评测验证，但 rag-core 服务内 ES adapter（网络直连 ikb-es）未注册运行时——待部署形态定稿。
 
 ## 6. 测试与验证记录
 
-- 本地 pytest **59 passed**（M0-M5 全套；`feat/rag-pipeline-m1` @ 03820c8 / e95472e）。
+- 本地 pytest **63 passed**（最新全套；`feat/rag-pipeline-m1` @ 03820c8 / e95472e / dd8b776 / e19ecea）。
 - 本轮评测产物指纹（gitignored `artifacts/eval/`，同文件亦存于 152 ikb-transfer；修改即失效）：
   `f93282add8a84613` RUN-M3-ESVS-20261126T154117Z.json（ES v1 vs v2 汇总）；
   `918fa6be0b25c2ee` RUN-M3-RANKINGS-…json（逐查询 top10 排名供 RRF）；
@@ -84,7 +86,8 @@
   `6a700bce6accc4b1` RUN-M3-RRF-RANKINGS-…json（融合排名）。
   （首轮污染报告 RUN-M3-ESVS-20261126T154057Z.* 已废止并从 152 删除。）
 - 152 侧 verifiable 产物：迁移 0003 Apply 成功、`ikb_chunk_v2` 7470 行（revision `idx_0fcbd91421a1` 注册）、
-  ES `ikb_chunks_v2`=7470；ikb_chunks_v1/ikb_std_chunks_v1 **未动**（计数复核 4071/3869）；`ikb_document_version` 零行复核（红线：无 lineage 即无通过态）。
+  ES `ikb_chunks_v2`=7470；ikb_chunks_v1/ikb_std_chunks_v1 **未动**（计数复核 4071/3869）；
+  `ikb_document_version` 在 e2e（§7）前为零行复核（红线：无 lineage 即无通过态），§7 起有 e2e 单文档（pending_review）。
 - chunker v2 与 v1 共存：v1 parity 测试全部通过（fixtures 锚定）；v2 新增 7 项单测。
 - 本轮全部文档与代码均提交到 `feat/rag-pipeline-m1`（未推送远程/未开 PR，按指示）。
 
@@ -114,10 +117,101 @@
 
 1. **chunker v2 标题启发式误判**：GB 标准落款行"2017-04-22发布／2018-05-01实施"被数字标题正则误判为标题路径——标题规则需按文类收紧。
 2. **服务内存腿与 PG/ES 腿未统一**：rag-core 服务当前以快照 in-proc 装载（演示腿），PG/ES 的 v2 血缘分块独立存在（存储腿）；运行态统一（ES 适配器注册 + IndexRevision 校验）待部署形态定稿。本轮两腿并存，如实标注。
-3. **网关密钥仍缺**：llm 模式生成正例依旧 503（fail-closed），等 `INTERNAL_LLM_API_KEY` 注入后补测真实生成正例。
-4. 进程常驻：当前 nohup 双实例（pid 575243/575244，127.0.0.1:8900/8901），生产化转 systemd（列入 M6）。
+3. ~~**网关密钥仍缺**~~ **已解除（§8）**：`INTERNAL_LLM_API_KEY` 已由用户提供并注入，生成正例闭环。
+4. 进程常驻：当前 nohup 双实例（127.0.0.1:8900/8901），生产化转 systemd（列入 M6）。
 
 ### 7.4 产物指纹（gitignored `artifacts/eval/`，已从 152 拉回）
+
+- `cdfec4ff36661895` E2E-REPORT-20261126T162500Z.json（血缘/解析/分块/revision 汇总）
+- `b038bf8f5348dd4d` E2E-CHECKS-20261126T081355Z.json（7/7 实机检查明细）
+
+## 8. 密钥到位与 M5 生成正例闭环（2026-11-26 补记二）
+
+> 用户提供了内网网关 API Key（源：`172.16.12.3:4000`，GPUStack 私有化部署）。密钥处理：sudo 植入
+> `/data/ikb/secrets/ikb_llm.env`（600 root，含 `INTERNAL_LLM_API_KEY`/`IKB_MODEL_BASE_URL`/`IKB_CHAT_MODELS`），
+> 仅服务端 env 注入，全程未落 Git/日志/浏览器，输出只引前缀 `sk-2nuGU…`。
+
+### 8.1 真实模型目录（`GET /v1/models`，19 个模型，owned_by=gpustack）
+
+对话/指令类候选取证 4 个：`GLM-5.3`、`llm_instruct`、`qwen3-instruct`、`deepseek-v4.1-flash`；
+其余为 rerank/embedding（`bge-m3`/`qwen3-embedding`/`bge-reranker-v2-m3`/`qwen3-reranker`，dense 腿候选）、
+vlm/coder/agent_llm/asr/tts（场景不对口）。
+
+### 8.2 选型冒烟（真实 chat/completions，两轮）
+
+| 问题 | 设计 | 各模型表现 |
+|---|---|---|
+| "甲醛释放限量是多少？"（证据无数值） | **拒答红线考题** | llm_instruct / qwen3-instruct / deepseek-v4.1-flash 全部如实"无法确认"且带【eN】；不编造数值 |
+| "试件尺寸和数量？"（证据 chunk 009 可答） | 正例 | 四家全部答对（500±5mm×两块/1m²）且【e2】引注 |
+
+| 候选 | 引注合规 | 时延（可答题） | 结论 |
+|---|---|---|---|
+| **qwen3-instruct** | ✅ | **1.4s** | **首选**（最快且完整合规） |
+| llm_instruct | ✅ | 1.6s | 备选（有 hidden reasoning，正文干净） |
+| GLM-5.3 | ✅ | 6.1s | 备选；**max_tokens≥512**（256 会被 reasoning 烧穿成"根据"2 字，实测确认） |
+| deepseek-v4.1-flash | ❌ 引注【2】非【e2】 | 3.7s | 模板格式不合规，暂不入列 |
+
+**允许列表（服务端 env）**：`IKB_CHAT_MODELS=qwen3-instruct,llm_instruct,GLM-5.3`（均为 live 冒烟通过；deepseek 因引注格式不合规暂缓）。
+默认无 model_id 请求 → `resolve_model()` 按∩交集字典序取 `GLM-5.3`（如需 qwen3-instruct 为默认，请求显式传或调 allowlist）。
+
+### 8.3 M5 闭环检查（E2E-FINAL-20261126T084412Z，5/5 通过）
+
+1. health：`generator` 如实注记（configured 但不标称 up）；
+2. **`answer_real_positive` 200 `generated`**（model=GLM-5.3，evidence 5 条，evidence_listed，答案如实指出"证据文本中限量值数字缺失"——拒答红线在正例上也成立）；
+3. 越权 model_id → 503（服务端复验拦截）；
+4. evidence_only 模式语义守恒（200 evidence_compiled + 诚实注记）；
+5. 错 token 401。
+
+### 8.4 过程发现（如实，列入优化清单）
+
+1. **MinerU 表格/数值解析丢失**：GB18580 第4章限量表数值未进文本（仅剩"限量值为 mg/m³"），三个模型全部如实拒答证实了证据缺数字——**解析质量是当前检索-生成质量短板**（优化：表格结构化/重解析或人工修订 corpus）。
+2. 首配 `IKB_MODEL_BASE_URL` 漏 `/v1` 后缀 → 404 fail-closed（已修：secrets 值为 `{GW}/v1`，与 GatewayClient 语义一致）。
+3. boot 脚本 liveness 误报 FAILED（401 被当成失败，实为 fail-closed 正确行为）——远端 launcher 装饰性 bug，不影响服务。
+4. GLM-5.3 max_tokens 256 截断退化（2 字输出，6s）：线上配置应 ≥512。
+5. commit `e19ecea`：网关 HTTP 401 与网络不可达在错误消息中区分（"gateway HTTP 401"≠"transport failed"）——运维诊断诚实化。
+
+### 8.5 产物指纹（gitignored `artifacts/eval/`，已从 152 拉回）
+
+- GW-SMOKE-20261126T083855Z / 20261126T083945Z（拒答轮 + 可答轮：选型实证）
+- E2E-FINAL-20261126T084412Z（M5 真实生成正例闭环 5/5）
+
+## 9. 阻塞/决断清单（2026-11-26 晚汇总，替代 §5 视角）
+
+1. ~~M5 正例被阻塞~~ **已解除（§8）**：真实生成正例闭环通过。
+2. golden 人工复核（chunker 选型前置）。
+3. dense 腿**有新解法**：网关在线 `bge-m3`/`qwen3-embedding`/`bge-reranker-v2-m3`/`qwen3-reranker`，可经网关 embedding/rerank API 接 dense/重排腿（不必在 152 装 torch；需扩 GatewayClient embedding 通道 + M4 适配器，属优化项）。
+4. 服务内存腿与 PG/ES 腿运行态统一（§7.3-2）。
+5. 批量血缘接入范围确认（§5-1）。
+6. MinerU 解析质量（数值/表格丢失，§8.4-1）。
+7. chunker v2 标题误判收紧（§7.3-1）。
+8. systemd 常驻（§7.3-4）。
+
+## 附：端到端单文档实测（2026-11-26 补记，用户指令：先全部跑通、再优化）
+
+### A.1 单文档链路（真实执行，pg/psql 复核）
+
+| 环节 | 实测 |
+|---|---|
+| 采集产物 | PIG 快照 PDF（GB 18580-2017 人造板甲醛释放限量，223KB，src_md5 `5c795a27…` 管理端一致） |
+| 解析 | **实时重调 MinerU v3.0.5** `/file_parse` → md 1984 字 → `md_strip_markers_v1` 后处理（仅去行首#/强调，不改文字，明记 audit_log）→ plain 1885 字 |
+| 血缘登记 | `ikb_document_version`：version `ver_09e7e2bcf8`，**audit_status=pending_review**（§五红线：采集≠审核通过）；`ikb_parse_job`：mineru/3.0.5/done/artifact sha `2f8a5adb…`；`ikb_audit_log`：version_collected + parse_done 两条 |
+| 分块 | chunker v2（`version_id=ver_09e7e2bcf8` 注入血缘）→ **12 chunks**：PG `ikb_chunk_v2`(kb_e2e) 12 行 + ES `ikb_chunks_e2e` 12 docs + revision `idx_a534931d11c4` |
+| 服务快照 | seed 6 docs + e2e 文档 = 7 docs，manifest sha256 `e5fc37e1…`（/data/ikb/app/ragcore-e2e/） |
+
+### A.2 服务上线（双模式实例，127.0.0.1 only）
+
+- `8900` llm 模式（默认）、`8901` evidence_only 模式（诚实降级：`answer_status=evidence_compiled`、`citation_semantics=none_evidence_compiled`，明示"未调用生成模型，answer 为证据原文汇编，不是 LLM 生成内容"）。
+- 服务密钥 `/data/ikb/secrets/ikb_core.env`（600，服务端生成，值从不打印；token/HMAC 仅服务端 env）。
+- **实机检查 7/7 通过**（E2E-CHECKS-20261126T081355Z，sha256 `b038bf8f…`）：
+  health 200 ok；**search 真实命中 e2e 文档 top1**（正文为解析产物：气体分析法/检验规则/前言）；evidence_compiled 200（含证据编号+原文+诚实注记）；**llm answer 无密钥 → 503 GENERATOR_UNAVAILABLE（retriable）**；无 token/错 token/篡改 HMAC scope 全部 401。
+
+### A.3 过程中如实记录的问题（列入优化清单，不阻塞链路）
+
+1. **chunker v2 标题启发式误判**：GB 标准落款行"2017-04-22发布／2018-05-01实施"被数字标题正则误判为标题路径——标题规则需按文类收紧。
+2. **服务内存腿与 PG/ES 腿未统一**：rag-core 服务当前以快照 in-proc 装载（演示腿），PG/ES 的 v2 血缘分块独立存在（存储腿）；运行态统一（ES 适配器注册 + IndexRevision 校验）待部署形态定稿。本轮两腿并存，如实标注。
+3. 进程常驻：当前 nohup 双实例（127.0.0.1:8900/8901），生产化转 systemd（列入 M6）。
+
+### A.4 产物指纹（gitignored `artifacts/eval/`，已从 152 拉回）
 
 - `cdfec4ff36661895` E2E-REPORT-20261126T162500Z.json（血缘/解析/分块/revision 汇总）
 - `b038bf8f5348dd4d` E2E-CHECKS-20261126T081355Z.json（7/7 实机检查明细）
