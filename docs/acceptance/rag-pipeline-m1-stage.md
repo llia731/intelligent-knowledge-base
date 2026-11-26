@@ -63,3 +63,19 @@
 1. 152：建 rag-core 专用容器组（PG + 对象存储目录），systemd 占位 → M2 表结构落地（Document/Version/ParseJob/Ext）
 2. 采集器接入 M2 表（登记→去重→下载队列→manifest 归档），保留 dry-run 模式作日常巡检
 3. MinerU 联调（152 侧直连 172.16.14.246:40040）：负例（不可达→队列暂停并如实标注）+ 正例各 1
+
+---
+
+## 7. M2 完成补记（2026-11-26，commit `a6e4ae3`）
+
+按用户批复（②批准 sudo、①PR 继续暂缓）执行：
+
+- **152 现状盘点**：发现前期会话已建 `ikb-pg`（pgvector/pg18，127.0.0.1:15432）与 `ikb-es`（ES 8.17.4，127.0.0.1:19200，
+  含 IK 分词器），`bimgis-zhidu-2026-11` 语料（89 制度文档/4071 chunks）经 ikb-transfer 装载完成、双索引（ikb_chunks_v1/ikb_std_chunks_v1）
+  与 421 条 machine-draft golden 的 ES 评测报告均已就位（ESSTD/ESIK 报告如实标注"不用于选型决策"）。
+- **0002 迁移（本次新增，只追加不改既有表）**：`ikb_document_version`（md5 血缘 + audit_status CHECK：pending_review/approved/
+  rejected/source_unavailable）、`ikb_parse_job`（parser/parse_version/status 含 parser_unavailable）、`ikb_audit_log`。
+  验证：psql Apply 成功；事务冒烟含**非法审核状态负例**（CHECK 拒绝，事务中止回滚）与 ROLLBACK 零残留复查。
+- **MinerU 实测**：正例 1（POST /file_parse → 200 completed，MinerU version=3.0.5，1.5s，md_content 1984 字，
+  输入 PDF sha256 `09e7e2bc…` 前后一致）+ 负例 1（不可达端点 → parser_unavailable 语义）。
+- 至此 **M2 判据达成**。M3（结构感知分块 + 检索后端选型评测）的既有双索引对照可作输入。
