@@ -36,6 +36,9 @@ def _default_transport(method: str, url: str, headers: dict[str, str],
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        # 网关有应答但拒绝（如 401=缺/错密钥）：与"网络不可达"区分，如实带状态码
+        raise GatewayUnavailable(f"gateway HTTP {exc.code} ({exc.reason})") from exc
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
         raise GatewayUnavailable(f"gateway transport failed: {type(exc).__name__}") from exc
 

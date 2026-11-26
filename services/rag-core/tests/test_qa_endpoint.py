@@ -13,6 +13,7 @@ from ragcore.generative.gateway_client import (
     GatewayClient,
     GatewayUnavailable,
     QA_SYSTEM_PROMPT,
+    _default_transport,
     build_evidence_prompt,
 )
 from ragcore.security.scope import sign_scope
@@ -109,6 +110,33 @@ def test_chat_transport_failure_maps_to_unavailable(env) -> None:
     gw = GatewayClient(transport=broken)
     with pytest.raises(GatewayUnavailable):
         gw.chat(ALLOW, QA_SYSTEM_PROMPT, "q")
+
+
+def test_default_transport_http_401_reports_status_honestly(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """网关 401（缺/错密钥）≠ 网络不可达：错误消息必须带 HTTP 状态码（不误报 transport failed）。"""
+    import urllib.error
+
+    def fake_urlopen(req, timeout):  # noqa: ANN001
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", None, None)
+
+    monkeypatch.setattr("ragcore.generative.gateway_client.urllib.request.urlopen",
+                        fake_urlopen)
+    with pytest.raises(GatewayUnavailable, match=r"gateway HTTP 401"):
+        _default_transport("GET", "http://gw.internal/v1/models", {}, b"", 5)
+
+
+def test_default_transport_unreachable_reports_transport_failed(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    import urllib.error
+
+    def fake_urlopen(req, timeout):  # noqa: ANN001
+        raise urllib.error.URLError(ConnectionRefusedError(111))
+
+    monkeypatch.setattr("ragcore.generative.gateway_client.urllib.request.urlopen",
+                        fake_urlopen)
+    with pytest.raises(GatewayUnavailable, match="transport failed"):
+        _default_transport("GET", "http://127.0.0.1:1/models", {}, b"", 5)
 
 
 def test_chat_malformed_payload_maps_to_unavailable(env) -> None:
