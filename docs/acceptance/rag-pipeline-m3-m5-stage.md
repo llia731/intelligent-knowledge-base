@@ -54,6 +54,12 @@
 | 无证据拒答 | ✅ 确定性用例（报销仅 internal 文档 + public 天花板 → 0 命中） | `answer=null`、`refused_no_evidence`、**不得调用网关**（测试用 transport 抛错验证） |
 | **正例（真实网关调用）** | ⏳ **被阻塞** | 内网网关 172.16.12.3:4000 需 `INTERNAL_LLM_API_KEY`（未授权给本会话）——代码与负例路径全通过，正例待密钥注入后补测 |
 
+> **网关现状核实（2026-11-26，152 探测）**：服务在线（TCP 4000 开放；网关为内网 Sub2API 型 AI API Gateway），
+> `/v1/models`、`/v1/chat/completions`、`/v1/messages`、`/v1/responses` 均存在且统一鉴权（401 `API_KEY_REQUIRED`，
+> 支持 Bearer / x-api-key / x-goog-api-key）——**401 = 有服务、缺密钥（"未授权"），非"不可用"**。
+> 注：裸路径 `/chat/completions`（无 `/v1`）的 200 是网关 SPA 前端页（catch-all），非 API 响应；rag-core 的
+> GatewayClient 走 `{BASE}/v1` + `chat/completions` 语义与网关真实 API 面一致，无需改码。
+
 ## 4. M5+ 已就位的部件（Agent 编排前置，按契约 §六"设计已定、实现未动"仍成立）
 
 - 只读检索工具（/v1/retrieval/search）、单遍 QA（/v1/qa/answer）均已 fail-closed 实装；
