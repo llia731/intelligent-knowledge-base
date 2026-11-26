@@ -14,9 +14,9 @@ CREATE TABLE IF NOT EXISTS ikb_chunk_v2 (
 );
 CREATE INDEX IF NOT EXISTS ikb_chunk_v2_doc_idx ON ikb_chunk_v2(document_id);
 
--- 说明：v1 schema 中的 pg_jieba 扩展实际未安装成功（jiebacfg 不存在，v1 GIN 静默失败）。
--- 诚实边界：PG 全文对照腿不可用；词法对照 = Local inproc BM25（jieba）+ ES-IK v2。
--- 待 pg_jieba 扩展在 152/pg18 容器可用后另行迁移补建（不伪造）。
+-- 说明：pg_jieba 扩展在 152/ikb-pg 容器未安装（pg_extension 仅 plpgsql/vector），
+-- 此前"PG 全文对照腿"从未建成（非静默失败——ikb_chunk 仅有 pkey/doc btree 索引）。
+-- 诚实边界：词法对照腿 = 本地 inproc BM25（jieba）+ ES-IK；待 pg_jieba 可用后另行迁移补建。
 
 -- IndexRevision（M4 融合检索开通前置：契约 v0.2 §3）
 CREATE TABLE IF NOT EXISTS ikb_index_revision (
