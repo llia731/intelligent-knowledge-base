@@ -38,20 +38,12 @@ PII_KEYS = frozenset({"phone", "email", "sysUsername", "username", "nickName", "
 def strip_pii(obj):
     """递归掩码 PII 字段与 11 位手机号形态的字符串，供采集产物/日志使用。"""
     if isinstance(obj, dict):
-        return {k: ("***" if k in PII_KEYS else _scrub_pii(v)) for k, v in obj.items()}
+        return {k: ("***" if k in PII_KEYS else strip_pii(v)) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [_scrub_pii(x) for x in obj]
-    return obj
-
-
-def _scrub_pii(v):
-    if isinstance(v, dict):
-        return _scrub_pii({"__map__": v})["__map__"]
-    if isinstance(v, list):
-        return _scrub_pii(v)
-    if isinstance(v, str) and _PII_PHONE.search(v):
+        return [strip_pii(x) for x in obj]
+    if isinstance(obj, str) and _PII_PHONE.search(obj):
         return "***"
-    return v
+    return obj
 
 
 def _aes_ecb_pkcs7_b64(data: bytes, key: bytes) -> str:
@@ -150,13 +142,15 @@ class PigClient:
         """公共知识库树：节点含 datasetId（叶子）/ parentId / name / nodes。"""
         return self._get("/admin/knowledgeBase/public/getKnowledgeBaseTree").get("data") or []
 
-    def document_paged(self, dataset_id: str, current: int = 1, size: int = 20) -> list:
+    def document_paged(self, dataset_id: str, current: int = 1, size: int = 20,
+                       state: str = "DONE") -> list:
+        """文档分页（只读）。state 非 None 时过滤该解析状态（默认 DONE）。"""
         j = self._get("/admin/local/document/page",
                       params={"current": current, "size": size, "datasetId": dataset_id})
         data = j.get("data") or {}
         out = []
         for r in data.get("records") or []:
-            out.append({
+            rec = {
                 "id": r.get("id"),
                 "name": r.get("name"),
                 "size": r.get("size"),
@@ -165,7 +159,10 @@ class PigClient:
                 "state": r.get("state"),
                 "update_time": r.get("updateTime"),
                 "dataset_id": r.get("datasetId"),
-            })
+            }
+            if state and rec["state"] != state:
+                continue
+            out.append(rec)
         return out
 
     def document_total(self, dataset_id: str) -> int:
@@ -188,19 +185,42 @@ class PigClient:
         }
 
     def download_document(self, dataset_id: str, doc_id: str) -> bytes:
-        r = self.s.get(
-            urllib.parse.urljoin(self.base, "/api/admin/local/document/download"),
-            params={"datasetId": dataset_id, "id": doc_id},
-            timeout=self.timeout * 4,
-        )
+        for attempt in (1, 2):  # 过期时自动续登重试一次
+            r = self.s.get(
+                urllib.parse.urljoin(self.base, "/api/admin/local/document/download"),
+                # current/size 为该端点要求的分页参数
+                params={"datasetId": dataset_id, "id": doc_id, "current": 1, "size": 20},
+                headers={"Authorization": "Bearer " + (self.token or "")},
+                timeout=self.timeout * 4,
+            )
+            if attempt == 1 and (self._miss_auth(r.content)):
+                self.login()
+                continue
+            break
         r.raise_for_status()
         if not r.content[:8].startswith((b"%PDF", b"PK\x03\x04", b"\xd0\xcf\x11\xe0", b"{\\rtf")):
             raise PigAuthError(f"非预期文件头: {r.content[:8]!r}")
         return r.content
 
+    @staticmethod
+    def _miss_auth(body: bytes) -> bool:
+        """响应体为 PIG 过期/未认证 JSON（而非文件字节）说明需续登。"""
+        return body.startswith(b"{") and (b"\xe8\xbf\x87\xe6\x9c\x9f" in body[:300]  # 过期
+                                          or b"authentication is required" in body[:300])
+
     # ---------- 基础方法 ----------
     def _get(self, path: str, params: dict | None = None) -> dict:
-        return self._request("GET", path, params=params)
+        j = self._request("GET", path, params=params)
+        if self._is_expired(j):
+            # token 过期：重登一次并重试（客户端无写操作，重试安全）
+            self.login()
+            j = self._request("GET", path, params=params)
+        return j
+
+    @staticmethod
+    def _is_expired(j: dict) -> bool:
+        """PIG 对过期凭证返回 HTTP 424 / code=1 "用户凭证已过期"。"""
+        return j.get("code") == 1 and "过期" in str(j.get("msg") or "")
 
     def _request(self, method: str, path: str, params=None) -> dict:
         headers = {"Authorization": "Bearer " + self.token} if self.token else {}
