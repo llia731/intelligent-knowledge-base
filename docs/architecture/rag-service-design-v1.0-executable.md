@@ -69,7 +69,7 @@ services/rag-core/data/            # 152 上的长期存储（原文件+解析�
 |---|---|---|
 | M0 ✅ | BM25 基线 + 评测脚手架 + fail-closed 鉴权 | pytest 27/27（已提交 cea2c91） |
 | M1 ✅ | 语料采集器 + 公共-技术规范子树索引清单 | 全子树 182 dataset / 33,321 文档清单（INVENTORY sha256 登记）+ `--apply` 受控采样下载 md5 复核一致 + 纯函数单测（pytest 33/33，commit 63df1cf） |
-| M2 | 存储与元数据：152 PG 表（Document/Version/ParseJob/Ext）+ 对象存储 + MinerU 联调 | 真实 MinerU 调用负例与正例各 1 |
+| M2 ✅ | 存储与元数据：152 ikb 库（ikb-pg pgvector/pg18 容器，前期会话已装载 89 制度文档/4071 chunks 并双索引）+ **本次追加 0002 血缘/审核迁移**（Version/ParseJob/AuditLog；事务冒烟+非法状态负例，ROLLBACK 零残留）+ **MinerU 正负例实测** | 真实 MinerU 正例 1（completed v3.0.5）+ 负例 1（unavailable 语义）均已验证 |
 | M3 | 结构感知分块 + 解析后端对比（MinerU vs 轻量抽取分路由）+ 检索后端选型评测（ES vs OpenSearch vs Qdrant，同语料同 embedding） | run_sweep 报告含候选后端排名与 config_hash；解析含版面/表格文档的对照报告 |
 | M4 | 融合检索 API：BM25+Dense+RRF（+rerank 内网服务；late-interaction 作为同预算对照选项），`/v1/retrieval/search` dense/hybrid 开通 | golden 集 recall/nDCG 报告（人工复核后） |
 | M5 | QA/answer 证据链（citation_map 可溯源到 StructureBlock/页码）+ debug 接口 | 端到端负例（越权/未审核/无证据）通过 |
@@ -93,6 +93,11 @@ MinerU（远程 172.16.14.246）是解析阶段的**外部依赖**，与"自建"
 - 简易抽取（pymupdf 等）仅作为"简单页轻量路由"的独立候选，产物必须带真实 `parser` 与 `parse_version`，
   两种解析产物绝不可互换身份。
 - 解析/分块变更 → 新 ChunkVersion 与 IndexRevision，保证索引可重放、可重建。
+
+✔ M2 实测（2026-11-26，152 → 172.16.14.246:40040）：
+- 正例 1：`POST /file_parse`（multipart `files` + `lang_list=ch` + `backend=pipeline`）→ HTTP 200、
+  `status=completed`、MinerU `version=3.0.5`、解析 1.5s、md_content 1984 字（223KB 真实 PDF，sha256 `09e7e2bc…`）。
+- 负例 1：不可达端点（40041）→ 连接失败，对应 `parser_unavailable` 状态语义（迁移 CHECK 覆盖）。
 
 ## 4. 部署与安全基线
 
