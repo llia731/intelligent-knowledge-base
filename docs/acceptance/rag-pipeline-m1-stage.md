@@ -26,7 +26,7 @@
 | 1 | 管理站只读采集客户端（滑块自动验证 + AES 双加密登录 + 凭证过期自动续登；文档分页/详情/原文件下载；**API 层不提供任何写操作**） | `services/rag-core/tools/pig_client.py` | 端到端真实登录成功并采样下载（见 §3） |
 | 2 | 公共-技术规范子树同步工具（默认 dry-run；`--apply` 受控采样下载 + md5 复核 + manifest sha256 + 原子写 + 超预算跳过） | `services/rag-core/tools/sync_public_standards.py` | 全子树清单 + 采样下载一致（见 §3） |
 | 3 | 全子树只读清单 | `artifacts/corpus/INVENTORY-20261126T144312.json` | sha256 `6123a49bad7658e1…`；**182 dataset / 33,321 文档** |
-| 4 | 采样语料快照（5 份 PDF，43.7MB→见下） | `artifacts/corpus/SNAPSHOT-20261126T144700/` | manifest sha256 `9f724238ae97…`；**5/5 文件 md5 与管理端登记一致** |
+| 4 | 采样语料快照（两轮：5 份 36.4MB / 4 份 4.2MB；每份文件 md5 均与管理端登记一致） | `artifacts/corpus/SNAPSHOT-20261126T144700/`（引用其一） | manifest sha256 `9f724238ae97…`；`md5_mismatch=[]` |
 | 5 | 可执行设计 v1.0（补齐 README 引用缺口；评审 4 缺口修订 + §5 Agent 编排层） | `docs/architecture/rag-service-design-v1.0-executable.md` | commit `ab6fad8` |
 | 6 | 契约 v0.2（自建决策、RRF/权限下推、审核状态映射红线、Agent 编排层） | `docs/architecture/rag-service-contract-v0.2.md` | commit `ab6fad8` |
 | 7 | 单测（纯函数 6 项：点坐标格式/密码加密/缺口求解/PII 掩码/叶子收集/安全文件名） | `services/rag-core/tests/test_tools_pig.py` | `python -m pytest`：**33 passed**（M0 27 + 新增 6） |
