@@ -71,6 +71,12 @@
 ## 6. 测试与验证记录
 
 - 本地 pytest **59 passed**（M0-M5 全套；`feat/rag-pipeline-m1` @ 03820c8 / e95472e）。
+- 本轮评测产物指纹（gitignored `artifacts/eval/`，同文件亦存于 152 ikb-transfer；修改即失效）：
+  `f93282add8a84613` RUN-M3-ESVS-20261126T154117Z.json（ES v1 vs v2 汇总）；
+  `918fa6be0b25c2ee` RUN-M3-RANKINGS-…json（逐查询 top10 排名供 RRF）；
+  `6beaba6aeef9c5f1` RUN-M3-RRF-20261126T154327Z.json（融合汇总）；
+  `6a700bce6accc4b1` RUN-M3-RRF-RANKINGS-…json（融合排名）。
+  （首轮污染报告 RUN-M3-ESVS-20261126T154057Z.* 已废止并从 152 删除。）
 - 152 侧 verifiable 产物：迁移 0003 Apply 成功、`ikb_chunk_v2` 7470 行（revision `idx_0fcbd91421a1` 注册）、
   ES `ikb_chunks_v2`=7470；ikb_chunks_v1/ikb_std_chunks_v1 **未动**（计数复核 4071/3869）；`ikb_document_version` 零行复核（红线：无 lineage 即无通过态）。
 - chunker v2 与 v1 共存：v1 parity 测试全部通过（fixtures 锚定）；v2 新增 7 项单测。
