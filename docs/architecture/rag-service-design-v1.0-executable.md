@@ -53,17 +53,46 @@ services/rag-core/data/            # 152 上的长期存储（原文件+解析�
 4. 断续安全：幂等写（tmp+rename）、失败重试登记、不重复请求；采集器不得调用 upload/parse/enabled/delete。
 5. 隐私：`records` 内的姓名/手机/邮箱/username 一律不落盘；日志不含 token/密码。
 
+### 采集 ≠ 审核通过（权限红线，禁止混同）
+
+`state=DONE` 只是管理端解析状态，**不是本产品语义上的"审核通过"**。两者映射规则：
+
+- 采集入库的文档在本仓库状态机中标为 `pending_review`，只有走本产品审核流程（v1 规则）到 `approved`
+  的版本才允许进入 `authorized_scope` 可检索范围；管理端任何字段都不得直接抬高审核状态。
+- 增量触发：已采集文档以 `sourceFileMd5` 跟踪——md5 变化 = 产生新 DocumentVersion（旧版本保留、
+  审核状态重置为 `pending_review`）；管理端删除不触发本地删除，只标记 `source_unavailable` 并保留已授权版本。
+- 其余子树（个人知识库约 80 个）默认不采集；采集范围变更需产品负责人确认留痕。
+
 ## 3. 里程碑
 
 | 里程碑 | 内容 | 完成判据 |
 |---|---|---|
 | M0 ✅ | BM25 基线 + 评测脚手架 + fail-closed 鉴权 | pytest 27/27（已提交 cea2c91） |
-| M1 | 语料采集器 + 公共-技术规范子树索引清单 | dry-run 清单 + 全量文档清单/哈希；≥N 份原文件可下载 |
-| M2 | 存储与元数据：152 PG 表（Document/Version/ParseJob/Ext）+ MinIO/本地对象存储 + MinerU 联调 | 真实 MinerU 调用负例与正例各 1 |
-| M3 | 结构感知分块 + 检索后端选型评测（ES vs OpenSearch vs Qdrant，同语料同 embedding） | run_sweep 报告含候选后端排名与 config_hash |
-| M4 | 融合检索 API：BM25+Dense+RRF（+rerank 内网服务），`/v1/retrieval/search` dense/hybrid 开通 | golden 集 recall/nDCG 报告（人工复核后） |
+| M1 ✅ | 语料采集器 + 公共-技术规范子树索引清单 | 全子树 182 dataset / 33,321 文档清单（INVENTORY sha256 登记）+ `--apply` 受控采样下载 md5 复核一致 + 纯函数单测（pytest 33/33，commit 63df1cf） |
+| M2 | 存储与元数据：152 PG 表（Document/Version/ParseJob/Ext）+ 对象存储 + MinerU 联调 | 真实 MinerU 调用负例与正例各 1 |
+| M3 | 结构感知分块 + 解析后端对比（MinerU vs 轻量抽取分路由）+ 检索后端选型评测（ES vs OpenSearch vs Qdrant，同语料同 embedding） | run_sweep 报告含候选后端排名与 config_hash；解析含版面/表格文档的对照报告 |
+| M4 | 融合检索 API：BM25+Dense+RRF（+rerank 内网服务；late-interaction 作为同预算对照选项），`/v1/retrieval/search` dense/hybrid 开通 | golden 集 recall/nDCG 报告（人工复核后） |
 | M5 | QA/answer 证据链（citation_map 可溯源到 StructureBlock/页码）+ debug 接口 | 端到端负例（越权/未审核/无证据）通过 |
+| M5+ | Agent 编排层（见 §5）：查询分解/改写 → 多轮只读工具调用 → 迭代合并证据 | 每步工具调用进审计日志；answer 级评测（faithfulness/citation 准确率） |
 | M6 | 增量同步与运维：定时同步、阶段监控、磁盘水位告警 | 运维手册上线 |
+
+### 评测项扩充（M3/M4 必备）
+
+- **Query 侧**：查询改写 / 多查询扩展 / HyDE 作为检索前评测项（同 golden 集对比开关效果），非硬编码启用。
+- **Terminology layer（术语组件）**：交通规范强术语体系（材料名/试验方法号/限值）以受控术语表 + 同义词映射
+  作为检索层正式组件：登记进 IndexRevision（`term_table_version`）与 `configuration_hash`，评测含术语改写查
+  询的召回对照；不作为检索后调参。
+- **Late interaction 对照**：ColBERT 型实现视条件纳入 M4 评测矩阵（同预算、同语料），与 cross-encoder rerank
+  对比延迟/质量曲线后定标，评测前不预设结论。
+
+### 外部依赖边界（MinerU）
+
+MinerU（远程 172.16.14.246）是解析阶段的**外部依赖**，与"自建"的边界约定：
+
+- MinerU 不可达 → 解析队列**暂停并如实标注** `parser_unavailable`；禁止用简易文本抽取伪造解析结果冒充。
+- 简易抽取（pymupdf 等）仅作为"简单页轻量路由"的独立候选，产物必须带真实 `parser` 与 `parse_version`，
+  两种解析产物绝不可互换身份。
+- 解析/分块变更 → 新 ChunkVersion 与 IndexRevision，保证索引可重放、可重建。
 
 ## 4. 部署与安全基线
 
@@ -71,3 +100,19 @@ services/rag-core/data/            # 152 上的长期存储（原文件+解析�
 - 凭据全部走环境变量/152 本地 secret 文件；任何源文件、日志、采集产物不得含 PII/密钥。
 - 检索 API 对外仅暴露 `authorized_scope` 验签后的视图；scope 变更即时生效（撤权即不可检索，负例测试覆盖）。
 - 真实联调顺序：先 mock 契约与负例测试（本机），再在 152 联通实测（契约 v0.1 第七条的既定顺序）。
+
+## 5. Agent 编排层（M5+，作为 QA 能力增量而非前端形态）
+
+- **定位**：agent 是 rag-core 服务端实现细节；前端交互（问答/检索/上传/审计各页）零改动——
+  用户仍是"提问 → 带引用的回答"，符合契约 v0.1 "技术应用演进不要求用户重新学习产品交互"。
+- **工具白名单（全部只读）**：`search_scoped(strategy, filters, top_k)`（必须经同一 HMAC `authorized_scope`
+  会话）、`get_document_version(metadata)`、`rerank(候选片段)`；LLM 走动态模型目录（内网允许列表），
+  无可用模型时如实 503/禁用回答，不降级伪造。
+- **三条红线**：授权不出圈（agent 的"智能"不扩大权限面，撤权即时生效）；只读工具（无 upload/parse/delete）；
+  证据不可伪造（每轮工具调用是真实服务端事件，进 citation_map 与审计日志；无真实检索结果则如实报错）。
+- **fail-safe 预算**：最大迭代数 / token 上限 / 超时 → 回退单遍模式（M5 基线）如实标注。
+- **过程可见度**（产品决策已定）：用户端零新增过程展示（保持原型等待态）；轨迹仅进研发 `/v1/retrieval/debug`。
+  任何原型未定义的 agent 过程可视化（思考链/分步进度条）不自行添加，需产品方确认。
+- **验收顺序**：先 M5 单遍 QA（answer = LLM(已授权检索结果) + citation_map），再 M5+ agent 编排；
+  无可信检索工具链不做 agent（幻觉放大器风险）。生成侧模型链路验收与 `internal-chat-model-catalog.md` 交叉引用，
+  不得以"检索达标"替代问答验收。

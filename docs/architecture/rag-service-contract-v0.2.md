@@ -33,3 +33,23 @@
 - golden 查询集先机器草稿后人工复核；报告随语料快照 hash 与 config hash 归档（`artifacts/eval/`）。
 - fuzz/负例：无效 token、过期 token、scope 越界、filters 不交集、语料快照被篡改——必须 fail-closed。
 - 评测产物不得描述为生产数据；迁移至生产前应有独立 SAL/审计记录。
+
+## 五、审核状态映射（权限红线）
+
+管理端解析状态（`state=DONE`）**不等同本产品"审核通过"**：
+
+- 采集入库的文档一律标为 `pending_review`；仅本产品审核流程产出 `approved` 的版本进入
+  `authorized_scope` 可检索范围。管理端字段不得直接抬高审核状态。
+- `sourceFileMd5` 变化 → 产生新 DocumentVersion，审核状态重置 `pending_review`；管理端删除仅标记
+  `source_unavailable`，不级联删除本地已授权版本。
+- 检索负例必须覆盖：`pending_review`/`rejected`/`source_unavailable` 版本在 scope 验签后仍不可返回。
+
+## 六、Agent 编排层（M5+ 增量）
+
+- agent 只作为 rag-core 服务端 QA 能力增量；对外契约与前端交互不变（问答=单次 `POST /v1/qa/answer`）。
+- 工具白名单全部只读（`search_scoped` / `get_document_version` / `rerank`），同一 `authorized_scope`
+  会话；agent 不拥有任何写操作与额外权限。
+- 每轮工具调用构成可审计事件流（进 citation_map 与审计日志）；answer 必须绑定 evidences，
+  无真实检索结果时如实报错/禁用，绝不编造。
+- fail-safe：最大迭代数、token 预算、超时 → 回退单遍模式并如实标注。
+- 过程对用户不可见（保持原型等待态）；轨迹仅进研发 `/v1/retrieval/debug`。
