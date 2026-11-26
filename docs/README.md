@@ -8,6 +8,7 @@
 | 模块职责、数据流及后续接入边界 | [架构说明](architecture/overview.md) |
 | 已确认的内部动态模型目录规则 | [模型目录决策](architecture/internal-chat-model-catalog.md) |
 | 尚未批准实施的后端接口草案 | [RAG服务契约](architecture/rag-service-contract-v0.1.md) |
+| RAG 后端阶段成果索引（M0→M6 交付、指纹与下阶段入口） | [阶段成果索引](acceptance/rag-core-stage-index.md) |
 | 运行与部署、环境字段及迁移边界 | [部署说明](deploy/README.md) |
 | 历史最终验收、14页对照和证据归档索引 | [验收成果](acceptance/v1.0/README.md) |
 | 分享窗口、个人中心及菜单的设计状态、布局与来源 | [界面设计参考](acceptance/v1.0/ui-reference/dialogs.md) |
