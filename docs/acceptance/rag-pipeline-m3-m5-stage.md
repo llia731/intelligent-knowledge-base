@@ -259,25 +259,31 @@ vlm/coder/agent_llm/asr/tts（场景不对口）。
 > 用户指示：复核尽量自主完成，可用子代理。执行：GLM-5.3 主控 + 8 并行复核子代理；
 > 主体标注如实：**AI 代理复核，非人工专家终审**（GOLDEN-REVIEW.md）。
 
-- **bimgis 421 条**：keep 401 / relocate 5 / expand 4 / no_answer 7 / questionable 4；
+- **bimgis 421 条**：keep 402 / relocate 5 / expand 4 / no_answer 7 / questionable 3；
   8-gram 全库证据溯源 **83/83 IN-SCOPE、0 条编造**；主控终审修正 3 处（q0116 no_answer→relocate、
-  q0368 no_answer→keep、q0279 证据纠正）全部留痕 MASTER-FIXES.json；
+  q0368 no_answer→keep、q0279 evidence 按原文纠正后二次终审升级 keep）全部留痕 MASTER-FIXES.json；
+  **人工抽验（对话内逐条完成）**：全部非 keep 条目（relocate 5 + expand 4 + questionable 4）
+  已逐条给出原文底证分析与终审结论——relocate/expand 全部维持，q0279 升级 keep
+  （奖励表原文完整可答，"chunk 连贯性"属检索性能关切而非标注正确性），仅剩
+  q0006/q0007/q0130 三条 questionable 系**语料缺口**悬置（手册碎片不完整/无"生效日"明文）；
   新语料缺口事实：两书一函/应急调度机制两份附件正文缺失（批量接入优先项）。
 - **seed golden-v1 17 条独立复核：17/17 正确**（fixtures 未动）。
 - 复核后指标（同 ranking、两种口径）：RRF doc_hit@1 0.6923→**0.7053**、hit@5 0.9303→**0.9444**、
   hit@10 0.9399→**0.9541**、mrr 0.7939→**0.8070**（20 条标签修正直接抬升指标，自洽）。
   口径注明：M3 报告 hit@10=1.0 为 chunk 级口径；本次为**文档级去重**口径，两者不可混用。
-- reviewed golden：`golden-v1-agent-reviewed.yaml` sha `0d181fc624399fbc`；报告
-  GOLDEN-REVIEW-REPORT.json sha `05c33fbf7bfa0fe9`（run GOLDEN-REVIEW-20261126T094334Z）。
+- reviewed golden：`golden-v1-agent-reviewed.yaml` sha `27b534d19524db4a`；报告
+  GOLDEN-REVIEW-REPORT.json sha `9eb8e1f85c6ac35b`（run GOLDEN-REVIEW-20261126T094725Z）。
 - 新的"一次复核即抬指标"仅说明 machine 标注确有噪点，**不构成 chunker 选型定论**：
   v1/v2 与 RRF 增益的正式结论需在该 reviewed golden + 固定口径下重跑，且经人工抽验
-  （questionable 4 条 + relocate/expand 8 条抽 50%）。
+  （questionable 3 条已复验为语料缺口悬置；relocate/expand 8+1 条已逐条终审维持）。
 
 ## 11. 待人工决断节点（当前悬置）
 
 1. ~~正式解析通道策略~~ **已定案（§10.7）：b（MinerU 为主、文本层兜底）**，门禁 parse_gate 已实现并实机回归通过。剩余子项：门禁规则/阈值的生产校准、文本层提取进采集侧工具链。
-2. **golden 人工终审（部分完成）**：421 条已完成 AI 代理复核 pass（§10.8）；人工侧仅需抽验
-   questionable 4 条 + relocate/expand 8 条抽 50%，然后以其为定论口径重跑 chunker 选型对比。
+2. **golden 人工终审（基本完成）**：421 条已完成 AI 代理复核 + 对话内人工抽验全部非 keep 条目
+   （13 条逐条终审，relocate/expand 维持、q0279→keep，§10.8）；剩余仅 questionable 3 条
+   （q0006/q0007/q0130，均系语料缺口，不影响 expected_docs 与指标）；可以 reviewed golden +
+   固定口径重跑 chunker 选型对比。
 3. **批量血缘接入范围**：哪些 dataset/文档进入正式登记（e2e 已验证命名与映射可行）。
 4. **allowlist 默认模型**：现默认 GLM-5.3（字典序）；若 qwen3-instruct（1.4s）为默认需显式配置或请求带 model_id。
 5. dense 腿接入（网关 embedding/重排）与服务运行态统一（PG/ES 腿）的排期先后。
