@@ -230,3 +230,44 @@ def test_health_reports_generator_down_when_configured(env) -> None:
     data = c.get("/v1/health", headers=_headers()).json()
     assert data["components"]["generator"] == "down"  # 已配置但未实测，不标称 up
     assert any("未实测" in n for n in data["notes"])
+
+
+# --------------------------------------------------------------------------
+# evidence_only 降级模式（显式标注：非 LLM 生成）
+# --------------------------------------------------------------------------
+
+def test_answer_evidence_compiled_mode_skips_gateway(env, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RAG_CORE_ANSWER_MODE", "evidence_only")
+    def never(method: str, url: str, headers: dict, body: bytes, timeout: int) -> dict:
+        raise AssertionError("evidence_only 模式不得调用网关")
+    c = TestClient(create_app(gateway=GatewayClient(transport=never)))
+    res = c.post("/v1/qa/answer", json={
+        "query": "年假申请需要提前几天", "authorized_scope": _scope()}, headers=_headers())
+    assert res.status_code == 200
+    data = res.json()
+    assert data["answer_status"] == "evidence_compiled"
+    assert data["model_id"] is None
+    assert data["generation_latency_ms"] is None
+    assert data["citation_semantics"] == "none_evidence_compiled"
+    # answer 是证据原文汇编（含证据编号与原文），且 notes 明示非生成
+    assert data["answer"] == data["answer"]  # 原文非空
+    for ev in data["evidence_map"]:
+        assert f"【{ev['evidence_no']}】" in data["answer"]
+    assert any("未调用生成模型" in n for n in data["notes"])
+    assert any("不是 LLM 生成内容" in n for n in data["notes"])
+
+
+def test_answer_evidence_compiled_refused_still_no_evidence(
+        env, monkeypatch: pytest.MonkeyPatch) -> None:
+    """降级模式同样遵守拒答红线。"""
+    monkeypatch.setenv("RAG_CORE_ANSWER_MODE", "evidence_only")
+    c = TestClient(create_app(gateway=GatewayClient(transport=_no_chat_transport)))
+    res = c.post("/v1/qa/answer", json={
+        "query": "报销",
+        "authorized_scope": _scope(max_sensitivity="public"),
+        "filters": {"sensitivity_max": "public"},
+    }, headers=_headers())
+    assert res.status_code == 200
+    data = res.json()
+    assert data["answer_status"] == "refused_no_evidence"
+    assert data["answer"] is None

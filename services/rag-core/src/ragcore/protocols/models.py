@@ -105,13 +105,15 @@ class EvidenceRef(BaseModel):
 
 class AnswerResponse(BaseModel):
     index_revision: str
-    answer_status: Literal["generated", "refused_no_evidence", "generated_low_evidence"]
+    answer_status: Literal[
+        "generated", "refused_no_evidence", "generated_low_evidence", "evidence_compiled"
+    ]
     answer: Optional[str] = None  # refused 时为 null（不编造）
     model_id: Optional[str] = None
     evidence_map: list[EvidenceRef] = Field(default_factory=list)
     retrieval_latency_ms: int
     generation_latency_ms: Optional[int] = None
-    citation_semantics: Literal["evidence_listed"] = "evidence_listed"
+    citation_semantics: Literal["evidence_listed", "none_evidence_compiled"] = "evidence_listed"
     notes: list[str] = Field(default_factory=list)
 
 

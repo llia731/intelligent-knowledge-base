@@ -248,13 +248,16 @@ def create_app(snapshot_path: Optional[Path] = None,
         if snap is None or not state["chunks"] or state["load_error"]:
             return _error(UNAVAILABLE, "KB_NOT_READY", "语料索引未就绪（快照缺失或装载失败）")
 
-        # ---- 生成腿配置预检（fail-closed：先于检索发现不可用，避免无谓成本） ----
-        try:
-            chosen_model = gw_client.resolve_model(payload.model_id)
-        except GatewayUnavailable as exc:
-            return _error(UNAVAILABLE, "GENERATOR_UNAVAILABLE",
-                          f"生成腿不可用（fail-closed）：{exc}",
-                          detail={"model_id": payload.model_id})
+        # ---- 生成模式判定（在配置预检之前：降级模式不触碰网关） ----
+        answer_mode = os.environ.get("RAG_CORE_ANSWER_MODE", "llm").strip().lower()
+        if answer_mode != "evidence_only":
+            # 生成腿配置预检（fail-closed：先于检索发现不可用，避免无谓成本）
+            try:
+                chosen_model = gw_client.resolve_model(payload.model_id)
+            except GatewayUnavailable as exc:
+                return _error(UNAVAILABLE, "GENERATOR_UNAVAILABLE",
+                              f"生成腿不可用（fail-closed）：{exc}",
+                              detail={"model_id": payload.model_id})
 
         filters = effective_filters(payload.authorized_scope.max_sensitivity, payload.filters)
         r_start = time.perf_counter()
@@ -266,7 +269,7 @@ def create_app(snapshot_path: Optional[Path] = None,
                 index_revision=active_revision() or "",
                 answer_status="refused_no_evidence",
                 answer=None,
-                model_id=chosen_model,
+                model_id=(chosen_model if answer_mode != "evidence_only" else None),
                 evidence_map=[],
                 retrieval_latency_ms=retrieval_ms,
                 notes=["受权范围内无检索证据；按红线拒答，不编造"],
@@ -277,6 +280,30 @@ def create_app(snapshot_path: Optional[Path] = None,
              "heading_path": entry.heading_path or "", "text": entry.text}
             for i, (_, cid, _score, entry) in enumerate(found, start=1)
         ]
+
+        # ---- 生成模式：llm（默认，需内网网关密钥）| evidence_only（诚实降级，明示非生成） ----
+        if answer_mode == "evidence_only":
+            compiled = "\n\n".join(
+                f"【{e['evidence_no']}】" + (f"（{e['heading_path']}）" if e["heading_path"] else "")
+                + e["text"]
+                for e in evidence
+            )
+            return JSONResponse(status_code=200, content=AnswerResponse(
+                index_revision=active_revision() or "",
+                answer_status="evidence_compiled",
+                answer=compiled,
+                model_id=None,
+                evidence_map=[EvidenceRef(
+                    evidence_no=e["evidence_no"], chunk_id=e["chunk_id"],
+                    document_id=e["document_id"], heading_path=e["heading_path"])
+                    for e in evidence],
+                retrieval_latency_ms=retrieval_ms,
+                generation_latency_ms=None,
+                citation_semantics="none_evidence_compiled",
+                notes=["RAG_CORE_ANSWER_MODE=evidence_only：未调用生成模型；answer 为受权证据"
+                       "原文汇编，不是 LLM 生成内容；接通内网网关密钥后应切回 llm 模式"],
+            ).model_dump())
+
         prompt = build_evidence_prompt(payload.query, evidence)
         g_start = time.perf_counter()
         try:

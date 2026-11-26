@@ -147,9 +147,11 @@ def parse_sections(content: str) -> list[tuple[str, list[str]]]:
 
 
 def chunk_document_v2(
-    doc_id: str, sensitivity: str, content: str, kb_id: str = "kb_seed"
+    doc_id: str, sensitivity: str, content: str, kb_id: str = "kb_seed",
+    version_id: str = "ver_1",
 ) -> list[Chunk]:
-    """结构感知分块：标题路径前缀 + 节内沿用 v1 聚簇/切窗；chunk_id/ordinal 语义与 v1 一致。"""
+    """结构感知分块：标题路径前缀 + 节内沿用 v1 聚簇/切窗；chunk_id/ordinal 语义与 v1 一致。
+    version_id 可注入真实血缘版本号（e2e 登记用；默认 ver_1 与测试锚定）。"""
     out: list[Chunk] = []
     ordinal = 0
     for heading_path, paras in parse_sections(content):
@@ -159,7 +161,7 @@ def chunk_document_v2(
                 Chunk(
                     chunk_id=f"ck_{doc_id}:{ordinal:03d}",
                     document_id=doc_id,
-                    document_version_id="ver_1",
+                    document_version_id=version_id,
                     kb_id=kb_id,
                     sensitivity=sensitivity,
                     text=f"{prefix}{text}" if prefix else text,
