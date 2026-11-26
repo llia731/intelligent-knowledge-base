@@ -70,7 +70,7 @@ services/rag-core/data/            # 152 上的长期存储（原文件+解析�
 | M0 ✅ | BM25 基线 + 评测脚手架 + fail-closed 鉴权 | pytest 27/27（已提交 cea2c91） |
 | M1 ✅ | 语料采集器 + 公共-技术规范子树索引清单 | 全子树 182 dataset / 33,321 文档清单（INVENTORY sha256 登记）+ `--apply` 受控采样下载 md5 复核一致 + 纯函数单测（pytest 33/33，commit 63df1cf） |
 | M2 ✅ | 存储与元数据：152 ikb 库（ikb-pg pgvector/pg18 容器，前期会话已装载 89 制度文档/4071 chunks 并双索引）+ **本次追加 0002 血缘/审核迁移**（Version/ParseJob/AuditLog；事务冒烟+非法状态负例，ROLLBACK 零残留）+ **MinerU 正负例实测** | 真实 MinerU 正例 1（completed v3.0.5）+ 负例 1（unavailable 语义）均已验证 |
-| M3 ✅ | 结构感知分块 v2（标题路径注入，`para-280-40-v2-struct`，v1 parity 锚定共存）+ 152 PG/ES v2 双写（7470 chunks，IndexRevision `idx_0fcbd91421a1`）+ 同语料同口径评测（ES v1 vs v2 vs RRF 双词法通道；parser 对照"MinerU vs 轻量抽取路由"留待 M3 后续，两路由身份不互换） | run 报告含 config_hash 与通道排名（421 machine-draft 口径：融合 hit@10=1.0；chunker v2 与 v1 持平不下结论，需人工复核 golden 后重测） |
+| M3 ✅* | 结构感知分块 v2（标题路径注入，`para-280-40-v2-struct`，v1 parity 锚定共存）+ 152 PG/ES v2 双写（7470 chunks，IndexRevision `idx_0fcbd91421a1`）+ 同语料同口径检索评测（ES v1 vs v2 vs RRF 双词法通道，config_hash 登记。*解析"MinerU vs 轻量抽取"路由对照未做：MinerU 正/负例已验（M2），正式管线解析路由留待接入采集数据时补全） | run 报告含 config_hash 与通道排名（421 machine-draft 口径：融合 hit@10=1.0；chunker v2 与 v1 持平不下结论，需人工复核 golden 后重测） |
 | M4 ✅* | 融合层就位：RRF(k=60) 融合适配器 + fail-safe 缺腿降级；`dense/hybrid` API 保持 **503 如实**（dense 后端未部署）；152 已实测词法+词法多通道 RRF（*dense 腿开通后重评 hybrid） | RRF 融合单测 7 项全绿；152 通道评测报告（词法×2 多通道，明确标注非 dense hybrid） |
 | M5 ✅* | 单遍 QA `/v1/qa/answer`：受权检索→证据拼接→内网网关生成；无证据拒答红线；引用语义 evidence_listed 如实标注；negative 全过（*真实网关正例待 INTERNAL_LLM_API_KEY 授权后补测） | 端点测试 7 项（transport 注入不触网）+ gateway 纯单测 12 项，pytest 59 passed |
 | M5+ | Agent 编排层（见 §5）：查询分解/改写 → 多轮只读工具调用 → 迭代合并证据 | 每步工具调用进审计日志；answer 级评测（faithfulness/citation 准确率） |
