@@ -1,7 +1,9 @@
 """协议模型：请求/响应/错误的单一真源（对应 docs/architecture/rag-service-design-v0.2.md §3）。
 
-M0 范围：检索（仅 strategy=bm25）、health。dense/hybrid 请求如实返回
+M0 范围：检索（strategy=bm25）、health。dense/hybrid 请求如实返回
 EMBEDDING_UNAVAILABLE（503）——模型endpoint未实现，不得伪造结果。
+M4/M5 增量：Answer 请求/响应（单遍 QA），策略枚举不变；引用语义为
+evidence-map（列出示给模型的证据 chunk，模型未做逐句归属时如实标注）。
 """
 
 from __future__ import annotations
@@ -80,6 +82,39 @@ class SearchResponse(BaseModel):
     hits: list[Hit]
 
 
+class AnswerRequest(BaseModel):
+    """M5 单遍 QA：检索（受权过滤）→ 证据拼装 → 内网网关生成。"""
+
+    query: str = Field(min_length=1, max_length=2000)
+    kb_id: str = "kb_seed"
+    authorized_scope: AuthorizedScope
+    filters: ScopedFilters = Field(default_factory=ScopedFilters)
+    model_id: Optional[str] = None  # 缺省=允许列表∩网关在线列表的确定序首个
+    top_k: int = Field(default=5, ge=1, le=20)
+    index_revision: Optional[str] = None
+
+
+class EvidenceRef(BaseModel):
+    """引用语义（诚实标注）：列出示给模型的证据，并非模型自述的逐句归属。"""
+
+    evidence_no: int
+    chunk_id: str
+    document_id: str
+    heading_path: str = ""
+
+
+class AnswerResponse(BaseModel):
+    index_revision: str
+    answer_status: Literal["generated", "refused_no_evidence", "generated_low_evidence"]
+    answer: Optional[str] = None  # refused 时为 null（不编造）
+    model_id: Optional[str] = None
+    evidence_map: list[EvidenceRef] = Field(default_factory=list)
+    retrieval_latency_ms: int
+    generation_latency_ms: Optional[int] = None
+    citation_semantics: Literal["evidence_listed"] = "evidence_listed"
+    notes: list[str] = Field(default_factory=list)
+
+
 class ErrorBody(BaseModel):
     error_code: str
     message: str
@@ -93,6 +128,7 @@ class HealthComponents(BaseModel):
     reranker: Literal["up", "down", "disabled"] = "disabled"
     metadata_db: Literal["up", "down", "disabled"] = "disabled"
     mineru: Literal["up", "down", "disabled"] = "disabled"
+    generator: Literal["up", "down", "disabled"] = "disabled"
 
 
 class HealthResponse(BaseModel):
