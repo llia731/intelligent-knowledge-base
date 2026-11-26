@@ -254,10 +254,30 @@ vlm/coder/agent_llm/asr/tts（场景不对口）。
 6. IPC 通道事实：文本层提取在工作站 pymupdf 执行（152 venv 无 PyMuPDF），产物上传后
    source sha256 复核一致再登记——生产化时文本层提取须纳入采集侧工具链（列入 M6 deploy 项）。
 
+### 10.8 golden 代理复核（用户授权，2026-11-26 补记四）
+
+> 用户指示：复核尽量自主完成，可用子代理。执行：GLM-5.3 主控 + 8 并行复核子代理；
+> 主体标注如实：**AI 代理复核，非人工专家终审**（GOLDEN-REVIEW.md）。
+
+- **bimgis 421 条**：keep 401 / relocate 5 / expand 4 / no_answer 7 / questionable 4；
+  8-gram 全库证据溯源 **83/83 IN-SCOPE、0 条编造**；主控终审修正 3 处（q0116 no_answer→relocate、
+  q0368 no_answer→keep、q0279 证据纠正）全部留痕 MASTER-FIXES.json；
+  新语料缺口事实：两书一函/应急调度机制两份附件正文缺失（批量接入优先项）。
+- **seed golden-v1 17 条独立复核：17/17 正确**（fixtures 未动）。
+- 复核后指标（同 ranking、两种口径）：RRF doc_hit@1 0.6923→**0.7053**、hit@5 0.9303→**0.9444**、
+  hit@10 0.9399→**0.9541**、mrr 0.7939→**0.8070**（20 条标签修正直接抬升指标，自洽）。
+  口径注明：M3 报告 hit@10=1.0 为 chunk 级口径；本次为**文档级去重**口径，两者不可混用。
+- reviewed golden：`golden-v1-agent-reviewed.yaml` sha `0d181fc624399fbc`；报告
+  GOLDEN-REVIEW-REPORT.json sha `05c33fbf7bfa0fe9`（run GOLDEN-REVIEW-20261126T094334Z）。
+- 新的"一次复核即抬指标"仅说明 machine 标注确有噪点，**不构成 chunker 选型定论**：
+  v1/v2 与 RRF 增益的正式结论需在该 reviewed golden + 固定口径下重跑，且经人工抽验
+  （questionable 4 条 + relocate/expand 8 条抽 50%）。
+
 ## 11. 待人工决断节点（当前悬置）
 
 1. ~~正式解析通道策略~~ **已定案（§10.7）：b（MinerU 为主、文本层兜底）**，门禁 parse_gate 已实现并实机回归通过。剩余子项：门禁规则/阈值的生产校准、文本层提取进采集侧工具链。
-2. **golden 人工复核**（M3 悬置项）：421+17 条 machine-draft 需人工定 golden 后才能下 chunker 选型结论。
+2. **golden 人工终审（部分完成）**：421 条已完成 AI 代理复核 pass（§10.8）；人工侧仅需抽验
+   questionable 4 条 + relocate/expand 8 条抽 50%，然后以其为定论口径重跑 chunker 选型对比。
 3. **批量血缘接入范围**：哪些 dataset/文档进入正式登记（e2e 已验证命名与映射可行）。
 4. **allowlist 默认模型**：现默认 GLM-5.3（字典序）；若 qwen3-instruct（1.4s）为默认需显式配置或请求带 model_id。
 5. dense 腿接入（网关 embedding/重排）与服务运行态统一（PG/ES 腿）的排期先后。
