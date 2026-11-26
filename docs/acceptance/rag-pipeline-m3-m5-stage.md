@@ -186,6 +186,53 @@ vlm/coder/agent_llm/asr/tts（场景不对口）。
 7. chunker v2 标题误判收紧（§7.3-1）。
 8. systemd 常驻（§7.3-4）。
 
+
+## 10. M6 优化推进（2026-11-26 补记三）：解析质量修复探针 + dense 事实
+
+> 承接 §8.4-1 发现（限量数值丢失）。目标：不动检索/生成代码，只在**解析环节**引入确定性文本层对照通道，验证因果。
+
+### 10.1 根因判定（本地 pymupdf 复核，同 sha PDF）
+
+- PDF 文本层**确实包含**限量值：page3 三个 span 同一行 `…限量值为0.` + `124mg/m` + `3,限量标识E1.`（坐标 88/348/397 @ y≈508-509）；
+- MinerU pipeline 后端把这三段揉丢了（1994 字 md 中无数值）；vlm 后端该文档返回形态不同（KeyError: md_content，无 md 输出）；
+- **定性：源文件可提取，是 MinerU pipeline 对此版式的丢失——解析质量问题，可修。**
+
+### 10.2 对照解析通道（pdf_textlayer_plain_v1，两通道并存，全部如实登记）
+
+| 项 | 值 |
+|---|---|
+| 提取器 | pymupdf 1.28.2（**在工作站执行**，产物上传 152，source sha256 复核一致——非 152 本地执行，audit detail 明示） |
+| 登记 | 新 parse_job `job_textlayer_20261126T085711Z`（同 version `ver_09e7e2bcf8`；MinerU 旧 job 保留为历史）+ audit_log 注明通道性质 |
+| 产物 | plain sha256 `a3569609e9ad…`（2164 字 vs MinerU 1984） |
+| 重建 | chunker v2 → **24 chunks**（MinerU 通道 12）→ PG `ikb_chunk_v2`=24 + ES `ikb_chunks_e2e`=24 + revision `idx_47c4cf4304af` |
+| 血缘红线 | 不变：audit_status=pending_review；文档内容通道切换写进 corpus_version（`seed-2026-11-e2e-tl`）与 manifest |
+
+### 10.3 修复有效性复测（同问题同链路，唯一变量=解析通道）
+
+- 检索：top 命中含 `124mg/m`（contains_value=true）；
+- **生成正例 200 `generated`：限量值 0.124 mg/m³、限量标识 E1，带【e2】【e3】引注**（修复前同题三家全部如实拒答）；
+- 结论：**QA 可用性短板在解析环节**的假设被证实（E2E-TL-CHECK.json，sha `3364d9ac…`）。
+
+### 10.4 dense 腿可行性事实（本轮实测）
+
+网关 embeddings 通道真实可用：`bge-m3` dim=1024、`qwen3-embedding` dim=4096（真实 HTTP 出向量）。
+——M4 dense/hybrid 的 503 语义仍保持（未接入适配器）；接入属下一优化项（GatewayClient 加 embedding 通道 + ES dense_vector/kNN 或 in-proc 向量索引 + 重测 RRF 融合，可完全不经 152 装 torch）。
+
+### 10.5 产物指纹（gitignored `artifacts/eval/`，已从 152 拉回）
+
+- `f7ae96005f373376` GW-SMOKE-20261126T083855Z.json / `622ccde08f2785b4` GW-SMOKE-20261126T083945Z.json（模型选型两轮）
+- `c9660146bd6ee1af` E2E-FINAL-20261126T084412Z.json（M5 闭环 5/5）
+- `b7056f16380a4963` E2E-TL-REPORT.json（文本层通道登记汇总）+ `3364d9acdf474b9d` E2E-TL-CHECK.json（修复复测）
+- `artifacts/eval/m2_textlayer_plain.json`（pdf_textlayer_plain_v1 产物本体，plain sha256 `a3569609e9ad…`）
+
+### 10.6 待人工决断节点（推进至此暂停）
+
+1. **正式解析通道策略**：MinerU（管线标准件，但该类数值表格有丢失风险）vs pymupdf 文本层（确定性、但无版面/公式理解）——生产建议**双通道并行登记 + 抽检比对**（人工抽检节点）；单通道需要产品侧拍板。
+2. **golden 人工复核**（M3 悬置项）：421+17 条 machine-draft 需人工定 golden 后才能下 chunker 选型结论。
+3. **批量血缘接入范围**：哪些 dataset/文档进入正式登记（e2e 已验证命名与映射可行）。
+4. **allowlist 默认模型**：现默认 GLM-5.3（字典序）；若 qwen3-instruct（1.4s）为默认需显式配置或请求带 model_id。
+5. dense 腿接入（网关 embedding/重排）与服务运行态统一（PG/ES 腿）的排期先后。
+
 ## 附：端到端单文档实测（2026-11-26 补记，用户指令：先全部跑通、再优化）
 
 ### A.1 单文档链路（真实执行，pg/psql 复核）
