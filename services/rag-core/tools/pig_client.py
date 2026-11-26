@@ -17,8 +17,8 @@ from __future__ import annotations
 import base64
 import io
 import os
+import re
 import urllib.parse
-import uuid
 
 import numpy as np
 import requests
@@ -29,8 +29,7 @@ DEFAULT_BASE = "http://bimgis-traffic-code-ui.traffic-code-prod.192.168.240.55.s
 PW_AES_KEY = b"pigxpigxpigxpigx"            # 前端登录加密 key（公开契约，见管理端 JS）
 CAPTCHA_FALLBACK_KEY = b"XwKsGlMcdPMEhR1B"  # aj-captcha 默认 key（secretKey 为空时使用）
 OAUTH_CLIENT = "Basic " + base64.b64encode(b"pig:Schd@pig@666").decode()
-_LOGIN_TOKEN_OK_CODES = (0, "0")
-_PII_PHONE = __import__("re").compile(r"1[3-9]\d{9}")
+_PII_PHONE = re.compile(r"1[3-9]\d{9}")
 
 PII_KEYS = frozenset({"phone", "email", "sysUsername", "username", "nickName", "realName", "userId", "ragFlowUserId"})
 
