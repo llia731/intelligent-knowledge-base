@@ -9,19 +9,27 @@ fail-closed 约定：
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from pathlib import Path
 from typing import Optional
 
+import numpy as np
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from ragcore.adapters.search.base import BackendUnsupported
+from ragcore.adapters.search.dense import InprocVectorBackend
+from ragcore.adapters.search.es_lex import ElasticLexBackend
 from ragcore.adapters.search.inproc_bm25 import Bm25Config, InprocBM25Backend
+from ragcore.adapters.search.rrf_fusion import rrf_fuse_chunks
 from ragcore.eval import corpus as corpus_mod
 from ragcore.generative.gateway_client import (
     QA_SYSTEM_PROMPT,
+    EmbeddingClient,
     GatewayClient,
     GatewayUnavailable,
     build_evidence_prompt,
@@ -50,6 +58,10 @@ from ragcore.security.scope import (
     verify_token,
 )
 
+DENSE_CACHE_ENV = "IKB_DENSE_VECTOR_CACHE"      # npy 路径；顺序表为 <path>.ids.json
+ES_URL_ENV = "IKB_ES_URL"
+ES_INDEX_ENV = "IKB_ES_INDEX"
+
 ACTIVE_REVISION_PREFIX = "rev_"
 RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "KB_NOT_READY"}
 UNAUTHORIZED = 401
@@ -66,15 +78,22 @@ def _error(status: int, code: str, message: str, detail: Optional[dict] = None) 
 
 
 def create_app(snapshot_path: Optional[Path] = None,
-               gateway: Optional[GatewayClient] = None) -> FastAPI:
-    """gateway 可注入（测试不触网）；缺省=默认 urllib transport 的内网网关客户端。"""
+               gateway: Optional[GatewayClient] = None,
+               embed_transport=None) -> FastAPI:
+    """gateway/embed transport 可注入（测试不触网）；缺省=默认 urllib 的内网网关客户端。"""
     app = FastAPI(title="rag-core", version="0.0.1", docs_url=None, redoc_url=None)
     gw_client = gateway or GatewayClient()
+    embed_client = EmbeddingClient(transport=embed_transport)
     state = {
         "backend": InprocBM25Backend(Bm25Config()),
         "snapshot": None,
         "chunks": [],
         "load_error": None,
+        "es_backend": None,
+        "embed_client": embed_client,
+        # dense 腿：显式 opt-in（IKB_DENSE_VECTOR_CACHE + <path>.ids.json 严格对齐，
+        # 不一致拒载 fail-closed；未配置=disabled 如实）
+        "dense": {"status": "disabled", "reason": "IKB_DENSE_VECTOR_CACHE 未配置", "backend": None},
     }
     try:
         snap = (
@@ -91,6 +110,30 @@ def create_app(snapshot_path: Optional[Path] = None,
         state["backend"].index_chunks(state["chunks"])
     except Exception as exc:  # noqa: BLE001 — 明确归类为启动装载失败，健康接口如实报告
         state["load_error"] = f"corpus load failed: {exc}"
+
+    # ---- ES 词法腿（env opt-in；hybrid 的 lexical 腿优先用 ES-ik，缺省退 inproc BM25） ----
+    es_url, es_index = os.environ.get(ES_URL_ENV), os.environ.get(ES_INDEX_ENV)
+    if es_url and es_index:
+        state["es_backend"] = ElasticLexBackend(es_url, es_index)
+
+    # ---- dense 腿装载（fail-closed：对不齐即不启用，绝不猜测顺序） ----
+    cache = os.environ.get(DENSE_CACHE_ENV)
+    if cache and state["chunks"]:
+        try:
+            ids = json.loads(Path(cache + ".ids.json").read_text(encoding="utf-8"))
+            vec = np.load(cache)
+            if len(ids) != vec.shape[0]:
+                raise ValueError(f"ids/matrix misaligned: {len(ids)} != {vec.shape[0]}")
+            rebuilt_ids = [c.chunk_id for c in state["chunks"]]
+            if ids != rebuilt_ids:
+                raise ValueError("cache chunk order != rebuilt chunk order (fail-closed)")
+            state["dense"]["backend"] = InprocVectorBackend(
+                ids, vec, {c.chunk_id: c.sensitivity for c in state["chunks"]})
+            state["dense"]["status"] = "ready"
+            state["dense"]["reason"] = None
+        except Exception as exc:  # noqa: BLE001 — 装载失败如实降级（不猜测/不重建）
+            state["dense"] = {"status": "error", "reason": f"dense cache load failed: {exc}",
+                              "backend": None}
 
     def auth_guard(request: Request) -> JSONResponse | None:
         try:
@@ -112,14 +155,22 @@ def create_app(snapshot_path: Optional[Path] = None,
         return ScopedFilters(sensitivity_max=eff, tags=filters.tags)
 
     def retrieve_hits(query: str, top_k: int, filters: ScopedFilters) -> list[tuple]:
-        """词法检索 → 关联 chunk 元数据（answer 与 search 共用；融合腿注册后自动升级）。"""
+        """词法检索 → 关联 chunk 元数据（answer 与 search 共用）。"""
         raw = state["backend"].lexical_search(query, top_k, filters)
+        return join_hits(raw)
+
+    def join_hits(scored: list[tuple[str, float]]) -> list[tuple]:
         by_chunk = {c.chunk_id: c for c in state["chunks"]}
         return [
             (rank, cid, score, entry)
-            for rank, (cid, score) in enumerate(raw, start=1)
+            for rank, (cid, score) in enumerate(scored, start=1)
             if (entry := by_chunk.get(cid)) is not None
         ]
+
+    def embed_query(query: str) -> tuple[list[float], str]:
+        """查询向量化（网关 fail-closed；质量语义见 §13 评测口径，不冒充）。"""
+        model_id = state["embed_client"].resolve_model()
+        return state["embed_client"].embed([query], model_id)[0], model_id
 
     @app.get("/v1/health")
     def health(request: Request) -> JSONResponse:
@@ -129,17 +180,31 @@ def create_app(snapshot_path: Optional[Path] = None,
         snap = state["snapshot"]
         gen_cfg = gw_client.config()
         gen_status: str = "disabled" if not (gen_cfg["base_url"] and gen_cfg["api_key"]) else "down"
+        dense_ready = state["dense"]["status"] == "ready"
+        strategies = ["bm25"] if snap else []
+        if dense_ready:
+            strategies += ["dense", "hybrid"]
+        es = state["es_backend"]
+        notes = [*([state["load_error"]] if state["load_error"] else []),
+                 *(["generator configured; live health未实测（不标称 up）"] if gen_status == "down" else []),
+                 *([f"dense leg: {state['dense']['status']}（{state['dense']['reason']}）"]
+                   if not dense_ready else [f"dense leg: up（{state['dense']['backend'].describe()}）"]),
+                 *(["es-ik lexical leg（IKB_ES_URL/IKB_ES_INDEX）已注册（hybrid 词法腿优先）"]
+                   if es else [])]
         body = HealthResponse(
             status="degraded" if (snap is None or state["load_error"]) else "ok",
             corpus_snapshot=(snap.corpus_version if snap else "none"),
             chunk_version=CHUNK_VERSION,
-            strategy_available=["bm25"] if snap else [],
+            strategy_available=strategies,
             components=HealthComponents(lexical_index=state["backend"].health(),
+                                        dense_endpoint=("up" if dense_ready
+                                                        else "down" if state["dense"]["status"] == "error"
+                                                        else "disabled"),
                                         generator=gen_status),
-            notes=[*([state["load_error"]] if state["load_error"] else []),
-                   *(["generator configured; live health未实测（不标称 up）"] if gen_status == "down" else [])],
         )
-        return JSONResponse(status_code=200, content=body.model_dump())
+        notes_payload = body.model_dump()
+        notes_payload["notes"] = notes
+        return JSONResponse(status_code=200, content=notes_payload)
 
     @app.post("/v1/retrieval/search")
     async def search(request: Request) -> JSONResponse:
@@ -160,14 +225,16 @@ def create_app(snapshot_path: Optional[Path] = None,
         except ScopeRejected as exc:
             return _error(UNAUTHORIZED, exc.code, exc.message)
 
-        if payload.strategy != Strategy.bm25:
+        dense_ready = state["dense"]["status"] == "ready"
+        if payload.strategy != Strategy.bm25 and not dense_ready:
             return _error(
                 UNAVAILABLE,
                 "EMBEDDING_UNAVAILABLE",
-                f"strategy={payload.strategy.value} 需要 dense 腿后端（embedding endpoint）已注册；"
-                "当前未注册（M4 融合后端已实现但 dense 腿未开通）；如需继续可改用 strategy=bm25",
+                f"strategy={payload.strategy.value} 需要 dense 腿就绪；当前 {state['dense']['status']}"
+                f"（{state['dense']['reason']}）；dense/hybrid 未开通时如实 503，可改用 strategy=bm25",
                 detail={"strategy": payload.strategy.value,
-                        "fusion_note": "RRF 多通道融合适配器已就位；dense 腿注册前不冒充 hybrid"},
+                        "dense_reason": state["dense"]["reason"],
+                        "fusion_note": "dense 腿未就绪不冒充 dense/hybrid；可改用 strategy=bm25"},
             )
 
         if payload.index_revision and payload.index_revision != active_revision():
@@ -184,7 +251,67 @@ def create_app(snapshot_path: Optional[Path] = None,
 
         filters = effective_filters(payload.authorized_scope.max_sensitivity, payload.filters)
         started = time.perf_counter()
-        found = retrieve_hits(payload.query, payload.top_k, filters)
+        comp_of: dict[str, dict] = {}
+        fusion_note: list[str] = []
+        stage = "lexical"
+        if payload.strategy == Strategy.bm25:
+            found = retrieve_hits(payload.query, payload.top_k, filters)
+            comp_of = {cid: {"bm25": {"score": round(score, 6), "rank": rank}}
+                       for rank, (_, cid, score, _e) in enumerate(found, start=1)}
+        else:
+            try:
+                qvec, embed_model = embed_query(payload.query)
+            except GatewayUnavailable as exc:
+                return _error(
+                    UNAVAILABLE, "EMBEDDING_UNAVAILABLE",
+                    f"查询向量化失败（fail-closed）：{exc}",
+                    detail={"strategy": payload.strategy.value})
+            dense_backend = state["dense"]["backend"]
+            try:
+                dense_raw = dense_backend.vector_search(qvec, payload.top_k, filters)
+            except BackendUnsupported as exc:
+                return _error(
+                    UNAVAILABLE, "EMBEDDING_UNAVAILABLE",
+                    f"dense 腿向量维度不一致（缓存与当前 embedding 模型不匹配）：{exc}",
+                    detail={"strategy": payload.strategy.value})
+            if payload.strategy == Strategy.dense:
+                stage = "dense"
+                found = join_hits(dense_raw)
+                comp_of = {cid: {"cosine": {"score": round(score, 6), "rank": rank},
+                                  "embed_model": embed_model}
+                           for rank, (cid, score) in enumerate(dense_raw, start=1)}
+            else:
+                stage = "hybrid"
+                lex_raw: list[tuple[str, float]] = []
+                lex_name = None
+                for lname, backend in ([("es-ik", state["es_backend"])]
+                                       if state["es_backend"] else []
+                                       ) + [("bm25", state["backend"])]:
+                    try:
+                        lex_raw = backend.lexical_search(payload.query, payload.top_k, filters)
+                        lex_name = lname
+                        break
+                    except Exception as exc:  # noqa: BLE001 — 腿降级如实注记（rrf fail-safe 语义）
+                        fusion_note.append(f"lex_leg_degraded:{lname}:{type(exc).__name__}")
+                rank_lists = [lst for lst in (lex_raw, dense_raw) if lst]
+                if not rank_lists:
+                    return _error(UNAVAILABLE, "KB_NOT_READY", "hybrid 两腿均无结果")
+                if not lex_raw:
+                    fusion_note.append("lex_leg_unavailable:hybrid 退化为 dense 单腿序")
+                fused = rrf_fuse_chunks(rank_lists)
+                fused = fused[: payload.top_k]
+                found = join_hits(fused)
+                lex_rank = {cid: r for r, (cid, _s) in enumerate(lex_raw, start=1)}
+                dense_rank = {cid: (r, s) for r, (cid, s) in enumerate(dense_raw, start=1)}
+                comp_of = {}
+                for rank, (cid, score) in enumerate(fused, start=1):
+                    d_rank, d_cos = dense_rank.get(cid), None
+                    comp_of[cid] = {"rrf": {"score": round(score, 6), "rank": rank},
+                                     "legs": {
+                                         "lex": {"name": lex_name, "rank": lex_rank.get(cid)},
+                                         "dense": {} if d_rank is None else {
+                                             "rank": d_rank[0], "cosine": round(d_rank[1], 6),
+                                             "embed_model": embed_model}}}
         latency_ms = int((time.perf_counter() - started) * 1000)
         hits = [
             Hit(
@@ -192,22 +319,25 @@ def create_app(snapshot_path: Optional[Path] = None,
                 document_id=entry.document_id,
                 document_version_id=entry.document_version_id,
                 kb_id=entry.kb_id,
-                stage="lexical",
+                stage=stage,
                 rank=rank,
                 score=score,
                 text=entry.text,
                 heading_path=None,
                 source_locator=SourceLocator(),  # M0 无结构定位信息，全部字段 null（不编造）
-                score_components={"bm25": {"score": round(score, 6), "rank": rank}},
+                score_components=comp_of.get(cid, {"score": round(score, 6), "rank": rank}),
             )
             for rank, cid, score, entry in found
         ]
         post_filter = bool(filters.sensitivity_max or filters.tags)
+        if fusion_note and stage == "hybrid":
+            for comp in comp_of.values():
+                comp["legs"]["fusion_note"] = list(fusion_note)
         return JSONResponse(
             status_code=200,
             content=SearchResponse(
                 index_revision=active_revision() or "",
-                strategy="bm25",
+                strategy=payload.strategy.value,
                 filter_pushdown="post_filter" if post_filter else "native",
                 latency_ms=latency_ms,
                 hits=hits,
