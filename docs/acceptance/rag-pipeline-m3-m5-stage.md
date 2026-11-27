@@ -599,3 +599,49 @@ dense 双腿同时就绪——本轮**暂不开通**（两端点侧：检索层�
   `m6f-llm-probe.py`（sha `d3f9239bceca1e5d`）、`m6f-deploy.sh`（sha `d62c76fcb27bd883`，
   开关管理 + 重启 + health 检查，152 同版执行）；凭据全程只经
   sudo→env 注入，值不打印不入 Git（eval/probe 脚本内置 zero-print 约束）。
+
+## 16. M6f 开通落盘 + M6G 轻图谱数据底座（2026-11-27，用户授权"继续推进"）
+
+### 16.1 rerank 运行态开通（决策节点落地，env 单行变更、零代码变更）
+
+复用 m6f-deploy.sh `red` 模式：`IKB_RERANK_ENABLED=1` 写入 152 `ikb_llm.env` +
+systemd 双实例重启。核验（全部真实执行）：
+- health 两实例 200，`reranker=down`（enabled+configured，live health 未实测不标称 up
+  口径维持）、notes 重排版注记在位；
+- 8901 evidence_only 冒烟（2 条，top_k=10）：`rr_notes=2/2`、evidence 生成正常
+  （`SMOKE-20261127T080009Z-red-enabled-port8901.json` sha `1899acc93dff26ee`）；
+- 8900 llm 模式 3 条回归抽查：q0007/q0116/q0378 全 `generated`（qwen3-instruct 配置序）、
+  `rr_note=yes`、evidence=5，与 §15.4 定性结论一致；
+- **运行态终态 = rerank 开通（red）**；回退方式不变 = 删 `IKB_RERANK_ENABLED` 行 + restart。
+  代码 baseline 仍为 `3f977a4`（本轮无代码变更）。
+
+### 16.2 M6G 轻图谱 / 相关推荐数据底座（离线只读，演示数据边界）
+
+`artifacts/tasks/m6g-related-graph.py`（sha `494bc5a3fec623e4`）在本地对齐资产上构建：
+快照 89 份文档节点 + 复用 M6e dense 缓存（4071×1024 bge-m3，文档向量 = chunk 均值归一化）。
+边三类（全部规则+向量计算，**无 LLM 生成内容**）：
+- **dense_topk**：文档级余弦 top-5 近邻（>0.30 经验阈值，如实标注）→ 445 条
+  （均值 ~5.0/文档）；无方向，语义相似语义；
+- **title_cites**：正文《…》引用 → 题名匹配（整题名 + 题名内层《制度名》双层索引，
+  "试行/修订/暂行"tolerant 变体）→ 30 条（有权重=正文出现次数）；方向性"引用/从属"语义；
+- **print_family（印发族）结构性为 0**：语料中印发通知与制度正文为同一文件（通知即正文
+  载体），题名内层名解析后自映射，无法构成"通知→制度"跨文档边——语料命名结构事实，
+  如实记录，不造边。
+
+结构 sanity（`M6G-RELATED-GRAPH-20261127T080224Z.json` sha `9bd56a137f0365af`）：
+- 元数据边入度 top：生产经营管理办法（6 被引）、采购/自有资金采购（4）、保密工作（3）、
+  差旅费（3）——与"基础管理制度被高频引用"的领域直觉一致（sanity，非准确率声称）；
+- 76/89 文档暂无元数据入边（题名引用覆盖有限，isomorphic 反映引用规划不均），如实注记；
+- 4 条歧义匹配（《参股公司"三会"议案表决意见试行办法》两处候选）不建边只记录；
+- 抽样近邻可读性核验（非质量声称）：两书一函通知 → 安全生产管理责任清单（0.8495）、
+  生产经营管理办法（0.8101）；差旅费办法 → 接待管理办法（0.8731）——管理域邻近合理。
+
+**诚实边界**：推荐质量无 golden 集，本轮仅结构 sanity 与抽样可读性核验，**不做任何
+准确率/命中率声称**；文档向量为 chunk 均值归一化（近似，非专用 doc-embed）；该底座
+仅供后续"相关制度"推荐功能的对照组构建（LLM 全图抽取/协作推荐仍为缓行决策，既定）。
+
+### 16.3 产物指纹（gitignored，已登记 §4 索引）
+
+- `9bd56a137f0365af` M6G-RELATED-GRAPH-20261127T080224Z.json（节点/边/sanity/抽样全量）
+- `1899acc93dff26ee` SMOKE-20261127T080009Z-red-enabled-port8901.json（开通态 evidence_only 冒烟）
+- 脚本：`artifacts/tasks/m6g-related-graph.py`（sha `494bc5a3fec623e4`，可复算）；

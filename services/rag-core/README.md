@@ -75,11 +75,12 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
 - rerank：M6d 实测 bge-reranker-v2-m3 质量最优（hit@1 0.8841）；**运行态已具备红/蓝对照能力**
   （`IKB_RERANK_ENABLED`，QA 证据链路重排腿，commit `3f977a4`，pytest 107 passed），M6F 端到端
   红/蓝评测：red hit@1 0.8865 vs blue 0.7657，**12胜/1负 p=0.0034（显著）**、延迟 22→322ms（中位），
-  **运行态默认关闭**，开通落盘属独立决策节点（阶段文档 §15）；qwen3-reranker 崩坏如实记录。
+  **已开通 152 运行态**（§16.1 用户授权：冒烟 rr_notes=2/2 + llm 3 条回归核验，回退 = 删 `IKB_RERANK_ENABLED` 行 + restart）；qwen3-reranker 崩坏如实记录。
 - chunker v1 vs v2 与 RRF 增益的**正式选型结论**已在 reviewed golden + 文档级口径下定论（§12）。
 - 服务内存腿（快照 in-proc）已注册 ES 词法腿 + dense 向量缓存腿；IndexRevision 校验与 chunk
   新增修订的向量增量构建待后续运维自动化。
-- QA/answer 检索证据链路：**默认词法**（`IKB_RERANK_ENABLED` 关闭时与 M5 验收一致）；开启后为
+- QA/answer 检索证据链路：**关闭=词法（与 M5 验收一致）**，**152 运行态已开通重排腿**
+  （§16.1，回退 = 删 `IKB_RERANK_ENABLED` 行 + restart）；开启后为
   "lex60∪dense60 候选池 + 重排"（组合效应，红/蓝数据见阶段文档 §15）；生成超参可注入
   （`IKB_CHAT_EXTRA_PARAMS`）。
 - 152 独立部署（systemd 双实例、迁移、密钥文件）状态以阶段记录为准，本机 `.venv` 仅为本地占位，未启用。
