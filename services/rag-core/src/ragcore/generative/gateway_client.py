@@ -7,6 +7,9 @@
 - API Key 只经服务端环境注入（INTERNAL_LLM_API_KEY，无 VITE_ 前缀、不入 Git/日志）。
 
 transport 注入：默认 urllib 实现；测试注入 fake transport 覆盖正/负例，不触网。
+
+EmbeddingClient（dense 腿用）：同 ADR-0002 语义，独立允许列表 env IKB_EMBED_MODELS，
+端点 POST {base}/embeddings（OpenAI 兼容）；向量仅作检索输入，语义增益以评测口径说话。
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from typing import Any, Callable, Optional
 BASE_URL_ENV = "IKB_MODEL_BASE_URL"
 API_KEY_ENV = "INTERNAL_LLM_API_KEY"
 ALLOWLIST_ENV = "IKB_CHAT_MODELS"
+EMBED_ALLOWLIST_ENV = "IKB_EMBED_MODELS"
 DEFAULT_TIMEOUT_S = 60
 
 Transport = Callable[[str, str, dict[str, str], bytes, int], dict[str, Any]]
@@ -117,6 +121,75 @@ class GatewayClient:
             return data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise GatewayUnavailable("gateway chat payload malformed") from exc
+
+
+class EmbeddingClient:
+    """OpenAI 兼容 /embeddings 客户端（内网网关，dense 腿用）。
+
+    语义与 ADR-0002 生成腿一致：**独立允许列表**（env IKB_EMBED_MODELS）∩ 网关在线列表、
+    发起前服务端复验 model_id、传输/协议失败统一 fail-closed、密钥只经 env。
+    """
+
+    def __init__(self, transport: Optional[Transport] = None,
+                 timeout_s: int = DEFAULT_TIMEOUT_S) -> None:
+        self._gw = GatewayClient(transport=transport, timeout_s=timeout_s)
+
+    def config(self) -> dict[str, str]:
+        cfg = self._gw.config()
+        cfg["allowlist"] = "|".join(
+            m.strip() for m in os.environ.get(EMBED_ALLOWLIST_ENV, "").split(",") if m.strip())
+        return cfg
+
+    def resolve_model(self, requested: Optional[str] = None) -> str:
+        """允许列表（IKB_EMBED_MODELS）∩ 网关在线列表；失败/空交集如实不可用。"""
+        cfg = self.config()
+        if not cfg["base_url"] or not cfg["api_key"] or not cfg["allowlist"]:
+            raise GatewayUnavailable("embedding config missing (base_url/api_key/embed-allowlist)")
+        allow = set(cfg["allowlist"].split("|"))
+        if requested and requested not in allow:
+            raise GatewayUnavailable("requested embed model not in server allowlist")
+        online = self._gw._list_models()
+        if requested and requested not in online:
+            raise GatewayUnavailable("requested embed model not currently online at gateway")
+        intersection = allow & online
+        if not intersection:
+            raise GatewayUnavailable("embed allowlist ∩ gateway models is empty")
+        return requested if requested else sorted(intersection)[0]
+
+    def embed(self, texts: list[str], model_id: str,
+              batch_size: int = 64) -> list[list[float]]:
+        """批量向量化。要求：返回按 index 有序、数量与请求一致、全批维度一致；否则 fail-closed。
+
+        model_id 必须先经 resolve_model（复验允许列表归属，不信任调用方）。
+        """
+        cfg = self.config()
+        if not cfg["base_url"] or not cfg["api_key"]:
+            raise GatewayUnavailable("embedding config missing")
+        if not cfg["allowlist"] or model_id not in set(cfg["allowlist"].split("|")):
+            raise GatewayUnavailable("embed model not in server allowlist")
+        if not texts:
+            raise GatewayUnavailable("embed: empty input")
+        vectors: list[list[float]] = []
+        step = max(1, batch_size)
+        for start in range(0, len(texts), step):
+            batch = texts[start:start + step]
+            data = self._gw._fetch(f"{cfg['base_url']}/embeddings", cfg["api_key"],
+                                   {"model": model_id, "input": batch})
+            try:
+                items = data["data"]
+                if not isinstance(items, list) or len(items) != len(batch):
+                    raise ValueError("embedding count mismatch")
+                ordered = sorted(items, key=lambda d: int(d["index"]))
+                if [int(d["index"]) for d in ordered] != list(range(len(batch))):
+                    raise ValueError("embedding index mismatch")
+                vecs = [[float(x) for x in it["embedding"]] for it in ordered]
+            except (KeyError, ValueError, TypeError) as exc:
+                raise GatewayUnavailable("gateway embeddings payload malformed") from exc
+            dim = len(vecs[0])
+            if dim == 0 or any(len(v) != dim for v in vecs[1:]):
+                raise GatewayUnavailable("embedding dim inconsistent/zero")
+            vectors.extend(vecs)
+        return vectors
 
 
 # ---- 提示词模板（生成侧红线：只依据检索证据作答，无证据即拒答） -----------
