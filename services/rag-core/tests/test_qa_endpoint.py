@@ -94,6 +94,21 @@ def test_resolve_model_allowlist_not_gateway(monkeypatch: pytest.MonkeyPatch) ->
         gw.resolve_model(None)
 
 
+def test_resolve_model_default_follows_configured_order(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """缺省解析按 IKB_CHAT_MODELS 配置顺序取首个在线模型（2026-11-27 决断②，
+    弃用字典序隐式默认——配置序 GLM-5.3 在前，但在线的是 qwen3-instruct 时应取后者；
+    若两者都在线则严格取配置首项）。"""
+    for k, v in (("IKB_MODEL_BASE_URL", BASE), ("INTERNAL_LLM_API_KEY", KEY),
+                 ("IKB_CHAT_MODELS", "qwen3-instruct,GLM-5.3")):
+        monkeypatch.setenv(k, v)
+    both_online = GatewayClient(transport=lambda *a, **k: {"data": [
+        {"id": "qwen3-instruct"}, {"id": "GLM-5.3"}]})
+    assert both_online.resolve_model(None) == "qwen3-instruct"   # 严格配置序（非字典序）
+    qwen_down = GatewayClient(transport=lambda *a, **k: {"data": [{"id": "GLM-5.3"}]})
+    assert qwen_down.resolve_model(None) == "GLM-5.3"            # 首选下线 → 顺延次选
+
+
 def test_resolve_model_requested_not_in_online_list(env) -> None:
     def transport(method: str, url: str, headers: dict, body: bytes, timeout: int) -> dict:
         if method == "GET":

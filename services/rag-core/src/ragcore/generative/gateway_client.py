@@ -63,7 +63,9 @@ class GatewayClient:
         return {"base_url": base, "api_key": key, "allowlist": "|".join(allow)}
 
     def resolve_model(self, requested: Optional[str], transport: Optional[Transport] = None) -> str:
-        """允许列表 ∩ 网关在线列表；requested 必须落在交集中。失败/空交集如实不可用。"""
+        """requested 必须落在 允许列表 ∩ 网关在线列表 内；缺省时**按 IKB_CHAT_MODELS 配置顺序**
+        取首个在线模型（显式配置语义，2026-11-27 用户决断②：弃用字典序隐式默认）。
+        失败/空交集如实不可用。"""
         cfg = self.config()
         if not cfg["base_url"] or not cfg["api_key"] or not cfg["allowlist"]:
             raise GatewayUnavailable("generator config missing (base_url/api_key/allowlist)")
@@ -73,10 +75,12 @@ class GatewayClient:
         online = self._list_models()
         if requested and requested not in online:
             raise GatewayUnavailable("requested model not currently online at gateway")
-        intersection = allow & online
-        if not intersection:
-            raise GatewayUnavailable("allowlist ∩ gateway models is empty")
-        return requested if requested else sorted(intersection)[0]
+        if requested:
+            return requested
+        for m in cfg["allowlist"].split("|"):
+            if m in online:
+                return m
+        raise GatewayUnavailable("allowlist ∩ gateway models is empty")
 
     def _list_models(self) -> set[str]:
         cfg = self.config()
@@ -141,7 +145,8 @@ class EmbeddingClient:
         return cfg
 
     def resolve_model(self, requested: Optional[str] = None) -> str:
-        """允许列表（IKB_EMBED_MODELS）∩ 网关在线列表；失败/空交集如实不可用。"""
+        """requested 必须落在 允许列表（IKB_EMBED_MODELS 配置顺序）∩ 网关在线列表 内；
+        缺省时按配置顺序取首个在线模型（与 chat 侧同语义）。失败/空交集如实不可用。"""
         cfg = self.config()
         if not cfg["base_url"] or not cfg["api_key"] or not cfg["allowlist"]:
             raise GatewayUnavailable("embedding config missing (base_url/api_key/embed-allowlist)")
@@ -151,10 +156,12 @@ class EmbeddingClient:
         online = self._gw._list_models()
         if requested and requested not in online:
             raise GatewayUnavailable("requested embed model not currently online at gateway")
-        intersection = allow & online
-        if not intersection:
-            raise GatewayUnavailable("embed allowlist ∩ gateway models is empty")
-        return requested if requested else sorted(intersection)[0]
+        if requested:
+            return requested
+        for m in cfg["allowlist"].split("|"):
+            if m in online:
+                return m
+        raise GatewayUnavailable("embed allowlist ∩ gateway models is empty")
 
     def embed(self, texts: list[str], model_id: str,
               batch_size: int = 64) -> list[list[float]]:

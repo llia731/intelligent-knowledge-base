@@ -51,7 +51,7 @@ def embed_payload(*vecs: list[float]) -> dict:
     return {"data": [{"index": i, "embedding": v} for i, v in enumerate(vecs)]}
 
 
-def test_resolve_default_is_lexicographic(monkeypatch):
+def test_resolve_default_follows_configured_order(monkeypatch):
     env_setup(monkeypatch)
     responses = {"models": {"data": [{"id": "glm-5.3"}, {"id": "bge-m3"},
                                      {"id": "qwen3-embed"}]},
@@ -59,6 +59,15 @@ def test_resolve_default_is_lexicographic(monkeypatch):
     client = EmbeddingClient(transport=fake_transport(responses))
     assert client.resolve_model() == "bge-m3"
     assert client.resolve_model("qwen3-embed") == "qwen3-embed"
+
+
+def test_resolve_default_order_not_lexicographic(monkeypatch):
+    # 判别用例：配置序 qwen3-embed 在前；旧字典序默认（bge-m3）已弃用（2026-11-27 决断②）
+    env_setup(monkeypatch, embed_allow="qwen3-embed,bge-m3")
+    responses = {"models": {"data": [{"id": "bge-m3"}, {"id": "qwen3-embed"}]},
+                 "embeddings": embed_payload(vec(4, 0.5))}
+    client = EmbeddingClient(transport=fake_transport(responses))
+    assert client.resolve_model() == "qwen3-embed"
 
 
 def test_resolve_empty_intersection_fails(monkeypatch):
