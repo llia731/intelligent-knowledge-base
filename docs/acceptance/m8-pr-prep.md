@@ -1,7 +1,7 @@
 # M8：PR 前整备记录与 PR 说明成稿（2026-11-27）
 
-> 分支 `feat/rag-pipeline-m1`（本次冻结点见 §4 commit 清单，领先 `main` 39 commit，
-> 62 文件 +6971 行；本轮 M8 仅新增本文档、eslint ignores 两行与索引小改，无 src 变更）。
+> 分支 `feat/rag-pipeline-m1`（本次冻结点见 §4 commit 清单，领先 `main` 41 commit
+>（含 M8 两个 docs commit），63 文件 +7059 行（数字为推送冻结态，以 §六 为准）；本轮 M8 仅新增本文档、eslint ignores 两行与索引小改，无 src 变更）。
 > 依据 AGENTS：常规开发走独立分支与 PR、不直改 main；本轮**未推送、未开 PR、未合并**——
 > PR 由用户确认后自行发起。本文件 = 发 PR 前的完整验证矩阵 + 可直接粘贴的 PR 说明稿。
 
@@ -76,3 +76,42 @@ ingestion 任务面（计划级）、契约 v0.1 文档对齐现实，及 M0→M
 1. 用户确认后推送分支并开 PR（本仓库 PR 模板的 checklist 可引用本文档 §一）；
 2. CI 标准环境补跑三项（上表 ⚠️ 项）；
 3. 前端↔rag-core 接线（安全方案先行）；IndexRevision 打通；M6G/M6H 图谱产品化与语义终审（前轮已汇报）。
+
+## 六、推送内容清单（`git push -u origin feat/rag-pipeline-m1`，待用户决断）
+
+推送范围 = `main..HEAD` 共 **41 commit / 63 文件 / +7059 行**（merge-base `b8f9e201`，
+本地分支无远端跟踪，push 后需创建 PR 指向 `main`）。
+
+### 6.1 commit 分组（评审建议按层切入）
+
+| 组 | commits（oneline） | 内容 |
+|---|---|---|
+| **代码 feat/fix（16）** | `cea2c91`(M0 bm25+scope+chunker parity) → `63df1cf`(M1 语料同步) → `a6e4ae3`(M2 血缘迁移) → `03820c8`(M3 chunker v2) → `e95472e`(M4 RRF+M5 QA) → `dd8b776`(evidence_only) → `e19ecea`(网关错误分类) → `15fbda7`(parse_gate) → `7f53d77`(EmbeddingClient) → `c75fcbc`(配置序缺省模型) → `b092591`(运行态 dense/hybrid+ES 腿) → `bbac08b`(超参注入修复 GLM 空 content) → `3f977a4`(rerank 开关腿) → `2171f5d`(M7 ingestion+契约对齐) | `services/rag-core/` 全部 src/tests/migrations/fixtures/tools |
+| **文档 docs（22）** | `4cf9690`→`187eca6`→`cc8fb25`→`d027213`(M0-M2 审阅) → `ab6fad8`(契约 v0.2) → `3c0ad22`/`c6380f0`/`487435d`/`9f502b7`/`ad3340c` → `2a550fc`(e2e 记录) → `041f750` → `0c9444e` → `52ba457`/`f31f10c`(golden 复核) → `ba4bf04`(阶段索引+README) → `cee4bd8`(选型定论) → `478130d`(dense 评测) → `1a505f4` → `6fa0775`/`8a9240b`(M6f/M6G) → `4f2ca26`(M6H) → `94676bb`(贴合度评估) | 阶段记录/索引/契约/评估/盘点 |
+| **卫生 chore/配置（3）** | `6600116`(drop unused import), `8225349`(M8 PR-prep + eslint 扫描面修正), `.gitignore` 1 行 | eslint ignores 增 artifacts/.tmp-driver |
+
+### 6.2 按文件域的评审重点（Codex 切入建议）
+
+| 文件域 | 规模 | 建议评审视角 |
+|---|---|---|
+| `services/rag-core/src/ragcore/app/main.py` | 731 行 | 四端点 fail-closed 语义、受权过滤先于重排、ingestion commit 边界（IndexRevision 不生成） |
+| `generative/gateway_client.py` | 323 行 | 三客户端独立允许列表∩在线、批量校验 fail-closed、超参注入合法化 |
+| `adapters/search/` 5 文件 | ~490 行 | 统一契约、ids 全等校验拒载、ES 只读如实 |
+| `security/scope.py` + tests/test_scope_security.py | — | HMAC 验签负例、fail-closed 缺省 |
+| `pipeline/chunker.py` + parity fixtures | — | 与 TS chunkText 逐字对齐锚定 |
+| `migrations/0002/0003` | 77 行 | 仅触服务库（152 已在线）；根 auth 迁移未动 |
+| `docs/acceptance/*` 6 文件 | ~1350 行 | 指纹登记与"不得推导"边界措辞是否符合仓库规范（AGENTS §4/§5/§8） |
+| `docs/architecture/rag-service-contract-v0.{1,2}.md` + design v1.0 | ~200 行 | v0.1 §〇 实现状态注记与现实的对应 |
+
+### 6.3 gitignored 产物（**不随推送**，仓库外留档）
+
+- eval runs / 语料快照 / dense 缓存 / 图谱产物 / M7 冒烟：`artifacts/`（指纹已登记
+  `docs/acceptance/rag-core-stage-index.md` §4/§5，审计时可按 sha16 复核）；
+- 152 侧：服务代码部署件与备份锚点（`ikb-transfer/m7_backup_*`）、服务密钥
+  （`/data/ikb/secrets/*`，零打印、永不入 Git）。
+
+### 6.4 评审后建议动作（供 Codex/用户）
+
+1. CI（Linux/Node24）复跑合并前置三项：`npm test`（含 TS 腿）/ `npm run build:dev` / `npm run check:auth`；
+2. 评审无阻塞意见 → 推送 + 开 PR（正文用本文 §三）；
+3. 评审发现的边界措辞/实现问题 → 回灌本分支后再推送（本清单按 commit 粒度分组，便于定向 revisi）。
