@@ -77,6 +77,8 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
   红/蓝评测：red hit@1 0.8865 vs blue 0.7657，**12胜/1负 p=0.0034（显著）**、延迟 22→322ms（中位），
   **已开通 152 运行态**（§16.1 用户授权：冒烟 rr_notes=2/2 + llm 3 条回归核验，回退 = 删 `IKB_RERANK_ENABLED` 行 + restart）；qwen3-reranker 崩坏如实记录。
 - chunker v1 vs v2 与 RRF 增益的**正式选型结论**已在 reviewed golden + 文档级口径下定论（§12）。
+- 图谱/相关推荐底座（M6G/M6H）：三层抽取演示数据已备（L1 元数据 + L2 结构规则 + L3 LLM
+  span 溯源 94.4%），合并图 646 唯一边；**演示数据、未进服务端/前端，无推荐质量声称**（§17）。
 - 服务内存腿（快照 in-proc）已注册 ES 词法腿 + dense 向量缓存腿；IndexRevision 校验与 chunk
   新增修订的向量增量构建待后续运维自动化。
 - QA/answer 检索证据链路：**关闭=词法（与 M5 验收一致）**，**152 运行态已开通重排腿**

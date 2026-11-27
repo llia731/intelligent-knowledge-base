@@ -645,3 +645,56 @@ systemd 双实例重启。核验（全部真实执行）：
 - `9bd56a137f0365af` M6G-RELATED-GRAPH-20261127T080224Z.json（节点/边/sanity/抽样全量）
 - `1899acc93dff26ee` SMOKE-20261127T080009Z-red-enabled-port8901.json（开通态 evidence_only 冒烟）
 - 脚本：`artifacts/tasks/m6g-related-graph.py`（sha `494bc5a3fec623e4`，可复算）；
+
+## 17. M6H 图谱抽取三层递进（2026-11-27，用户授权"持续推进直至需人工干预节点"）
+
+### 17.1 L2 结构规则层（零 LLM，确定性）
+
+`artifacts/tasks/m6h-l2-structure.py`（sha `85e54dfacf04f1cc`），89 份快照文本正则+题名解析；
+产物 `M6HL2-STRUCT-20261127T081123Z.json`（sha `84ddd9060128146d`）：
+- **supersedes（废止链）1 条**（`needs_review=true`：指涉"原院安全生产管理办法"前身旧版
+  不在库，命中对象为印发通知载体——span 溯源在，语义歧义如实标注，不静默建边）；
+  另 11 处废止提及因前身文档不在库不建边（`unresolved_by_kind.supersedes=11`）；
+- **based_on（上位法/依据）7 条**：全部 span 可溯源，抽验语义成立（前缀剥离兜底也有命中
+  正确案例，如"四川省交通运输厅…固定资产管理办法"→现行办法）；
+- **administered_by（归口/解释部门）38 条 → 18 个部门实体节点**（文本提取实名，未做
+  组织架构别名对齐，如实标注）；
+- 63 处未命中提及只计数不建边（52 based_on 多为 ISMS 子程序名/外部法律，**库内无此文档
+  属实**，后续补录语料可回填）；与 M6G title_cites 对间重叠 3 条（语义子型区分如实记录）。
+
+### 17.2 L3 LLM 目标式抽取（152 实机，schema 约束，先试点后全量）
+
+脚本：试点 `m6h-l3-llm-extract.py`（sha `38d171717bb52d3a`）→ 全量 `m6h-l3-full.py`
+（sha `b1a1d1c08d22f747`）；模型 qwen3-instruct（配置序缺省，同运行态关思考治理），
+文档全切片 6000 字/片、6 并发、瞬时失败重试 1 次：
+- **试点**（3 份代表文档：ISMS 大文件/两书一函通知/生产经营办法通知）：6 调用 0 错、
+  JSON 合规 6/6、span 溯源 35/35、延迟中位 1.6s/片
+  （`M6HL3-LLMPILOT-20261127T081411Z.json` sha `9cf298d6708f5835`）；
+- **全量**（89 份 / 205 片）：0 错、JSON 合规 **97.1%**、关系 1290 条其中 **span 逐字
+  溯源 94.4%（1218 条）**、prompt 59.3 万/completion 8.4 万 token、延迟中位 3.0s、
+  墙钟 ~4.5 分钟（`M6HL3-LLMFULL-20261127T081942Z.json` sha `d12851eb9917e27d`）；
+- **速度结论（实测取代 §16 前的估算）**：全库 LLM 抽取 ≈ 4.5 分钟而非小时级——
+  "全图太慢"的疑虑按实测推翻；慢的真约束是**语义核验人力**而非算力；
+- **honesty**：LLM 边机器可验下界=JSON 合规+span 溯源；语义正确性由 AI 代理抽验
+  （下条）+ 人工终审缺位如实标注；relations_raw 原样入档（含围栏修补轨迹）。
+
+### 17.3 合并图谱与 agent 抽验（`M6H-GRAPH-20261127T082029Z.json` sha `0a95a1b3e6d5076d`，
+脚本 `m6h-combine-graph.py` sha `5ae95e82cdaa483f`）
+
+- 合并层：L1（M6G 元数据 475 触边）+ L2（46）+ L3（253 条 span-ok 边入图；965 条
+  LLM 提及因 target 无库内文档**不造边**——cites 724/based_on 188/supersedes 28/
+  administered_by 25，多为库外程序名与上级集团制度，如实计数供补录回填）；
+- 唯一边 **646**：dense_topk 445 / title_cites 30 / based_on 17 / administered_by 118 /
+  cites 35 / supersedes 1；**层间相互印证 32 对**（multi_layer）；
+- **AI 代理抽验（15 条，用户授权范围，非人工专家终审）**：based_on 6/6、
+  administered_by 5/5 span 语义成立（1 条 via=suffix 指涉上级集团制度名接近，已带
+  needs_review）；supersedes LLM 入图 0 条——库外前身不造边行为与 L2 一致；
+- 已知噪声如实：部门实体存在别名分裂（"人力资源部/人力资源部门"）与个别误拓名
+  （规划文档名被当部门，dest 类过滤后续收紧），实体归一化未做（列入 18.2 待决）。
+
+### 17.4 运行态与产物
+
+- 本轮**零运行态变更**（152 服务与 env 未动，rerank 开通态维持 §16.1 终态）；
+  全部为离线抽取/合并，152 仅承担 LLM 网关调用（205 次 chat + 试点 6 次）；
+- gitignored 产物指纹：`84ddd9060128146d`（L2）/ `9cf298d6708f5835`（试点）/
+  `d12851eb9917e27d`（全量）/ `0a95a1b3e6d5076d`（合并图）；凭据全程 sudo→env 零打印。

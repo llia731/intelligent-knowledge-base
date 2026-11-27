@@ -1,8 +1,8 @@
 # RAG 后端（rag-core）阶段成果索引
 
 > 更新日期 2026-11-27（§2 新增 `3f977a4` rerank 红蓝对照实现；§3 pytest 107 passed + 152
-> rerank 开通；§4 新增 M6F/M6G 产物；§6 新增 M6F 端到端红/蓝数据；§7 第 6 项开通落地；
-> §8 新增 M6f 开通与 M6G 图谱边界）。受测源码：分支 `feat/rag-pipeline-m1`
+> rerank 开通；§4 新增 M6F/M6G/M6H 产物；§6 新增 M6F 端到端红/蓝数据；§7 第 6 项开通落地、
+> 6a 数据底座完成；§8 新增 M6f 开通与 M6G/M6H 图谱边界）。受测源码：分支 `feat/rag-pipeline-m1`
 > （本地 `main` 起 34 个提交，基于 `b8f9e20`，最新 `3f977a4`；按约定 **PR 暂不推送、未开
 > PR、未合并**）。测试基线：pytest **107 passed**（本地系统 Python 3.12，`PYTHONPATH=src`，
 > 受测 `3f977a4`）。本索引登记阶段产物的位置与校验方式；`artifacts/`（gitignored 任务产物）
@@ -80,6 +80,10 @@
 | `71fdd57c6f3d5a9f` | m6f-paired-analysis.json | 红蓝配对 McNemar（red vs blue 12W/1L p=0.0034；blue 复测 0W/0L 无漂移）；同目录 `.py` sha `ed636bba3ffb3211` 可复算 |
 | `1899acc93dff26ee` | SMOKE-20261127T080009Z-red-enabled-port8901.json | **rerank 开通态运行核验**（evidence_only 冒烟 2 条，rr_notes=2/2，§16.1） |
 | `9bd56a137f0365af` | M6G-RELATED-GRAPH-20261127T080224Z.json | **M6G 轻图谱演示数据**（89 节点 dense_topk 445 边 + 元数据引用 30 边 + sanity/抽样；非生产推荐结果） |
+| `84ddd9060128146d` / `9cf298d6708f5835` / `d12851eb9917e27d` | M6HL2-STRUCT-…081123Z / M6HL3-LLMPILOT-…081411Z / M6HL3-LLMFULL-…081942Z | **M6H 图谱 L2 规则 / LLM 试点 / LLM 全量**（L2 span 溯源；全量 205 片 0 错、JSON 97.1%、关系 1290 条 span 溯源 94.4%，§17.2） |
+| `0a95a1b3e6d5076d` | M6H-GRAPH-20261127T082029Z.json | **三层合并图谱**（646 唯一边，层间印证 32；L3 边全部 needs_review） |
+| — | tasks/m6h-l2-structure.py（sha `85e54dfacf04f1cc`） / m6h-combine-graph.py（sha `5ae95e82cdaa483f`） | L2 规则抽取 / 三层合并脚本（可复算） |
+| — | tasks/remote/m6h-l3-llm-extract.py（sha `38d171717bb52d3a`） / m6h-l3-full.py（sha `b1a1d1c08d22f747`） | L3 试点 / 全量抽取脚本（152 网关 chat，凭据 env 零打印） |
 | — | tasks/remote/m6f-qa-redblue-eval.py（sha `a9ebed4920c95ee7`） | 152 现场三臂评测脚本（8901 QA 端点，凭据经 env 零打印） |
 | — | tasks/remote/m6f-llm-probe.py（sha `d3f9239bceca1e5d`） / m6f-deploy.sh（sha `d62c76fcb27bd883`） | 8900 llm 模式红臂定性探针 / 开关部署脚本（blue|red|restart + health 核验） |
 | — | tasks/m6g-related-graph.py（sha `494bc5a3fec623e4`） | M6G 轻图谱构建脚本（dense 缓存复用 + 题名双层索引，可复算；本地对齐资产见 §4 依赖文件） |
@@ -180,10 +184,11 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
    如实）+ 8901 冒烟 rr_notes=2/2 + 8900 llm 3 条回归全 generated；回退 = 删行 + restart
    （蓝态=M5 验收行为，随时可达）。延后考虑项 = 重排延迟优化（当前 +300ms/查询）、
    蓝腿池扩展单因子分解实验（未跑，如实记录）。
-6a. **M6G 相关推荐产品化**（新决策节点，数据底座已备）：图谱演示数据与结构 sanity 完成
-   （§16.2，dense_topk 445 + 元数据引用 30 边，无 LLM 内容）；前端"相关制度"接入需
-   用户决断（服务端 API 尚未暴露该底座，未做任何推荐质量声称）。LLM 全图抽取/协作推荐
-   维持缓行既定决策。
+6a. **M6G/M6H 相关推荐产品化**（决策节点，数据底座已备齐三层）：L1 元数据 + L2 结构规则
+   + L3 LLM 全量抽取已完成（§17，646 唯一边、层间印证 32，LLM 全库实测 ~4.5 分钟）；
+   待决项：① services 端图谱 API 是否暴露及形态（未做，未进前端）；② 部门实体归一化
+   （别名分裂/误拓名清单见 §17.3）；③ L3 边语义人工终审（agent 抽验 15 条已记录，
+   非人工专家终审）；LLM 全图抽取的"慢"疑虑实测推翻，**语义核验人力才是瓶颈**。
 7. **解析门禁生产校准**：门禁规则 R1/R2 阈值按更多文类校准；文本层提取并入采集侧工具链。
 
 ## 8. 诚实边界（取用本索引前必读）
@@ -206,6 +211,12 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - **M6G 轻图谱边界**：产物为**演示数据**（gitignored，非生产推荐结果）：推荐质量无 golden、
   无准确率声称；dense 文档向量 = chunk 均值归一化（近似）；print_family 边因"通知即正文
   载体"语料命名结构性为 0（如实记录，不造边）；服务端未暴露图谱 API，未进前端。
+- **M6H 图谱抽取边界**：L3 LLM 边机器可验下界=JSON 合规 97.1% + span 逐字溯源 94.4%
+  （1218/1290），**语义正确性未经人工专家终审**（AI 代理抽验 15 条：based_on 6/6、
+  administered_by 5/5 成立，1 条 via=suffix 需确认）；965 条 LLM 提及因 target 无库内文档
+  不造边（供语料补录回填）；L2 supersedes 仅 1 条且 needs_review（前身旧版不在库）；
+  部门实体别名分裂与个别误拓名已知（entity 归一化未做）；"全图抽取太慢"经实测推翻
+  （205 片 ~4.5 分钟），瓶颈在语义核验人力。
 - 运行态 dense 向量为 **bge-m3 评测缓存复用**（4071×1024 npy，ids 与 chunker v1 重建序全等
   校验）：chunk 新增/修订时缓存失效重建策略尚未自动化（fail-closed 拒载，不会错序使用），
   列入后续运维待办。
