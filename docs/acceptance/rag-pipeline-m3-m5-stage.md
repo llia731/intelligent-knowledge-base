@@ -522,3 +522,80 @@ dense 双腿同时就绪——本轮**暂不开通**（两端点侧：检索层�
   152 同版运行）；规模 `wc=10582B`；
   部署/验证过程脚本置于任务产物目录（`C:\Users\Lenovo\AppData\Local\Temp\opencode\m6e_*`，
   非仓库内容）。
+
+## 15. M6f rerank 运行态红/蓝对照开通实验（2026-11-27，用户授权"选择最合适方案逐步推进"）
+
+### 15.1 决断与实现（commit `3f977a4`，本地 pytest **107 passed** = 94 基线 + 13 新项）
+
+按 §14.2 既定方案落地 **QA 证据重排腿**（默认关闭，红/蓝双态开关式部署）：
+- `generative/gateway_client.py` 新增 `RerankClient`：`POST {base}/rerank`
+  （jina 风格 `results[index,score]`），独立允许列表 `IKB_RERANK_MODELS` ∩ 网关在线列表
+  （配置序缺省语义与 chat/embed 相同），batch 合并后数量/下标越界/非有限分数**全部
+  fail-closed**（`GatewayUnavailable`）；
+- `app/main.py` QA 端点（仅 `IKB_RERANK_ENABLED=1` 时）：候选池 =
+  **词法腿 60 条（ES-ik 优先，不可用退 inproc BM25 并逐一注记）∪ dense 腿 60 条**
+  → `/rerank` 重排 → top_k 为证据。**受权过滤先于重排**（重排不扩大受权范围）；
+  fail-closed 统一 `503 RERANK_UNAVAILABLE`：重排模型解析失败 / dense 腿未就绪 /
+  网关调用失败，**不退词法冒充"已开通"**；`health.components.reranker` 如实
+  （enabled+configured → `down`，不标称 up，与 generator 同口径）；
+- **蓝臂行为不变**：开关关闭时 QA 与 M5 验收词法链路完全一致（回归由既有 94 项测试保障）；
+- 测试 `tests/test_qa_rerank.py` 13 项：RerankClient 单测 7（契约/分批合并/数量不齐/
+  越界与非有限分/允许列表复验/空输入/不在线 fail-closed）+ 端点 6（蓝态不变/红态池扩展与
+  池序直通/重排改变证据序/模型不在线 503/dense 腿缺失 503/health 如实 down）。
+
+### 15.2 152 部署与三臂端到端评测（`m6f-qa-redblue-eval.py` sha `a9ebed4920c95ee7`，8901 evidence_only，golden-v1-agent-reviewed，top_k=10，n=421/文档级 n=414）
+
+部署：代码同步（main.py/gateway_client.py → 152 src 路径，systemd 双实例重启后 health 200），
+`IKB_RERANK_MODELS=bge-reranker-v2-m3` 注入 `ikb_llm.env`（值不打印）；臂切换 =
+`IKB_RERANK_ENABLED` 增删行 + restart（blue→red→blue 复测）。
+
+| 臂 | 快照 | doc_hit@1 | doc_hit@5 | doc_hit@10 | mrr@10 | 检索延迟（中位/均/p90） | rr_notes |
+|---|---|---|---|---|---|---|---|
+| blue_a（词法 BM25，M5 基线） | `db8cdd6c8b1b4ed5` | 0.7657 | 0.9420 | 0.9493 | 0.8431 | 22 / 25.4 / 47 ms | 0/421 |
+| **red（lex60∪dense60→rerank）** | `40b620f5b536d447` | **0.8865** | **0.9734** | **0.9758** | **0.9261** | 322 / 333.7 / 351 ms | 421/421 |
+| blue_a2（复测） | `50cb32a15584a6aa` | 0.7657 | 0.9420 | 0.9493 | 0.8431 | 同 blue_a | 0/421 |
+
+- red 腿构成与延迟如实：lex+dense 并池 ~117→重排网关往返（bge-reranker-v2-m3 批 64），
+  全程 ~322ms 中位（含网关两次 RTT）；拒绝率 0/421（两臂一致，语料内无全空检索）；
+- **同 run 稳定性**：blue_a 与 blue_a2 逐 query 完全一致（0 胜 0 负）——QA 蓝腿
+  （inproc BM25，确定性）与主流水线在本时间窗内无漂移（与 ES live 跨 run 漂移不可混谈）。
+
+### 15.3 配对分析（`m6f-paired-analysis.json` sha `71fdd57c6f3d5a9f`，脚本同目录 sha `ed636bba3ffb3211`，McNemar 精确二项与 §14.2 同法）
+
+- **red vs blue @10：12 胜 / 1 负，p=0.003418（显著）**；胜例含 q0378（ES gap 名单中
+  RRF 挤出代表）、q0216（hybrid 补回代表）；**唯一负例 q0007**（red 反而在 @10 内
+  失去文档命中，llm 定性抽查见 15.4）；
+- **诚实边界（组合因子）**：红臂增益 = 候选池换腿（ES+dense）+ rerank 的**组合效应**，
+  不能归因 rerank 单因子；rerank 单因子配对证据在 M6d（vs dense 10W/0L p=0.002）。
+  如需单因子分解需蓝侧池扩展对照（本轮未跑，尊重不伪造原则如实记录）；
+- n=414 reviewed golden 仍为 **AI 代理复核口径（非人工专家终审）**。
+
+### 15.4 llm 模式红臂定性抽查（8900，qwen3-instruct 默认腿，3 条真实生成）
+
+- q0007（商业秘密密级）：**generated** 1030 字，模型主动声明"证据涉及多个不同领域的
+  管理办法"，分领域归纳——与 q0007 在 red 负例的提醒一致：重排后跨域证据仍可能混入，
+  生成层已如实暴露该特征（不隐瞒）；
+- q0116（三项安全制度）：generated 323 字，内容止于**印发通知页口径**（三项制度名称与
+  印发事实），两附件正文缺失缺口未扩大（红线维持，不编造补全）；
+- q0378（责任追究）：generated 931 字，多域证据如实分述——M3 ES gap 名单中的
+  RRF 挤出代表在 red 腿下恢复正常证据供给。
+
+### 15.5 运行态终态与开通方式
+
+- 评测完成后**运行态已恢复默认 blue**（`IKB_RERANK_ENABLED` 移除，health `reranker=disabled`
+  实测确认，双实例 active）；`IKB_RERANK_MODELS` 行保留（无开关不生效，无副作用）；
+- **开通是否落盘为独立决策节点**。数据面：端到端显著（12W/1L p=0.0034）+ M6d 单因子
+  显著（10W/0L p=0.002）+ 组合延迟 +322ms/查询（可接受性属产品决断）；
+  开通方式（152）：`IKB_RERANK_ENABLED=1` 一行 + `systemctl restart`，回退 = 删行 + restart；
+- 遗留：重排延迟受网关批往返支配，若开通后做尾部优化可考虑 rerank 服务同机直连（未承诺）；
+  蓝腿 BM25→ES-ik 词法对齐（red 候选池用 ES，blue 基线是 BM25）的双因子分解实验留待需要时做。
+
+### 15.6 产物指纹（gitignored `artifacts/eval/` 与 `artifacts/tasks/remote/`，已自 152 拉回）
+
+- `db8cdd6c8b1b4ed5` M6FQA-20261127T074549Z-blue_a.json / `40b620f5b536d447` …154835Z-red.json /
+  `50cb32a15584a6aa` …074857Z-blue_a2.json（逐 query 状态/证据文档序/延迟，可复算）
+- `71fdd57c6f3d5a9f` m6f-paired-analysis.json；`ed636bba3ffb3211` m6f-paired-analysis.py
+- 远端脚本：`artifacts/tasks/remote/m6f-qa-redblue-eval.py`（sha `a9ebed4920c95ee7`）、
+  `m6f-llm-probe.py`（sha `d3f9239bceca1e5d`）、`m6f-deploy.sh`（sha `d62c76fcb27bd883`，
+  开关管理 + 重启 + health 检查，152 同版执行）；凭据全程只经
+  sudo→env 注入，值不打印不入 Git（eval/probe 脚本内置 zero-print 约束）。

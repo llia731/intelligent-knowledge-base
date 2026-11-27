@@ -1,10 +1,11 @@
 # RAG 后端（rag-core）阶段成果索引
 
-> 更新日期 2026-11-27（§2/§3 新增运行态与 rerank 交付；§4 新增 M6d 产物；§6 新增 rerank
-> 结果与决断；§7 第 4/5 项完成、rerank 列入下一节点）。受测源码：分支 `feat/rag-pipeline-m1`
-> （本地 `main` 起 32 个提交，基于 `b8f9e20`，最新 `bbac08b`；按约定 **PR 暂不推送、未开
-> PR、未合并**）。测试基线：pytest **94 passed**（本地系统 Python 3.12，`PYTHONPATH=src`，
-> 受测 `bbac08b`）。本索引登记阶段产物的位置与校验方式；`artifacts/`（gitignored 任务产物）
+> 更新日期 2026-11-27（§2 新增 `3f977a4` rerank 红蓝对照实现；§3 pytest 107 passed；§4 新增
+> M6F 产物；§6 新增 M6F 端到端红/蓝数据；§7 rerank 决断改为"数据+开关能力已备、开通留决策
+> 节点"）。受测源码：分支 `feat/rag-pipeline-m1`
+> （本地 `main` 起 34 个提交，基于 `b8f9e20`，最新 `3f977a4`；按约定 **PR 暂不推送、未开
+> PR、未合并**）。测试基线：pytest **107 passed**（本地系统 Python 3.12，`PYTHONPATH=src`，
+> 受测 `3f977a4`）。本索引登记阶段产物的位置与校验方式；`artifacts/`（gitignored 任务产物）
 > 中文件取用前先核对指纹，修改即失效，需重新登记。
 
 ## 1. 文档地图（按任务进入）
@@ -39,19 +40,21 @@
 | `c75fcbc` | 默认模型改**配置序语义**（chat+embed `resolve_model` 缺省取 `IKB_*_MODELS` 配置序首个在线；2 项判别性新测试） |
 | `b092591` | **运行态 dense/hybrid 检索策略**（`InprocVectorBackend` 余弦缓存严格对齐 fail-closed + `ElasticLexBackend` ES 词法腿 + main.py dense/hybrid 端点与 health 组件；12 项新测试，92 passed） |
 | `bbac08b` | **生成超参 env 注入**（`IKB_CHAT_EXTRA_PARAMS`，GLM 思考耗尽 content 空的运行态修复，2 项新测试 94 passed）+ M6d rerank 评测发现与三层口径配对分析 |
+| `1a505f4` | M6d/M6e 阶段记录 + 成果索引 + README 同步 |
+| `3f977a4` | **QA rerank 重排腿（红/蓝对照开关式）**：`RerankClient`（独立允许列表 `IKB_RERANK_MODELS`，批量合并校验 fail-closed）+ `IKB_RERANK_ENABLED` opt-in（lex60∪dense60 候选池 → `/rerank` → top_k；受权先于重排；503 `RERANK_UNAVAILABLE` 不退词法冒充；health reranker 如实）+ 13 项新测试（107 passed） |
 
 ## 3. 验证基线与远端（152）可验证状态
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| pytest 全套 | **94 passed** | 受测 `bbac08b`（80 基线 + 12 架构/端点 dense 运行态 + 2 项配置序 + 2 项注入超参） |
+| pytest 全套 | **107 passed** | 受测 `3f977a4`（94 基线 + 7 RerankClient 单测 + 6 QA 红蓝端点项） |
 | e2e 实机检查 7/7 | health/search 命中/证据编译/401 全簇 | `E2E-CHECKS-20261126T081355Z.json` sha `b038bf8f5348dd4d` |
 | e2e 血缘汇总 | version `ver_09e7e2bcf8`（pending_review）、parse_job done、12 chunks + revision `idx_a534931d11c4` | `E2E-REPORT-20261126T162500Z.json` sha `cdfec4ff36661895` |
 | 解析门禁实机回归 | GB18580→fallback_required，fb 覆盖率 43.6% | `GATE-CHECK.json` sha `7052cf7dc313373a` |
 | 152 数据库 | 0002/0003 Apply；`ikb_chunk_v2` 7470 行（revision `idx_0fcbd91421a1`，embedding_model=`none-lexical-only` 如实）；v1 计数 4071/3869 未动 | 迁移记录见阶段文档 §6 |
 | 152 ES | `ikb_chunks_v1`（词法腿运行态在用）+ `ikb_chunks_v2`=7470 演示腿；pg_jieba 未建成如实 | 同上 / 阶段文档 §14.3 |
-| 152 服务实例 | **systemd** `ragcore@8900`（llm）/`@8901`（evidence_only），127.0.0.1 only；dense/hybrid 运行态已开通（`IKB_DENSE_VECTOR_CACHE`+`IKB_ES_URL`）；M6e smoke 全绿见阶段文档 §14.5 | systemd 单元 + smoke 记录 §14.5 |
-| 152 密钥 | `/data/ikb/secrets/ikb_core.env`、`ikb_llm.env`（600，服务端生成，值从不打印；`IKB_CHAT_MODELS=qwen3-instruct,GLM-5.3`、`IKB_EMBED_MODELS=bge-m3`、`IKB_CHAT_EXTRA_PARAMS` 关思考治理） | §8 密钥边界 |
+| 152 服务实例 | **systemd** `ragcore@8900`（llm）/`@8901`（evidence_only），127.0.0.1 only；dense/hybrid 运行态已开通（`IKB_DENSE_VECTOR_CACHE`+`IKB_ES_URL`）；rerank 重排腿代码已部署（`IKB_RERANK_MODELS` 登记，`IKB_RERANK_ENABLED` 未配置=默认关闭，health `reranker=disabled` 实测核验）；M6e smoke 全绿见阶段文档 §14.5，M6f 三臂评测见 §15 | systemd 单元 + smoke 记录 §14.5 |
+| 152 密钥 | `/data/ikb/secrets/ikb_core.env`、`ikb_llm.env`（600，服务端生成，值从不打印；`IKB_CHAT_MODELS=qwen3-instruct,GLM-5.3`、`IKB_EMBED_MODELS=bge-m3`、`IKB_CHAT_EXTRA_PARAMS` 关思考治理、`IKB_RERANK_MODELS=bge-reranker-v2-m3`） | §8 密钥边界 |
 
 ## 4. 评测产物指纹（`artifacts/eval/`，gitignored）
 
@@ -73,6 +76,10 @@
 | `8b5f518d2e59bdc5` | rerank-paired-analysis.json | rerank-bge 三层诚实口径配对分析（A 聚合不伪造 p；B 相邻 run vs dense 10W/0L p=0.002；C 历史 13W/1L p=0.0018 带 disclaimer） |
 | `98942c1bd195e0cb` | — | rerank-paired-analysis.py（同目录），三层口径复算脚本，可直接重跑 |
 | — | tasks/remote/m6d-rerank-eval.py（sha `38bf52bf589f878a`） | 152 现场评测脚本（rerank batch64、双标签口径 + 缺口回收扩展） |
+| `db8cdd6c8b1b4ed5` / `40b620f5b536d447` / `50cb32a15584a6aa` | M6FQA-…074549Z-blue_a / …074835Z-red / …074857Z-blue_a2 | **M6F QA 端点红/蓝对照**（8901 evidence_only，top_k=10，逐 query 状态+证据文档序+延迟） |
+| `71fdd57c6f3d5a9f` | m6f-paired-analysis.json | 红蓝配对 McNemar（red vs blue 12W/1L p=0.0034；blue 复测 0W/0L 无漂移）；同目录 `.py` sha `ed636bba3ffb3211` 可复算 |
+| — | tasks/remote/m6f-qa-redblue-eval.py（sha `a9ebed4920c95ee7`） | 152 现场三臂评测脚本（8901 QA 端点，凭据经 env 零打印） |
+| — | tasks/remote/m6f-llm-probe.py（sha `d3f9239bceca1e5d`） / m6f-deploy.sh（sha `d62c76fcb27bd883`） | 8900 llm 模式红臂定性探针 / 开关部署脚本（blue|red|restart + health 核验） |
 
 其余 `RUN-20261125*`（M0-M2 早轮）、GW-SMOKE、E2E-TL/m2_textlayer 为过程记录，以阶段文档引用为准。
 
@@ -131,16 +138,29 @@ chunk 级证据多样性，适配器保留用于 rerank 前证据池与 dense hy
 **跨 run 基线漂移事实**：es-ik-v1 live @10 0.9807 vs M3 持久化 0.9589——跨 run 比较作废，
 rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**决断**：rerank-bge 数据支持开通
 （显著优于 dense；vs 相邻 run hybrid 6W/1L p=0.125 未达显著），但接入属 API 行为变更
-（QA 证据链路换腿），**本轮暂不开通**，红/蓝对照部署方案已写入阶段文档 §14.2；
-运行态已开通 = bm25/es-ik + dense + hybrid 三策略（systemd 双实例 smoke 全绿，§14.3-14.5）。
+（QA 证据链路换腿），本轮先落成**开关式红/蓝对照能力**（见下 M6F），运行态默认关闭。
+
+**M6f QA 端点红/蓝对照（2026-11-27，阶段文档 §15，evidence_only 8901，agent-reviewed n=414，top_k=10）**：
+
+| 臂 | hit@1 | hit@5 | hit@10 | mrr@10 | 检索延迟（中位） |
+|---|---|---|---|---|---|
+| blue（M5 词法 BM25 基线） | 0.7657 | 0.9420 | 0.9493 | 0.8431 | 22 ms |
+| **red（lex60∪dense60→rerank-bge）** | **0.8865** | **0.9734** | **0.9758** | **0.9261** | 322 ms |
+
+配对：red vs blue **12 胜 / 1 负，p=0.003418（显著）**；同 run blue 复测逐 query 一致
+（0W/0L，无漂移界证）；延迟 +300ms 系重排网关往返（batch64）。诚实口径：红臂为
+**池换腿+重排组合效应**，rerank 单因子证据在 M6d（10W/0L p=0.002）；唯一负例 q0007
+（llm 抽查显示生成层主动声明证据跨域，特征如实记录）；**运行态终态=默认 blue**
+（开关值移除、health reranker=disabled 实测核验），开通落盘仍属独立决策节点。
 
 ## 7. 下阶段入口清单
 
 1. ~~**chunker v1 vs v2 + RRF 选型重跑**~~ **已完成（2026-11-27，阶段文档 §12）**：服务索引维持 chunker v1；
    词法 RRF 无文档级增益，保留为 rerank 前证据池与 dense hybrid 用。
-2. ~~**dense/重排腿接入**~~ **已完成（2026-11-27，阶段文档 §13/§14）**：dense/hybrid 评测（§13，
+2. ~~**dense/重排腿接入**~~ **已完成（2026-11-27，阶段文档 §13/§14/§15）**：dense/hybrid 评测（§13，
    hybrid hit@1 0.8261 p=0.00011 显著）+ rerank 双模型评测（§14.1，bge hit@1 0.8841）
-   + 运行态三策略开通（§14.3-14.5）。**遗留**：reranker 运行态开通决策（数据已支持，见 §6 决断行）。
+   + 运行态三策略开通（§14.3-14.5）+ **rerank 红蓝对照开关式落地与端到端评测（§15，red hit@1
+   0.8865 vs blue 0.7657，12W/1L p=0.0034）**。
 3. **批量血缘接入范围**（用户决断项）：e2e 已验证 document_id 命名与 manifest 映射可行；
    语料缺口新事实——《安全生产"两书一函"工作机制》《安全防灾应急指挥调度机制》两附件**正文缺失**
    （仅印发通知行），补录后 q0116 覆盖注记与 q0117/q0118 no_answer 判定需回填。
@@ -152,9 +172,12 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
    （`IKB_ES_URL`/`IKB_ES_INDEX`）+ dense/hybrid 开通（npy 常驻 ~16MB，ids 重建序全等校验
    fail-closed，不引入独立向量库）+ 实机 smoke 全绿；运行态故障（GLM 思考耗尽致 content 空）
    已发现、修复并验证（§14.4，commit `bbac08b`）。
-6. **rerank 运行态开通**（新决策节点，数据已支持）：`IKB_RERANK_ENABLED` + es60∪dense60
-   候选池红/蓝对照；QA 证据链路换腿前重跑端到端评测与负例验证；qwen3-reranker 崩坏根因
-   （指令模板不匹配嫌疑）未深挖，开通只考虑 bge-reranker-v2-m3（251.4ms/批延迟实测）。
+6. **rerank 开通落盘**（决策节点——端到端评测与负例验证已完成，§15）：能力已具备
+   （`IKB_RERANK_ENABLED` 开关式，蓝态=M5 验收行为）+ 数据已显著（端到端 12W/1L p=0.0034、
+   M6d 单因子 10W/0L p=0.002）；切换成本 = 152 env 一行 + restart，回退同法；
+   延后考虑项 = 重排延迟优化（当前 +300ms/查询）、蓝腿池扩展单因子分解实验（未跑，如实记录）、
+   延迟可接受性属产品判断。qwen3-reranker 崩坏根因（指令模板不匹配嫌疑）未深挖，
+   开通只考虑 bge-reranker-v2-m3（251.4ms/批延迟实测）。
 7. **解析门禁生产校准**：门禁规则 R1/R2 阈值按更多文类校准；文本层提取并入采集侧工具链。
 
 ## 8. 诚实边界（取用本索引前必读）
@@ -170,6 +193,10 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
   指标直比较无效，rerank 结论只采 run 内 + 配对（带 disclaimer）口径（§14.2 三层诚实口径）。
 - qwen3-reranker 崩坏（0.1618）未深挖根因，仅如实记录；GLM-5.3 关思考后输出语言漂向英文为
   模型层特性，运行态默认由配置序落到 qwen3-instruct。
+- **M6f 红蓝对照边界**：红臂增益为池换腿+重排**组合效应**（单因子里程碑见 M6d）；red vs blue
+  蓝腿为 inproc BM25 基线（ES 词法腿属池构成因子之一）；延迟 +300ms/查询实测（中位 22→322ms）；
+  评测实例为 evidence_only，llm 模式仅 3 条定性抽查（q0007/q0116/q0378，含跨域证据混入
+  模型自曝与两书一函通知页口径）；运行态终态=默认关闭（health reranker=disabled 实测核验）。
 - 运行态 dense 向量为 **bge-m3 评测缓存复用**（4071×1024 npy，ids 与 chunker v1 重建序全等
   校验）：chunk 新增/修订时缓存失效重建策略尚未自动化（fail-closed 拒载，不会错序使用），
   列入后续运维待办。
