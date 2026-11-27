@@ -406,3 +406,119 @@ vlm/coder/agent_llm/asr/tts（场景不对口）。
 
 - `cdfec4ff36661895` E2E-REPORT-20261126T162500Z.json（血缘/解析/分块/revision 汇总）
 - `b038bf8f5348dd4d` E2E-CHECKS-20261126T081355Z.json（7/7 实机检查明细）
+
+## 14. M6d rerank 评测与 M6e 运行态统一（2026-11-27 补记，均实机执行）
+
+> 前置：§13 三项部署决断均获用户批准（systemd 双实例 + ES adapter 注册运行态 + dense/hybrid
+> 开通；`IKB_EMBED_MODELS=bge-m3` 服务端 env）。本节两组工作：M6d 双 reranker 实机评测
+> （reranker 是否入运行态"以数据说话"）+ M6e 运行态部署与实机 smoke（含一次真实故障的
+> 发现与修复）。密钥全程只经服务端 env，值从不打印。
+
+### 14.1 M6d：双 reranker 实机评测（run `M6DRERANK-20261127T030842Z.json`，sha `664ebba363f3296f`）
+
+- 候选池 es60 ∪ dense60（union），双 reranker（网关 `/rerank`，jina 风格生成
+  `results[index,relevance_score]`），batch_size=64、top_n=len(batch)；
+- 延迟均值：es_top100 4.4ms、**bge-reranker-v2-m3 251.4ms**、qwen3-reranker 1831.8ms；
+- agent-reviewed 口径 n=414（文档级去重，与 §12/§13 一致；AI 代理复核非人工专家终审）：
+
+| 通道 | hit@1 | hit@5 | hit@10 | mrr@10 |
+|---|---|---|---|---|
+| es-ik-v1（本 run live） | 0.7729 | 0.9565 | 0.9807 | 0.8525 |
+| dense-v1-bge-m3 | 0.8164 | 0.9614 | 0.9758 | 0.8791 |
+| hybrid(es+dense) | 0.8188 | 0.9710 | 0.9783 | 0.8891 |
+| **rerank-bge(es60∪dense60)** | **0.8841** | **0.9807** | **0.9879** | **0.9274** |
+| rerank-qwen(es60∪dense60) | 0.1618 | 0.6522 | 0.8696 | 0.3653 |
+
+- **qwen3-reranker 崩坏（0.1618）**：疑似指令模板不匹配（且单条延迟 1.8s，质量同崩），
+  仅回收 1 条缺口（q0397），未深挖、如实记录**不冒充可用**；
+- es-ik-v1 live 与 M3 持久化排名出现漂移（@10 0.9807 vs 0.9589）——**跨 run 基线比较作废**，
+  M6d 结论只采 run 内一致口径；
+- 缺口回收（本 run live 口径，ES@10 缺失 8 条）：rerank-bge 回收 5、hybrid 2（q0006/q0216）。
+
+### 14.2 M6d 配对分析（三层诚实口径，`rerank-paired-analysis.json` sha `8b5f518d2e59bdc5`，复算脚本同目录 `rerank-paired-analysis.py` sha `98942c1bd195e0cb`）
+
+1. **A run 内聚合**：rerank-bge @10 0.9879 vs es live 0.9807——es live 未逐 query 持久化，
+   **不给配对 p 值**（不伪造配对显著性）；
+2. **B 相邻 run 配对**（vs `M6CDENSE` live hybrid/dense 排名，间隔约 10 分钟，受 ES 波动稀释、
+   结论偏保守）：
+   - rerank-bge vs dense @10：**10 胜/0 负，p=0.0020（显著）**；
+   - rerank-bge vs hybrid @10：6 胜/1 负，p=0.125（方向为正、未达显著线）；
+3. **C 历史基线对照**（vs RUN-M3-RANKINGS es-ik 持久化）：13 胜/1 负，p=0.0018——漂移最大，
+   仅历史对照不作正式结论依据。
+
+**M6d 决断（依数据 + 管线边界，用户已授权"以 M6d 实测数据说话"）**：rerank-bge 质量全面领先
+（hit@1 0.7729→0.8841，run 内与三层配对口径方向一致），**数据支持开通**；但其接入属 API 行为
+变更（QA 答案端点现行为词法检索，全部 M5 fail-closed 验收基于词法链路），且候选池依赖 ES 与
+dense 双腿同时就绪——本轮**暂不开通**（两端点侧：检索层三通道已可用、QA 证据层保持已验收
+词法链路不变），留作下一决策节点：如确认开通，建议以独立策略参数
+（如 `IKB_RERANK_ENABLED` + 候选池 es60∪dense60）实现红/蓝对照部署，QA 端点切换前需重跑
+端到端评测与负例验证。本轮运行态结论：**bm25/es-ik + dense + hybrid 三策略可用**（见 14.3）。
+
+### 14.3 M6e 运行态代码与部署（用户决断③，全部实测）
+
+**代码（commit `b092591`，pytest 92 passed）**：
+- `adapters/search/dense.py`（`InprocVectorBackend`）：chunk_id 顺序 × 归一化 float32 矩阵余弦；
+  缓存 ids 与 chunker v1 重建序**全等校验**（不一致拒载 fail-closed，不猜序）；sensitivity
+  天花板 post-filter 与 M0 BM25 同语义（`filter_pushdown=post_filter` 如实标注）；
+- `adapters/search/es_lex.py`（`ElasticLexBackend`）：纯 HTTP transport 注入，match 查询，
+  chunk_id 缺失按 document_id+ordinal 兜底合成，health 走 `/_count`；写路径如实抛
+  `BackendUnsupported`（评测态只读，不冒充写能力）；
+- `main.py`：env opt-in `IKB_DENSE_VECTOR_CACHE`（.npy + .ids.json）与 `IKB_ES_URL`/`IKB_ES_INDEX`；
+  `strategy=dense`（网关查询向量 → 余弦）/`hybrid`（chunk 级 RRF，词法腿 ES-ik 优先、
+  不可用退进程内 BM25 并逐一降级注记）；dense/hybrid 腿未就绪一律 503 `EMBEDDING_UNAVAILABLE`
+  附原因，**不冒充**；health 增 `dense_endpoint`（up/down/disabled）与 `strategy_available`
+  真实开关、腿状态 notes；
+- QA/answer 检索**维持词法不动**（hybrid 证据路径属新变量，按 14.2 决断暂不切）；
+- `test_search_strategies.py` 12 项（adapter 纯单测 + 端点正/负例：缓存错序拒载 503、
+  网关 down fail-closed、hybrid 腿降级注记等），全程 transport/临时缓存注入不触网。
+
+**部署（152）**：
+- serving 语料 `/data/ikb/app/serving/`（89 份快照 + manifest，与 ikb_chunks_v1 同源）；
+- dense 向量缓存 `/data/ikb/app/eval/dense-v1-bge-m3.npy`（4071×1024 float32）+
+  ids.json 由 chunker v1 幂等重建（对齐校验通过：DENSE_IDS_OK 4071 dim 1024）；
+- `/etc/systemd/system/ragcore@8900 llm` 与 `@8901 evidence_only` 双实例覆写激活，接管替换
+  legacy nohup 进程（初启曾因端口被旧实例占用反复重启，`pkill` 清场后 systemd 接管正常）；
+- 服务端 env：`IKB_CHAT_MODELS=qwen3-instruct,GLM-5.3`（决断②配置序）、
+  `IKB_EMBED_MODELS=bge-m3`；`IKB_DENSE_VECTOR_CACHE`/`IKB_ES_URL` 进 systemd 单元。
+
+### 14.4 运行实机故障发现与修复（commit `bbac08b`，如实全记录）
+
+- **现象**：实机 smoke `search[bm25/dense/hybrid]` 全绿（4/178/65ms，hit 结构 `rrf/legs`
+  如实），但 QA `answer_status=generated` 且 **answer 空字符串**（复现 3/3）；
+- **定位**：直连网关原始返回 `finish_reason=length, content_len=0`——**GLM-5.3 为思考型模型，
+  reasoning tokens 耗尽 max_tokens 后 content 为空**；真实证据长 prompt 触发思考，M5 短 QA
+  从未暴露；此前诊断用合成短 prompt 不可复现，属踩坑路径（如实记录）；
+- **当时另一失真**：诊断期 qwen3-instruct 短暂不在线 + 诊断脚本误用 `/v1/models` 路径 404 后
+  在空列表上判定"NOT online"（误报）——修正路径后确认其在线；
+- **修复**：`gateway_client.chat` 增服务端 env 注入生成超参（`IKB_CHAT_EXTRA_PARAMS`，JSON
+  对象逐键合并进请求体顶层）；非法 JSON/非字符串键 → `GatewayUnavailable` fail-closed
+  （2 项新测试，全套 **94 passed**）；152 服务端注入
+  `{"chat_template_kwargs":{"enable_thinking":false}}`；
+- **验证（QA 端点实机复测）**：
+  - 默认腿 `qwen3-instruct`（配置序首选举网关在线首）生成正常：`answer_len=808`，
+    中文自然、引 5 证据；
+  - 显式 `model_id=GLM-5.3` + 关思考注入：`answer_len=2841` 正常生成，但输出语言漂向英文——
+    模型层特性，如实记录（不掩盖），中文场景默认仍由配置序落到 qwen3-instruct；
+  - 该治理同时兜底 GLM 腿未来单独服务场景。
+
+### 14.5 M6e 最终实机 smoke（全部真实执行，与 §A.2 检查同为 fail-closed 口径）
+
+| 检查 | 结果 |
+|---|---|
+| health（8900） | 200 ok，`dense_endpoint=up`、`strategy_available=[bm25,dense,hybrid]`，notes 如实标注 generator「live health 未实测（不标称 up）」、ES 词法腿已注册、dense 腿 inproc-cosine 4071×1024 |
+| search bm25 | 200，4ms，stage=lexical，`score_components={bm25}` |
+| search dense | 200，178ms，stage=dense，`score_components={cosine,embed_model}` |
+| search hybrid | 200，65ms，stage=hybrid，`score_components={rrf,legs{lex,dense}}` |
+| 未授权 | 401（fail-closed，双实例一致） |
+| evidence_only（8901） | health 401 稳定、hybrid search 200 |
+| QA llm | generated（qwen3-instruct，808 字，citations [1..5]） |
+
+### 14.6 产物指纹（gitignored `artifacts/eval/` 与 `artifacts/tasks/remote/`，已自 152 拉回）
+
+- `664ebba363f3296f` M6DRERANK-20261127T030842Z.json（双 reranker 逐查询排名 + latency）
+- `8b5f518d2e59bdc5` rerank-paired-analysis.json（三层口径配对分析）
+- `98942c1bd195e0cb` rerank-paired-analysis.py（可直接重跑）
+- 远端评测脚本 `artifacts/tasks/remote/m6d-rerank-eval.py`（sha `38bf52bf589f878a`，
+  152 同版运行）；规模 `wc=10582B`；
+  部署/验证过程脚本置于任务产物目录（`C:\Users\Lenovo\AppData\Local\Temp\opencode\m6e_*`，
+  非仓库内容）。
