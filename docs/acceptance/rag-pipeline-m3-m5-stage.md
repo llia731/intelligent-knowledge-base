@@ -698,3 +698,75 @@ systemd 双实例重启。核验（全部真实执行）：
   全部为离线抽取/合并，152 仅承担 LLM 网关调用（205 次 chat + 试点 6 次）；
 - gitignored 产物指纹：`84ddd9060128146d`（L2）/ `9cf298d6708f5835`（试点）/
   `d12851eb9917e27d`（全量）/ `0a95a1b3e6d5076d`（合并图）；凭据全程 sudo→env 零打印。
+
+## 18. M7 契约可交付：ingestion 任务面 + 契约文档对齐现实（2026-11-27，
+用户指令"推进到下一阶段可交付版本"；贴合度评估指出的差距 ②③ 落地）
+
+### 18.1 契约文档对齐（`docs/architecture/rag-service-contract-v0.1.md`）
+
+- 增补"§〇 实现状态注记"：search/qa/health 已实机交付、ingestion 两端点已实现
+  （计划级 M7 边界）、debug 未实现——契约不再滞后现实，差异逐条如实列出
+  （ingestion 为文本直提/计划级而非草案文件保存/MinerU 解析任务形态）。
+
+### 18.2 ingestion 任务面（契约 v0.1 §三对齐；`src/ragcore/app/main.py`）
+
+- **`POST /v1/ingestion/jobs`**：文本直提（≤200KB，UTF-8 TXT/MD/CSV，与前端上传
+  能力一致）；`mode=plan`（缺省）= parse_gate 判定 + chunker 分块计划**纯计算**，
+  不写任何索引/存储；`mode=commit` 需服务端显式 opt-in（`IKB_INGEST_COMMIT=1`），
+  仅登记内存态血缘记录（Document/Version/ParseJob/Chunk），**IndexRevision 不生成
+  ——检索不可见**，notes/notes+health 双处如实标注，不冒充"已入检索"；
+- **`GET /v1/ingestion/jobs/{job_id}`**：任务记录内存态（进程重启即失），
+  404 message 如实标注"非持久化"、不返回模拟进度百分比；
+- **fail-closed 全集（负例测试锚定）**：无/错 token → 401；scope 验签失败 → 401
+  （写路径与读路径同源不信任请求方声明）；kb_id ∉ scope.kb_ids → 403
+  `SCOPE_KB_MISMATCH`；sensitivity 超 scope 上限 → 403 `SCOPE_SENSITIVITY_EXCEEDED`
+  （**写路径从严拒绝**，与读路径"范围内过滤"语义有意不同）；commit 未启用 → 503
+  `INGEST_COMMIT_DISABLED`（不静默降级为 plan）；快照未就绪 → 503 `KB_NOT_READY`
+  （与检索同口径）；非法请求体（title/text 空、mime/sensitivity/mode 枚举外）→ 422；
+- **id 语义**：document/version id 由内容摘要（sha256(kb|title|text)）确定性派生——
+  同文重复计划幂等同 id（去重可判定），job/parse_job id 逐次唯一；
+- **门禁语义同源 §10.6**：双通道入参 → parse_gate 判定透传（`fallback_required`
+  时 notes 建议"切文本层通道"但不代判）；单通道直提 → `gate_skipped`
+  （不伪称已校验）；
+- health 增加 components.ingestion + notes 双态（plan 恒可用 / commit opt-in）。
+
+### 18.3 验证
+
+- `tests/test_ingestion_endpoint.py` **12 用例**：plan 正例/幂等 id、commit 禁用 503、
+  commit 启用 registered_unindexed、kb-mismatch 403、sensitivity-exceed 403、
+  3 种 auth 失败 401（含 scope 签名无效/过期）、4 类非法请求 422、parse_gate
+  双通道透传（复刻 GB18580 静默丢失形态 → fallback_required）、404 诚实 message、
+  KB_NOT_READY fail-closed、health 双态注记；
+- **pytest 119 passed**（107 基线 + 12 新增，本地 1.5s），工作树其余测试零回归；
+- 152 运行态部署与实机冒烟：见 §18.4（本轮内执行并记录）。
+
+### 18.4 152 部署与实机冒烟（运行态变更：代码更新 + 服务重启，全部真实执行）
+
+- **部署**：旧版先备份（`m7_backup_main/models_20261127T084115Z.py`，回滚锚点）→
+  `main.py`/`protocols/models.py` 安装至 `/data/ikb/app/ragcore-src/.../src/ragcore/`
+  （远端 sha `3006b8d1bc7a1cf3`/`09df25d2d972ecfc` 与上传件一致）→ py_compile OK →
+  systemd 双实例 restart → active/active；部署前已核验远端基线与 `3f977a4` blob
+  逐字节一致（main.py；models.py 仅行尾差异），无未登记的热改被覆盖；
+- **实机冒烟 `M7-SMOKE-20261127T084159Z.json`（sha `225b567eed9602b4`）：18/18 全绿**：
+  - 契约四端点实机打通：health（8900/8901 均 200，`components.ingestion=up` +
+    plan/commit 双态 notes）、search bm25（200，5 hits，3ms）、qa answer 两种模式
+    （8900 llm：qwen3-instruct generated 870 字引 5 证据 / 8901 evidence_only
+    evidence_compiled 307ms）、ingestion plan（201 `planned_dry_run` +
+    `gate_skipped`）与 GET（200 / 缺失 404 诚实 message）；**同文重复计划
+    document_id 幂等相等**（去重语义实测）；
+  - fail-closed 负例实机复现：commit 未启用 503 `INGEST_COMMIT_DISABLED`、
+    无 token 401、kb-mismatch 403 `SCOPE_KB_MISMATCH`；
+  - **commit 正向演示走独立临时实例（8902，`IKB_INGEST_COMMIT=1`）：committed_
+    unindexed 201 + notes 如实「IndexRevision 未生成：检索不含本文档」+ GET 200；
+    且行为锚定：committed 文档随后在 8900 bm25 检索中确认不存在**——写路径可信
+    边界全链实测；临时实例用后即清（`pgrep` 确认 none）；
+- **运行态核对**：双实例 active；**rerank 开通态（red）保持不变**（health
+  `reranker=configured→down` 注记口径与 §16.1 终态一致）；ingestion 任务面以
+  plan 模式在双实例常驻（commit 未启用，为交付默认安全态）；
+- 产物：`artifacts/eval/M7-SMOKE-20261127T084159Z.json`（gitignored，sha
+  `225b567eed9602b4`）；部署/冒烟脚本在任务产物目录（`m7_deploy.sh`/
+  `m7_smoke.py` 等本地临时件），凭据全程 sudo→env 零打印。
+- **交付边界（如实）**：ingestion 为文本直提（≤200KB UTF-8），文件保存/MinerU
+  解析/原文件存储仍归上游；IndexRevision 不生成、检索可见性未打通——**M7 交付的是
+  契约四端点中最后缺失的两端点（计划级语义）+ 全套 fail-closed 负例**，不冒称
+  "上传入检索闭环已完成"。

@@ -1,8 +1,9 @@
 # RAG 后端（rag-core）阶段成果索引
 
 > 更新日期 2026-11-27（§2 新增 `3f977a4` rerank 红蓝对照实现；§3 pytest 107 passed + 152
-> rerank 开通；§4 新增 M6F/M6G/M6H 产物；§6 新增 M6F 端到端红/蓝数据；§7 第 6 项开通落地、
-> 6a 数据底座完成；§8 新增 M6f 开通与 M6G/M6H 图谱边界）。受测源码：分支 `feat/rag-pipeline-m1`
+> rerank 开通；§4 新增 M6F/M6G/M6H/M7 产物；§6 新增 M6F 端到端红/蓝数据；§7 第 6 项开通落地、
+> 6a 数据底座完成、6d ingestion 契约面交付；§8 新增 M6f 开通/M6G/M6H 图谱边界/M7 交付边界）。
+> 受测源码：分支 `feat/rag-pipeline-m1`
 > （本地 `main` 起 34 个提交，基于 `b8f9e20`，最新 `3f977a4`；按约定 **PR 暂不推送、未开
 > PR、未合并**）。测试基线：pytest **107 passed**（本地系统 Python 3.12，`PYTHONPATH=src`，
 > 受测 `3f977a4`）。本索引登记阶段产物的位置与校验方式；`artifacts/`（gitignored 任务产物）
@@ -42,12 +43,14 @@
 | `bbac08b` | **生成超参 env 注入**（`IKB_CHAT_EXTRA_PARAMS`，GLM 思考耗尽 content 空的运行态修复，2 项新测试 94 passed）+ M6d rerank 评测发现与三层口径配对分析 |
 | `1a505f4` | M6d/M6e 阶段记录 + 成果索引 + README 同步 |
 | `3f977a4` | **QA rerank 重排腿（红/蓝对照开关式）**：`RerankClient`（独立允许列表 `IKB_RERANK_MODELS`，批量合并校验 fail-closed）+ `IKB_RERANK_ENABLED` opt-in（lex60∪dense60 候选池 → `/rerank` → top_k；受权先于重排；503 `RERANK_UNAVAILABLE` 不退词法冒充；health reranker 如实）+ 13 项新测试（107 passed） |
+| `8a9240b`/`4f2ca26`/`94676bb` | docs：rerank 开通与 M6G 轻图谱记录（§16）/ M6H 三层图谱抽取（§17）/ 产品框架贴合度评估与代码盘点（均为文档，无 src 变更） |
+| 本次（M7） | **契约四端点补全：ingestion 任务面**（计划级 M7 边界）：`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate 判定 + chunker 分块计划**纯计算**；`mode=commit` 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、**IndexRevision 不生成/检索不可见**；写路径受权从严 401/403/503 负例全集；document/version id 内容摘要幂等；health `components.ingestion`）；契约文档增补实现状态注记（§〇）；12 项新测试，**pytest 119 passed** |
 
 ## 3. 验证基线与远端（152）可验证状态
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| pytest 全套 | **107 passed** | 受测 `3f977a4`（94 基线 + 7 RerankClient 单测 + 6 QA 红蓝端点项） |
+| pytest 全套 | **119 passed** | 受测本次 M7（107 基线 `3f977a4` + 12 ingestion 端点项：plan 正例/幂等 id/commit 禁用与启用/受权 401×3/403×2/422×5/门禁透传/404 诚实/KB_NOT_READY/health 双态） |
 | e2e 实机检查 7/7 | health/search 命中/证据编译/401 全簇 | `E2E-CHECKS-20261126T081355Z.json` sha `b038bf8f5348dd4d` |
 | e2e 血缘汇总 | version `ver_09e7e2bcf8`（pending_review）、parse_job done、12 chunks + revision `idx_a534931d11c4` | `E2E-REPORT-20261126T162500Z.json` sha `cdfec4ff36661895` |
 | 解析门禁实机回归 | GB18580→fallback_required，fb 覆盖率 43.6% | `GATE-CHECK.json` sha `7052cf7dc313373a` |
@@ -79,6 +82,7 @@
 | `db8cdd6c8b1b4ed5` / `40b620f5b536d447` / `50cb32a15584a6aa` | M6FQA-…074549Z-blue_a / …074835Z-red / …074857Z-blue_a2 | **M6F QA 端点红/蓝对照**（8901 evidence_only，top_k=10，逐 query 状态+证据文档序+延迟） |
 | `71fdd57c6f3d5a9f` | m6f-paired-analysis.json | 红蓝配对 McNemar（red vs blue 12W/1L p=0.0034；blue 复测 0W/0L 无漂移）；同目录 `.py` sha `ed636bba3ffb3211` 可复算 |
 | `1899acc93dff26ee` | SMOKE-20261127T080009Z-red-enabled-port8901.json | **rerank 开通态运行核验**（evidence_only 冒烟 2 条，rr_notes=2/2，§16.1） |
+| `225b567eed9602b4` | M7-SMOKE-20261127T084159Z.json | **M7 契约四端点 152 实机冒烟**（18/18 全绿：health×3/search/qa llm+evidence_only/ingestion plan+commit 边界+401/403/503+404 负例/同文幂等 id/committed 文档确认不入检索，§18.4） |
 | `9bd56a137f0365af` | M6G-RELATED-GRAPH-20261127T080224Z.json | **M6G 轻图谱演示数据**（89 节点 dense_topk 445 边 + 元数据引用 30 边 + sanity/抽样；非生产推荐结果） |
 | `84ddd9060128146d` / `9cf298d6708f5835` / `d12851eb9917e27d` | M6HL2-STRUCT-…081123Z / M6HL3-LLMPILOT-…081411Z / M6HL3-LLMFULL-…081942Z | **M6H 图谱 L2 规则 / LLM 试点 / LLM 全量**（L2 span 溯源；全量 205 片 0 错、JSON 97.1%、关系 1290 条 span 溯源 94.4%，§17.2） |
 | `0a95a1b3e6d5076d` | M6H-GRAPH-20261127T082029Z.json | **三层合并图谱**（646 唯一边，层间印证 32；L3 边全部 needs_review） |
@@ -189,6 +193,8 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
    待决项：① services 端图谱 API 是否暴露及形态（未做，未进前端）；② 部门实体归一化
    （别名分裂/误拓名清单见 §17.3）；③ L3 边语义人工终审（agent 抽验 15 条已记录，
    非人工专家终审）；LLM 全图抽取的"慢"疑虑实测推翻，**语义核验人力才是瓶颈**。
+6b. ~~**ingestion HTTP 任务面**~~ **已交付（2026-11-27，§18，M7 边界=计划级）**：契约 v0.1 四端点中的最后两端点落地——`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划，纯计算；commit 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、IndexRevision 不生成/检索不可见），本地 12 项负例+152 实机 18/18 冒烟；**仍开放**：IndexRevision 打通（检索可见性）、MinerU/原文件存储接入（§7-2 并案）、任务记录持久化；
+6c. ~~**契约文档对齐现实**~~ **已完成（2026-11-27，§18.1）**：`rag-service-contract-v0.1.md` 增补实现状态注记（§〇：search/qa/health 已实机交付、ingestion 计划级、debug 未实现），不再滞后现实；
 7. **解析门禁生产校准**：门禁规则 R1/R2 阈值按更多文类校准；文本层提取并入采集侧工具链。
 
 ## 8. 诚实边界（取用本索引前必读）
@@ -220,3 +226,4 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - 运行态 dense 向量为 **bge-m3 评测缓存复用**（4071×1024 npy，ids 与 chunker v1 重建序全等
   校验）：chunk 新增/修订时缓存失效重建策略尚未自动化（fail-closed 拒载，不会错序使用），
   列入后续运维待办。
+- **M7 ingestion 交付边界**：入参为**文本直提**（≤200KB UTF-8 TXT/MD/CSV）——文件保存/解析框架（MinerU）/原文件存储仍归上游（契约 §四 MinerU 边界未动）；`mode=commit` 仅登记内存态血缘记录（进程重启即失）且 **IndexRevision 不生成，检索不可见**（152 实机行为锚定：committed 文档 bm25 检索确认不含）；任务记录非持久化已在 404 message 如实；152 在役双实例维持 plan 模式（commit 未启用=交付默认安全态）。

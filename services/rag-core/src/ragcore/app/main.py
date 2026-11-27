@@ -1,4 +1,5 @@
-"""FastAPI 应用（M0-M5：health + 检索 + M4 融合解析路径 + M5 单遍 QA）。
+"""FastAPI 应用（M0-M7：health + 检索 + M4 融合解析路径 + M5 单遍 QA + §16 重排腿
++ M7 ingestion 任务面（契约 v0.1 计划级对齐，fail-closed）。
 
 fail-closed 约定：
 - RAG_CORE_INTERNAL_TOKEN 未配置 → 全部受保护接口 401。
@@ -7,10 +8,14 @@ fail-closed 约定：
 - 生成网关（内网）配置缺失/不可达/模型交集为空 → 503 GENERATOR_UNAVAILABLE。
 - QA 重排腿（IKB_RERANK_ENABLED=1 opt-in）：候选池依赖腿缺失/重排网关异常 → 503
   RERANK_UNAVAILABLE（fail-closed，不退词法冒充开通）；默认关闭时 QA 行为与 M5 验收一致。
+- ingestion 任务面：mode=plan 纯计算（门禁+分块计划，不写索引/存储）；mode=commit 需
+  服务端显式启用（IKB_INGEST_COMMIT=1），且只登记内存态血缘记录、IndexRevision 不生成
+  ——检索不可见，如实标注（M7 边界，见 stage 文档 §18）。
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -38,6 +43,7 @@ from ragcore.generative.gateway_client import (
     build_evidence_prompt,
 )
 from ragcore.pipeline.chunker import CHUNK_VERSION, chunk_document
+from ragcore.pipeline.parse_gate import evaluate as parse_gate_evaluate
 from ragcore.protocols.models import (
     AnswerRequest,
     AnswerResponse,
@@ -46,6 +52,9 @@ from ragcore.protocols.models import (
     HealthComponents,
     HealthResponse,
     Hit,
+    IngestionChunkPlan,
+    IngestionJobResponse,
+    IngestionRequest,
     ScopedFilters,
     SearchRequest,
     SearchResponse,
@@ -65,12 +74,15 @@ DENSE_CACHE_ENV = "IKB_DENSE_VECTOR_CACHE"      # npy 路径；顺序表为 <pat
 ES_URL_ENV = "IKB_ES_URL"
 ES_INDEX_ENV = "IKB_ES_INDEX"
 RERANK_ENABLED_ENV = "IKB_RERANK_ENABLED"       # QA 证据重排腿 opt-in（§14.2 红蓝方案）
+INGEST_COMMIT_ENV = "IKB_INGEST_COMMIT"         # ingestion commit 模式显式 opt-in（M7）
 
 ACTIVE_REVISION_PREFIX = "rev_"
 RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "KB_NOT_READY",
              "RERANK_UNAVAILABLE"}
 RERANK_POOL_PER_LEG = 60                        # §14.2：候选池 = 词法腿60 ∪ dense腿60
 UNAUTHORIZED = 401
+FORBIDDEN = 403
+NOT_FOUND = 404
 STALE = 409
 UNPROCESSABLE = 422
 UNAVAILABLE = 503
@@ -105,6 +117,9 @@ def create_app(snapshot_path: Optional[Path] = None,
         # enabled 时仅代表配置生效，live 健康不标称 up（与 generator 同口径）
         "rerank": {"enabled": False, "status": "disabled", "reason": "IKB_RERANK_ENABLED 未配置",
                    "client": None},
+        # ingestion 任务面（M7）：plan 纯计算恒可用；commit 需 IKB_INGEST_COMMIT=1；
+        # 任务记录为内存态（进程重启即失——如实标注，非持久化）
+        "ingestion": {"commit": False, "jobs": {}, "seq": 0},
     }
     try:
         snap = (
@@ -154,6 +169,10 @@ def create_app(snapshot_path: Optional[Path] = None,
             "reason": None,
             "client": RerankClient(transport=rerank_transport),
         }
+
+    # ---- ingestion commit 模式（M7；显式 opt-in，不启用则恒为 plan 语义） ----
+    state["ingestion"]["commit"] = os.environ.get(INGEST_COMMIT_ENV, "").strip().lower() in {
+        "1", "true", "yes", "on"}
 
     def auth_guard(request: Request) -> JSONResponse | None:
         try:
@@ -300,7 +319,12 @@ def create_app(snapshot_path: Optional[Path] = None,
                     f"QA 证据链路重排为 API 行为变更，红/蓝口径见 stage 文档 §15）"]
                    if rr["enabled"] and rr["status"] == "configured" else []),
                  *([f"rerank leg（QA 证据链路）: error（{rr['reason']}）"]
-                   if rr["status"] in {"down", "error"} else [])]
+                   if rr["status"] in {"down", "error"} else []),
+                 *([f"ingestion 任务面: plan 模式（门禁+分块计划纯计算）；commit 未启用"
+                    f"（不写索引/存储，IndexRevision 不生成）"]
+                   if not state["ingestion"]["commit"] else
+                   ["ingestion 任务面: commit 模式已启用（仅登记内存态血缘记录；"
+                    "无 IndexRevision，检索不可见——M7 边界如实标注）"])]
         body = HealthResponse(
             status="degraded" if (snap is None or state["load_error"]) else "ok",
             corpus_snapshot=(snap.corpus_version if snap else "none"),
@@ -311,7 +335,8 @@ def create_app(snapshot_path: Optional[Path] = None,
                                                         else "down" if state["dense"]["status"] == "error"
                                                         else "disabled"),
                                         reranker=("disabled" if not rr["enabled"] else "down"),
-                                        generator=gen_status),
+                                        generator=gen_status,
+                                        ingestion="up"),
         )
         notes_payload = body.model_dump()
         notes_payload["notes"] = notes
@@ -582,6 +607,123 @@ def create_app(snapshot_path: Optional[Path] = None,
             generation_latency_ms=generation_ms,
             notes=notes,
         ).model_dump())
+
+    # ---- M7 ingestion 任务面（契约 v0.1 §二/§三对齐：计划级 + 受权从严） ----
+    @app.post("/v1/ingestion/jobs")
+    async def create_ingestion_job(request: Request) -> JSONResponse:
+        """文本直提 → 解析门禁判定 + 分块计划（纯计算），commit 仅登记内存态血缘。
+
+        fail-closed：
+        - 写路径受权从严：kb_id ∉ scope.kb_ids → 403 SCOPE_KB_MISMATCH；
+          申请 sensitivity > scope.max_sensitivity → 403 SCOPE_SENSITIVITY_EXCEEDED；
+        - mode=commit 而服务端未启用（IKB_INGEST_COMMIT）→ 503 INGEST_COMMIT_DISABLED，
+          不静默降级为 plan（请求歧义如实拒绝）；
+        - 单通道直提 → 门禁 gate_skipped（不伪称已校验，与 §10.6 门禁语义同源）；
+        - 不写检索索引/持久层：IndexRevision 不生成，正文不落服务端状态。
+        """
+        auth_resp = auth_guard(request)
+        if auth_resp is not None:
+            return auth_resp
+        try:
+            payload = IngestionRequest.model_validate(await request.json())
+        except ValidationError as exc:
+            return _error(
+                UNPROCESSABLE, "INVALID_REQUEST",
+                "请求体不满足 ingestion 接口校验（title/text/mime/sensitivity 等）",
+                detail={"errors": exc.errors(include_url=False)[:5]},
+            )
+        try:
+            verify_scope(payload.authorized_scope.model_dump(),
+                         os.environ.get(HMAC_SECRET_ENV))
+        except ScopeRejected as exc:
+            return _error(UNAUTHORIZED, exc.code, exc.message)
+        scope = payload.authorized_scope
+        if scope.kb_ids and payload.kb_id not in scope.kb_ids:
+            return _error(FORBIDDEN, "SCOPE_KB_MISMATCH",
+                          f"kb_id={payload.kb_id} 不在 authorized_scope.kb_ids 内"
+                          "（写路径受权从严）",
+                          detail={"kb_ids": scope.kb_ids})
+        if scope.max_sensitivity and SENSITIVITY_ORDER[payload.sensitivity] > \
+                SENSITIVITY_ORDER[scope.max_sensitivity]:
+            return _error(
+                FORBIDDEN, "SCOPE_SENSITIVITY_EXCEEDED",
+                f"申请 sensitivity={payload.sensitivity} 超出 scope 上限"
+                f"（{scope.max_sensitivity}）；写路径受权从严",
+                detail={"requested": payload.sensitivity, "scope_max": scope.max_sensitivity})
+        commit_requested = payload.mode == "commit"
+        if commit_requested and not state["ingestion"]["commit"]:
+            return _error(
+                UNAVAILABLE, "INGEST_COMMIT_DISABLED",
+                "commit 模式未在服务端启用（IKB_INGEST_COMMIT）；计划结果可用 mode=plan 获取",
+                detail={"commit_enabled": False})
+        if state["snapshot"] is None or state["load_error"]:
+            # 计划能力不依赖语料（纯计算），但与 KB_NOT_READY 口径一致：快照不可用不受理
+            return _error(UNAVAILABLE, "KB_NOT_READY", "语料快照未就绪（装载失败）——"
+                         "ingestion 计划暂不可用（fail-closed）")
+
+        # 解析门禁（§10.6 门禁语义：gate_skipped 不得伪称已校验）
+        if payload.primary_text is not None and payload.textlayer_text is not None:
+            g = parse_gate_evaluate(payload.primary_text, payload.textlayer_text)
+            gate_decision, gate_reasons = g.decision, list(g.reasons)
+        else:
+            gate_decision = "gate_skipped"
+            gate_reasons = ["单通道直提文本：无主通道/文本层对照，门禁不适用（如实跳过）"]
+
+        # id 语义（M7）：document/version id 由内容摘要确定性派生（同文幂等——
+        # 重复计划/提交得到同一 id，便于去重判定）；job/parse_job id 逐次唯一。
+        digest = hashlib.sha256(
+            f"{payload.kb_id}|{payload.title}|{payload.text}".encode("utf-8")).hexdigest()
+        now = int(time.time())
+        ing = state["ingestion"]
+        ing["seq"] += 1
+        document_id = f"doc_{digest}"
+        version_id = f"ver_{digest}"
+        parse_job_id = f"pj_{ing['seq']:06d}"
+        job_id = f"ing_{now}_{ing['seq']:06d}"
+
+        chunks = chunk_document(document_id, payload.sensitivity, payload.text,
+                                kb_id=payload.kb_id)
+        status = "committed_unindexed" if commit_requested else "planned_dry_run"
+        notes = [
+            "任务面为计划级输出：parse_gate 判定 + chunker 分块计划；未写检索索引/存储",
+            "IndexRevision 未生成：bm25/dense/hybrid 检索不含本文档（不冒充已入检索）",
+            "任务记录为内存态（进程重启即失，非持久化）；正文不落服务端状态（数据最小化）",
+        ]
+        if commit_requested:
+            notes.insert(0, "committed_unindexed：Document/Version/ParseJob/Chunk 血缘对象"
+                            "已登记于任务记录；检索可见性待 index revision 打通（未实现）")
+        else:
+            notes.append("mode=plan：未提交入库；commit 需服务端 IKB_INGEST_COMMIT=1 且请求 mode=commit")
+        if gate_decision == "fallback_required":
+            notes.append("解析门禁 fallback_required：主通道数值覆盖不足，按既定门禁语义建议"
+                         "切文本层通道；是否切由调用方决定（本接口不代判）")
+
+        rec = IngestionJobResponse(
+            job_id=job_id, status=status, kb_id=payload.kb_id,
+            document_id=document_id, version_id=version_id, parse_job_id=parse_job_id,
+            sensitivity=payload.sensitivity, mime=payload.mime,
+            content_sha16=digest,
+            gate_decision=gate_decision, gate_reasons=gate_reasons,
+            chunk_count=len(chunks),
+            chunks=[IngestionChunkPlan(chunk_id=c.chunk_id,
+                                       heading=c.heading_path or "",
+                                       size=len(c.text)) for c in chunks],
+            created_at=now,
+            notes=notes,
+        )
+        ing["jobs"][job_id] = rec.model_dump()
+        return JSONResponse(status_code=201, content=rec.model_dump())
+
+    @app.get("/v1/ingestion/jobs/{job_id}")
+    def get_ingestion_job(job_id: str, request: Request) -> JSONResponse:
+        auth_resp = auth_guard(request)
+        if auth_resp is not None:
+            return auth_resp
+        rec = state["ingestion"]["jobs"].get(job_id)
+        if rec is None:
+            return _error(NOT_FOUND, "INGESTION_JOB_NOT_FOUND",
+                          "任务不存在或进程已重启（任务记录为内存态，非持久化——如实）")
+        return JSONResponse(status_code=200, content=rec)
 
     return app
 

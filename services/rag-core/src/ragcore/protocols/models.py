@@ -131,6 +131,54 @@ class HealthComponents(BaseModel):
     metadata_db: Literal["up", "down", "disabled"] = "disabled"
     mineru: Literal["up", "down", "disabled"] = "disabled"
     generator: Literal["up", "down", "disabled"] = "disabled"
+    ingestion: Literal["up", "down"] = "up"
+
+
+# ---- M7 ingestion 任务面（契约 v0.1 §二/§三对齐：计划级输出，不写持久层/索引） ----
+
+class IngestionRequest(BaseModel):
+    """文本直提上传（与前端上传能力一致：UTF-8 TXT/Markdown/CSV）。
+
+    - mode=plan（缺省）：只产出解析门禁判定 + 分块计划，**不写任何索引/存储**；
+    - mode=commit：服务端需显式启用（IKB_INGEST_COMMIT=1），仅在任务记录（内存态）
+      登记 Document/Version/ParseJob/Chunk 血缘对象，IndexRevision **不生成**
+      ——检索不可见，如实标注。
+    """
+
+    kb_id: str = "kb_seed"
+    title: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=200_000)
+    mime: Literal["text/plain", "text/markdown", "text/csv"] = "text/plain"
+    sensitivity: Literal["public", "internal", "restricted"] = "internal"
+    mode: Literal["plan", "commit"] = "plan"
+    primary_text: Optional[str] = None  # 解析主通道产物；缺省=单通道直提（门禁如实 skip）
+    textlayer_text: Optional[str] = None  # 文本层对照通道
+
+    authorized_scope: AuthorizedScope
+
+
+class IngestionChunkPlan(BaseModel):
+    chunk_id: str
+    heading: str = ""
+    size: int
+
+
+class IngestionJobResponse(BaseModel):
+    job_id: str
+    status: Literal["planned_dry_run", "committed_unindexed"]
+    kb_id: str
+    document_id: str
+    version_id: str
+    parse_job_id: str
+    sensitivity: str
+    mime: str
+    content_sha16: str
+    gate_decision: str
+    gate_reasons: list[str] = Field(default_factory=list)
+    chunk_count: int
+    chunks: list[IngestionChunkPlan] = Field(default_factory=list)
+    created_at: int
+    notes: list[str] = Field(default_factory=list)
 
 
 class HealthResponse(BaseModel):

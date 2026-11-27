@@ -2,6 +2,25 @@
 
 > 此文档是研发契约草案，不是已经实现或经产品方确认的 API。产品界面和业务流程以墨刀 V1.0 为准。设计不依赖具体搜索引擎、解析框架和语言实现。
 
+## 〇、实现状态注记（2026-11-27 增补，受测 `feat/rag-pipeline-m1`）
+
+草案不等于现状；已实现部分如实注记，避免契约与现实漂移（对照实现与测试
+见 [rag-core 阶段成果索引](../acceptance/rag-core-stage-index.md) 与
+[贴合度评估](backend-fit-assessment-2026-11-27.md)）：
+
+| 接口 | 状态 | 与草案差异（如实） |
+|---|---|---|
+| `POST /v1/retrieval/search` | **已实机交付**（152 运行态） | bm25/dense/hybrid 三策略；`index_revision` 以 corpus 快照版本派生；scope HMAC 验签 fail-closed，受权过滤先于重排 |
+| `POST /v1/qa/answer` | **已实机交付** | 证据链路单遍生成 + `evidence_only` 诚实降级模式；rerank 腿 opt-in（`IKB_RERANK_ENABLED`）；无证据拒答 |
+| `GET /v1/health` | **已实机交付** | 组件级健康（lexical/dense/reranker/generator/ingestion），live 未实测不标称 up |
+| `POST /v1/ingestion/jobs` | **已实现（计划级 M7 边界）** | 文本直提（UTF-8）而非文件保存——文件/MinerU/原文件存储仍归上游；入参为 `title/text/mime/sensitivity/mode`（草案的 `source_type` 形态面向内部重解析任务，本实现为直提分块计划）；`mode=plan` 只产出 parse_gate 判定 + 分块计划（不写索引/存储）；`mode=commit` 需服务端显式启用，仅登记内存态血缘记录（Document/Version/ParseJob/Chunk），**IndexRevision 不生成，检索不可见**，如实标注 |
+| `GET /v1/ingestion/jobs/{job_id}` | **已实现（内存态）** | 任务记录进程内存态（重启即失，非持久化）；404 message 如实标注；不返回进度百分比 |
+| `POST /v1/retrieval/debug` | **未实现** | 阶段调试走评测脚手架（golden + 红蓝口径），未暴露 HTTP debug 面 |
+
+实施顺序遵循草案 §六：安全负例先行（fail-closed 正/负例测试齐全，当前 **119 passed**），
+后授权环境实测。
+
+
 ## 一、基本数据对象
 
 | 对象 | 必需字段 | 特别说明 |

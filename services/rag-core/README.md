@@ -22,7 +22,7 @@
 
 ```
 src/ragcore/
-  app/main.py            # FastAPI：/v1/health、/v1/retrieval/search、/v1/qa/answer；fail-closed 错误面
+  app/main.py            # FastAPI：/v1/health、/v1/retrieval/search、/v1/qa/answer、/v1/ingestion/jobs(+GET，M7 计划级)；fail-closed 错误面
   pipeline/chunker.py    # v1 para-280-40 / v2 para-280-40-v2-struct（fixtures 锚定 parity）
   pipeline/parse_gate.py # 策略 b 解析质量门禁（M6）
   adapters/search/       # base / inproc_bm25 / rrf_fusion / dense（余弦缓存） / es_lex（ES 词法腿）
@@ -60,6 +60,7 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
 | `IKB_CHAT_EXTRA_PARAMS` | 生成请求顶层参数注入（JSON 对象；如 GLM 思考模型治理 `{"chat_template_kwargs":{"enable_thinking":false}}`；非法值 fail-closed 拒绝注入） |
 | `IKB_RERANK_ENABLED` | QA 证据重排腿 opt-in 开关（默认**关闭**=M5 验收词法链路不变；候选池 lex60(ES-ik 优先，退 BM25 注记)∪dense60 → `/rerank` → top_k；fail-closed 503 `RERANK_UNAVAILABLE`，依赖腿缺失/网关异常不退词法冒充；受权过滤先于重排，重排不扩大受权范围） |
 | `IKB_RERANK_MODELS` | rerank 模型允许列表（独立于 chat/embed；缺省模型按**配置序**取首个在线；152 实测仅 `bge-reranker-v2-m3` 可用，qwen3-reranker 崩坏如实不标称） |
+| `IKB_INGEST_COMMIT` | ingestion commit 模式显式启用（缺省 off=只产计划；启用后 commit仅登记内存态血缘记录，IndexRevision 仍不生成、检索不可见） |
 
 评测结果一律写入 `artifacts/eval/`（gitignored 任务产物），指纹与含义以
 [阶段成果索引](../../docs/acceptance/rag-core-stage-index.md)为准；快照语料为"固定快照演示语料"，
