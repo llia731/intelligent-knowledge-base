@@ -328,6 +328,55 @@ vlm/coder/agent_llm/asr/tts（场景不对口）。
 - 一个此前被 chunk 级口径掩盖的事实：agent-reviewed 口径下 17/414 查询 ES top10 无期望文档——
   复核已确认期望文档可答，属**检索召回缺口**，是 dense/rerank 接入的直接动因之一。
 
+## 13. dense 腿实机接入与 hybrid 评测（2026-11-27 补记，§12 决论②的 dense hybrid 用途落地）
+
+> 前置：EmbeddingClient 已入主干（commit `7f53d77`，transport 注入、env `IKB_EMBED_MODELS`
+> 独立允许列表 ∩ 网关在线列表、fail-closed 同 ADR-0002；8 项新单测，全套 pytest **80 passed**）。
+> 实机执行于 152：网关 `/models` 19 模型在线，`bge-m3` embeddings 端点实测 dim=1024 出向量；
+> 152 venv 缺 numpy/PyYAML，从服务器本地离线 wheel（`/data/wangkaiwu/outputs/pip/offline-packages/`，
+> numpy 2.5.1 cp312 + pyyaml 6.0.3 cp312）无网补装，如实记录。密钥只经服务端 env
+> （run 前设 `IKB_EMBED_MODELS=bge-m3`），值从不打印。
+
+### 13.1 评测设置与结果（文档级去重口径，与 §12 完全一致）
+
+- 语料：快照 89 制度文档 → chunker v1 进程内重建 **4071 chunks**（与 es-ik-v1 同索引口径）；
+- 查询：421 条 → 向量化（含 no_answer 在内全量嵌入，指标分母按标签口径 n=414/416）；
+- dense 腿：cosine top10 → 文档去重；hybrid：RRF(k=60)（es-ik-v1 文档级 + dense-v1 文档级）；
+- 密集检索延迟 mean **3.2 ms**/查询（4071×1024 float32 矩阵乘，152 CPU）。
+
+| 通道 | hit@1 | hit@5 | hit@10 | mrr@10 |
+|---|---|---|---|---|
+| es-ik-v1（基线，同 §12） | 0.7729 | 0.9493 | 0.9589 | 0.8486 |
+| dense-v1-bge-m3 | 0.8164 | 0.9565 | 0.9638 | 0.8768 |
+| **hybrid(es-ik-v1+dense-v1)** | **0.8261** | **0.9662** | **0.9758** | **0.8912** |
+
+（agent-reviewed 口径 n=414；machine-draft 口径 n=416 同序：0.7740/0.8029/0.8197 @1，方向一致。）
+
+### 13.2 召回缺口回收与配对检验
+
+- **17/414 ES top10 召回缺失查询**：dense 独腿补回 **9**（q0007/q0009/q0116/q0124/q0127/q0141/
+  q0191/q0216/q0378），hybrid 补回 **8**（q0378 被 RRF 融合挤出 top10，如实记录）；
+- 配对 McNemar（精确二项，`dense-paired-analysis.json` sha `bb0bfef708b722c7`）：
+  - **hybrid vs es @1：27 胜/5 负，p=0.00011 —— 首次出现统计显著的文档级增益**；
+    @10：8 胜/1 负，p=0.039；
+  - dense 单腿 vs es @1：50 胜/32 负，p=0.0598 —— 方向为正但未过显著线，**不构成单腿替换依据**；
+  - hybrid vs dense @1 p=0.70：两腿融合的增益主要来自互补（dense 中 ES 不中的被补上，反之亦然）；
+- 融合有损检查：ES@10 命中而 hybrid@10 未命中仅 **1 条**（q0024）。
+
+### 13.3 结论与真实边界
+
+1. **hybrid(es-ik-v1+dense-v1-bge-m3) 成为当前最优通道**（hit@1 0.7729→0.8261，hit@10 0.9589→
+   0.9758，mrr 0.8486→0.8912，agent-reviewed 口径），且 §12 决论②中 rrf_fusion 的既定保留用途
+   （dense hybrid 融合）得到实证兑现；
+2. **评测态≠服务态**：本次为离线评测脚本实机执行，`main.py` 运行态 dense/hybrid 仍返回 503
+   `EMBEDDING_UNAVAILABLE` 如实——运行态放开启用需部署形态决断（dense 索引/缓存的常驻方式、
+   `IKB_EMBED_MODELS` 服务端配置、chunker v1 索引向量的构建与失效策略）配合，列入待人工决断节点；
+3. 标签口径继承 §10.8 银色边界：agent-reviewed 为 AI 代理复核（用户授权），非人工专家终审；
+4. 产物：`artifacts/eval/M6CDENSE-20261127T025842Z.json`（sha `e9d146982bad4db3`，含逐查询
+   dense/hybrid top10 排名）、`dense-paired-analysis.json`（sha `bb0bfef708b722c7`）、
+   远端脚本 `artifacts/tasks/remote/m6c-dense-eval.py`（在本轮 commit 前登记指纹）、
+   本地复算脚本 `artifacts/eval/dense-paired-analysis.py`（可直接重跑）。
+
 ## 附：端到端单文档实测（2026-11-26 补记，用户指令：先全部跑通、再优化）
 
 ### A.1 单文档链路（真实执行，pg/psql 复核）
