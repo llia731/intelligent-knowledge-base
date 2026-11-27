@@ -273,20 +273,60 @@ vlm/coder/agent_llm/asr/tts（场景不对口）。
   口径注明：M3 报告 hit@10=1.0 为 chunk 级口径；本次为**文档级去重**口径，两者不可混用。
 - reviewed golden：`golden-v1-agent-reviewed.yaml` sha `27b534d19524db4a`；报告
   GOLDEN-REVIEW-REPORT.json sha `9eb8e1f85c6ac35b`（run GOLDEN-REVIEW-20261126T094725Z）。
-- 新的"一次复核即抬指标"仅说明 machine 标注确有噪点，**不构成 chunker 选型定论**：
-  v1/v2 与 RRF 增益的正式结论需在该 reviewed golden + 固定口径下重跑，且经人工抽验
-  （questionable 3 条已复验为语料缺口悬置；relocate/expand 8+1 条已逐条终审维持）。
+- 新的"一次复核即抬指标"仅说明 machine 标注确有噪点，本节不构成 chunker 选型定论——
+  选型已按本条件完成重跑并定论，见 **§12**。
 
 ## 11. 待人工决断节点（当前悬置）
 
 1. ~~正式解析通道策略~~ **已定案（§10.7）：b（MinerU 为主、文本层兜底）**，门禁 parse_gate 已实现并实机回归通过。剩余子项：门禁规则/阈值的生产校准、文本层提取进采集侧工具链。
-2. **golden 人工终审（基本完成）**：421 条已完成 AI 代理复核 + 对话内人工抽验全部非 keep 条目
-   （13 条逐条终审，relocate/expand 维持、q0279→keep，§10.8）；剩余仅 questionable 3 条
-   （q0006/q0007/q0130，均系语料缺口，不影响 expected_docs 与指标）；可以 reviewed golden +
-   固定口径重跑 chunker 选型对比。
+2. ~~golden 人工终审~~ **已完成（§10.8 + §12）**：421 条代理复核 + 全部非 keep 条目人工终审；
+   chunker/RRF 选型已按 reviewed golden + 固定口径重跑并定论（§12）。
 3. **批量血缘接入范围**：哪些 dataset/文档进入正式登记（e2e 已验证命名与映射可行）。
 4. **allowlist 默认模型**：现默认 GLM-5.3（字典序）；若 qwen3-instruct（1.4s）为默认需显式配置或请求带 model_id。
 5. dense 腿接入（网关 embedding/重排）与服务运行态统一（PG/ES 腿）的排期先后。
+
+## 12. chunker / RRF 选型重跑定论（2026-11-27 补记）
+
+> 前置条件已满足：reviewed golden（§10.8）+ 全部非 keep 条目人工终审。
+> 方法：**复用 M3 实机排名**（排名结果与 golden 标注无关，无需重跑 152），以
+> machine-draft / agent-reviewed 两种标签口径重算；输出 `artifacts/eval/RUN-SELECTION-20261127T010555Z.json`
+> （sha `9f821822cf64bd8a`），复算脚本 `artifacts/eval/selection-rerun.py`（sha `bd8c63b35fa6968b`，含配对检验）。
+
+### 12.1 文档级去重口径（正式选型口径）
+
+| 通道 | hit@1 | hit@5 | hit@10 | mrr@10 |
+|---|---|---|---|---|
+| es-ik-v1（chunker v1，4071 chunks） | **0.7729** | **0.9493** | **0.9589** | **0.8486** |
+| es-ik-v2（chunker v2，7470 chunks） | 0.7729 | 0.9420 | 0.9517 | 0.8439 |
+| RRF (v1-ES + v1-BM25) | 0.6884 | 0.9517 | 0.9541 | 0.8024 |
+| RRF (v2-ES + v2-BM25) | 0.7053 | 0.9444 | 0.9541 | 0.8070 |
+
+（n=414 agent-reviewed；machine 口径同序：v1 0.7740/0.9351/0.9471/0.8436，v2 全面不高于 v1。）
+
+### 12.2 结论
+
+1. **chunker v1 与 v2 无显著差异，v2 无优于 v1 的证据**：v1 全指标 ≥ v2；配对差异检验
+   （es-v2 vs es-v1 @5 discordant=13、p=0.58；@10 p=0.55）不显著。M3"持平略低"的观察在复核后口径下成立。
+   **正式服务检索索引维持 chunker v1（para-280-40-v1）**；chunker v2 不作为检索精度依据，
+   保留为结构元数据载体（heading_path 血统注入、语义层上下文组织候选），其收益窗口在 chunk 级/rerank 之后。
+2. **词法 RRF 融合无文档级增益**：hit@1 明显低于 ES 单腿（0.69–0.71 vs 0.77，BM25 噪声进 top1），
+   hit@5/@10 与最佳单腿持平或更低。M3 报告的 hit@5=0.9660 / hit@10=1.0 为 **chunk 级**口径
+   （同文档任一 chunk 命中即计），是证据多样性增益，与文档级结论不矛盾但不可混用。
+   **文档级路由/首屏候选不得用词法 RRF 替代 ES 腿**；`rrf_fusion` 适配器保留用途：
+   (a) chunk 级证据池（配合 rerank 收敛），(b) dense 腿接入后的 hybrid 重评。
+3. **口径修正声明**：M3 汇总文件（RUN-M3-ESVS/RRF）中字段名 `doc_hit@k` 实为 **chunk 级命中**
+   且分母未排除 no-answer（n=421）；本次 RUN-SELECTION 为真文档级去重（n=414/416）。
+   历史产物不回改，后续新报告统一为真文档级口径并显式标注。
+4. M3 §1 中"多词法通道 RRF 融合有效"的表述据本节收窄为：**chunk 级证据多样性增益有效；
+   文档级排序无增益且损 top1**。
+
+### 12.3 诚实边界
+
+- 复核过程的证据源包含 es-ik-v2 top5 与期望文档命中段（复核者可观察的检索面）；但 verdict 是
+  "可答性"判断而非通道偏好，keep=402/421 未动，该偏差对标签影响极小，如实记录。
+- 本定论仅覆盖词法通道；dense/rerank 腿接入后须在相同口径重评，结论可能修正（列入下阶段清单）。
+- 一个此前被 chunk 级口径掩盖的事实：agent-reviewed 口径下 17/414 查询 ES top10 无期望文档——
+  复核已确认期望文档可答，属**检索召回缺口**，是 dense/rerank 接入的直接动因之一。
 
 ## 附：端到端单文档实测（2026-11-26 补记，用户指令：先全部跑通、再优化）
 

@@ -1,6 +1,6 @@
 # RAG 后端（rag-core）阶段成果索引
 
-> 更新日期 2026-11-26。受测源码：分支 `feat/rag-pipeline-m1`（本地 `main` 起 25 个提交，
+> 更新日期 2026-11-27（§5-§6 增选型重算产物与定论）。受测源码：分支 `feat/rag-pipeline-m1`（本地 `main` 起 25 个提交，
 > 基于 `b8f9e20`，最新 `f31f10c`；按约定 **PR 暂不推送、未开 PR、未合并**）。
 > 测试基线：pytest **72 passed**（本地系统 Python 3.12，`PYTHONPATH=src`，受测于 `f31f10c`）。
 > 本索引登记阶段产物的位置与校验方式；`artifacts/`（gitignored 任务产物）中文件取用前先核对指纹，
@@ -56,6 +56,8 @@
 | `6a700bce6accc4b1` | RUN-M3-RRF-RANKINGS-20261126T154327Z.json | RRF 融合排名（指标重算数据源） |
 | `b038bf8f5348dd4d` / `cdfec4ff36661895` | E2E-CHECKS/-REPORT | e2e 实机（见 §3） |
 | `7052cf7dc313373a` | GATE-CHECK.json | 解析门禁实机判定 |
+| `9f821822cf64bd8a` | RUN-SELECTION-20261127T010555Z.json | **chunker/RRF 选型重算**（reviewed golden 双口径 + 配对检验，见阶段文档 §12） |
+| — | selection-rerun.py（sha `bd8c63b35fa6968b`，同目录） | 上行数据的复算脚本，可直接重跑 |
 
 其余 `RUN-20261125*`（M0-M2 早轮）、GW-SMOKE、E2E-TL/m2_textlayer 为过程记录，以阶段文档引用为准。
 
@@ -85,10 +87,16 @@ sha256 `f971d4be2d0bb649…`（原件未改动）；语料快照 `snapshot.json`
 
 口径不可混用：M3 报告 hit@10=1.0 为 **chunk 级**口径；本表为**文档级去重**口径。
 
+**选型定论（2026-11-27，阶段文档 §12）**：① 服务检索索引维持 **chunker v1**（v2 无显著增益且不优于 v1，
+v2 保留为结构元数据载体）；② **词法 RRF 无文档级增益**（hit@1 0.69-0.71 < ES 0.77），其增益仅限
+chunk 级证据多样性，适配器保留用于 rerank 前证据池与 dense hybrid 评测；③ M3 汇总文件
+`doc_hit` 字段实为 chunk 级口径（历史不回改，新报告统一真文档级口径）。
+
 ## 7. 下阶段入口清单
 
-1. **chunker v1 vs v2 + RRF 选型重跑**（最高优先）：reviewed golden 已就绪（`golden-v1-agent-reviewed.yaml`），
-   固定文档级口径复算；选型结论此前均未定。
+1. ~~**chunker v1 vs v2 + RRF 选型重跑**~~ **已完成（2026-11-27，阶段文档 §12）**：服务索引维持 chunker v1；
+   词法 RRF 无文档级增益，保留为 rerank 前证据池与 dense hybrid 用。**下一步动因已明确**：
+   agent-reviewed 口径下 17/414 查询 ES top10 召回缺失 → dense/rerank 腿（下项）。
 2. **dense/重排腿接入**：网关 `bge-m3`/`qwen3-embedding`（dim 1024/4096）与两个 reranker 已实测可用；
    扩 `GatewayClient` embedding 通道后注册适配器，重评 hybrid（此前 503 如实）。
 3. **批量血缘接入范围**（用户决断项）：e2e 已验证 document_id 命名与 manifest 映射可行；
