@@ -127,6 +127,41 @@ def test_chat_transport_failure_maps_to_unavailable(env) -> None:
         gw.chat(ALLOW, QA_SYSTEM_PROMPT, "q")
 
 
+def test_chat_extra_params_env_injected_and_merged(env, monkeypatch) -> None:
+    """服务端 env 注入生成超参（GLM 思考模型治理）：合法 JSON 逐键合并进请求体顶层。"""
+    captured: dict = {}
+
+    def transport(method: str, url: str, headers: dict, body: bytes, timeout: int) -> dict:
+        if method == "GET":
+            return {"data": [{"id": ALLOW}]}
+        captured["body"] = json.loads(body.decode("utf-8"))
+        return {"choices": [{"message": {"content": "ok"}}]}
+
+    monkeypatch.setenv("IKB_CHAT_EXTRA_PARAMS",
+                       '{"chat_template_kwargs": {"enable_thinking": false}}')
+    gw = GatewayClient(transport=transport)
+    assert gw.chat(ALLOW, "sys", "q") == "ok"
+    sent = captured["body"]
+    assert sent["chat_template_kwargs"] == {"enable_thinking": False}
+    assert sent["max_tokens"] == 1024 and sent["model"] == ALLOW  # 默认键不被污染
+
+
+def test_chat_extra_params_invalid_json_fails_closed(env, monkeypatch) -> None:
+    """注入参数非法（非对象/坏 JSON）→ fail-closed 拒绝注入，不静默用默认值继续。"""
+    def transport(method: str, url: str, headers: dict, body: bytes, timeout: int) -> dict:
+        if method == "GET":
+            return {"data": [{"id": ALLOW}]}
+        return {"choices": [{"message": {"content": "ok"}}]}
+
+    gw = GatewayClient(transport=transport)
+    monkeypatch.setenv("IKB_CHAT_EXTRA_PARAMS", "{not-json")
+    with pytest.raises(GatewayUnavailable, match="IKB_CHAT_EXTRA_PARAMS 非法"):
+        gw.chat(ALLOW, "sys", "q")
+    monkeypatch.setenv("IKB_CHAT_EXTRA_PARAMS", '["array-not-object"]')
+    with pytest.raises(GatewayUnavailable, match="IKB_CHAT_EXTRA_PARAMS 非法"):
+        gw.chat(ALLOW, "sys", "q")
+
+
 def test_default_transport_http_401_reports_status_honestly(
         monkeypatch: pytest.MonkeyPatch) -> None:
     """网关 401（缺/错密钥）≠ 网络不可达：错误消息必须带 HTTP 状态码（不误报 transport failed）。"""

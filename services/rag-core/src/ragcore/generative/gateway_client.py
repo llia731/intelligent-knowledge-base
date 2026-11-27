@@ -24,6 +24,7 @@ BASE_URL_ENV = "IKB_MODEL_BASE_URL"
 API_KEY_ENV = "INTERNAL_LLM_API_KEY"
 ALLOWLIST_ENV = "IKB_CHAT_MODELS"
 EMBED_ALLOWLIST_ENV = "IKB_EMBED_MODELS"
+CHAT_EXTRA_ENV = "IKB_CHAT_EXTRA_PARAMS"
 DEFAULT_TIMEOUT_S = 60
 
 Transport = Callable[[str, str, dict[str, str], bytes, int], dict[str, Any]]
@@ -106,7 +107,12 @@ class GatewayClient:
     # ---- 生成 -------------------------------------------------------------
     def chat(self, model_id: str, system_prompt: str, user_prompt: str,
              max_tokens: int = 1024, temperature: float = 0.2) -> str:
-        """单遍生成；传输/协议失败一律 GatewayUnavailable（app 层映射 503）。"""
+        """单遍生成；传输/协议失败一律 GatewayUnavailable（app 层映射 503）。
+
+        生成超参可由服务端 env 注入（IKB_CHAT_EXTRA_PARAMS，JSON 对象，逐键合并进
+        请求体顶层，如关闭思考或调整 max_tokens）；解析/类型非法时如实拒绝注入
+        （fail-closed），继续用默认参数可见值不入 Git。
+        """
         cfg = self.config()
         if not cfg["base_url"] or not cfg["api_key"]:
             raise GatewayUnavailable("generator config missing")
@@ -120,6 +126,16 @@ class GatewayClient:
             "temperature": temperature,
             "stream": False,
         }
+        raw_extra = os.environ.get(CHAT_EXTRA_ENV, "").strip()
+        if raw_extra:
+            try:
+                extra = json.loads(raw_extra)
+                if not isinstance(extra, dict) or not all(isinstance(k, str) for k in extra):
+                    raise ValueError("must be a JSON object with string keys")
+            except ValueError as exc:
+                raise GatewayUnavailable(
+                    f"{CHAT_EXTRA_ENV} 非法（{exc}）；fail-closed 拒绝注入") from exc
+            body.update(extra)
         data = self._fetch(f"{cfg['base_url']}/chat/completions", cfg["api_key"], body)
         try:
             return data["choices"][0]["message"]["content"]
