@@ -10,6 +10,10 @@ transport 注入：默认 urllib 实现；测试注入 fake transport 覆盖正/
 
 EmbeddingClient（dense 腿用）：同 ADR-0002 语义，独立允许列表 env IKB_EMBED_MODELS，
 端点 POST {base}/embeddings（OpenAI 兼容）；向量仅作检索输入，语义增益以评测口径说话。
+
+RerankClient（QA 证据重排腿，§14.2 红蓝方案 env opt-in）：独立允许列表 env
+IKB_RERANK_MODELS，端点 POST {base}/rerank（jina 风格 results[index,score]）；
+重排只调整"已召进候选池"证据的顺序，不扩大受权范围（受权过滤先于重排）。
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ BASE_URL_ENV = "IKB_MODEL_BASE_URL"
 API_KEY_ENV = "INTERNAL_LLM_API_KEY"
 ALLOWLIST_ENV = "IKB_CHAT_MODELS"
 EMBED_ALLOWLIST_ENV = "IKB_EMBED_MODELS"
+RERANK_ALLOWLIST_ENV = "IKB_RERANK_MODELS"
 CHAT_EXTRA_ENV = "IKB_CHAT_EXTRA_PARAMS"
 DEFAULT_TIMEOUT_S = 60
 
@@ -213,6 +218,87 @@ class EmbeddingClient:
                 raise GatewayUnavailable("embedding dim inconsistent/zero")
             vectors.extend(vecs)
         return vectors
+
+
+class RerankClient:
+    """网关 /rerank 客户端（QA 证据重排腿，jina 风格 results[index,score]）。
+
+    语义与 EmbeddingClient 一致：独立允许列表（env IKB_RERANK_MODELS 配置序）∩ 网关在线
+    列表、发起前服务端复验 model_id、传输/协议失败统一 fail-closed、密钥只经 env。
+
+    请求契约 = POST {base}/rerank，body {"model", "query", "documents": [text...],
+    "top_n": len(documents)}；响应 {"results": [{"index": 池内下标, "relevance_score": 分数}]}。
+    docs 顺序协议（M6d 评测同版）：本端按请求顺序分批，响应 index 合并回批次前缀定位原文位置，
+    结果数量/序一致性校验 fail-closed。
+    """
+
+    def __init__(self, transport: Optional[Transport] = None,
+                 timeout_s: int = DEFAULT_TIMEOUT_S, batch_size: int = 64) -> None:
+        self._gw = GatewayClient(transport=transport, timeout_s=timeout_s)
+        self._batch = max(1, batch_size)
+
+    def config(self) -> dict[str, str]:
+        cfg = self._gw.config()
+        cfg["allowlist"] = "|".join(
+            m.strip() for m in os.environ.get(RERANK_ALLOWLIST_ENV, "").split(",") if m.strip())
+        return cfg
+
+    def resolve_model(self, requested: Optional[str] = None) -> str:
+        """requested 必须落在 允许列表（IKB_RERANK_MODELS 配置顺序）∩ 网关在线列表 内；
+        缺省时按配置顺序取首个在线模型（与 chat/embed 侧同语义）。失败/空交集如实不可用。"""
+        cfg = self.config()
+        if not cfg["base_url"] or not cfg["api_key"] or not cfg["allowlist"]:
+            raise GatewayUnavailable("rerank config missing (base_url/api_key/rerank-allowlist)")
+        allow = set(cfg["allowlist"].split("|"))
+        if requested and requested not in allow:
+            raise GatewayUnavailable("requested rerank model not in server allowlist")
+        online = self._gw._list_models()
+        if requested and requested not in online:
+            raise GatewayUnavailable("requested rerank model not currently online at gateway")
+        if requested:
+            return requested
+        for m in cfg["allowlist"].split("|"):
+            if m in online:
+                return m
+        raise GatewayUnavailable("rerank allowlist ∩ gateway models is empty")
+
+    def rerank(self, query: str, documents: list[str], model_id: str) -> list[tuple[int, float]]:
+        """重排候选文本，返回 [(池内下标, relevance_score)] 按 score 降序。
+
+        model_id 必须先经 resolve_model（复验允许列表归属，不信任调用方）；
+        数量不齐 / index 越界 / score 非有限浮点 → GatewayUnavailable（fail-closed）。
+        """
+        cfg = self.config()
+        if not cfg["base_url"] or not cfg["api_key"]:
+            raise GatewayUnavailable("rerank config missing")
+        if not cfg["allowlist"] or model_id not in set(cfg["allowlist"].split("|")):
+            raise GatewayUnavailable("rerank model not in server allowlist")
+        if not query or not documents:
+            raise GatewayUnavailable("rerank: empty query or candidates")
+        scored: list[tuple[int, float]] = []
+        for start in range(0, len(documents), self._batch):
+            batch = documents[start:start + self._batch]
+            data = self._gw._fetch(f"{cfg['base_url']}/rerank", cfg["api_key"],
+                                   {"model": model_id, "query": query, "documents": batch,
+                                    "top_n": len(batch)})
+            try:
+                results = data["results"]
+                if not isinstance(results, list) or len(results) != len(batch):
+                    raise ValueError("rerank result count mismatch")
+                for r in results:
+                    idx = int(r["index"]) + start
+                    if not (0 <= idx < len(documents)):
+                        raise ValueError("rerank index out of range")
+                    val = float(r["relevance_score"])
+                    if val != val or val in (float("inf"), float("-inf")):
+                        raise ValueError("rerank score not finite")
+                    scored.append((idx, val))
+            except (KeyError, ValueError, TypeError) as exc:
+                raise GatewayUnavailable(f"gateway rerank payload malformed: {exc}") from exc
+        if len(scored) != len(documents):
+            raise GatewayUnavailable("gateway rerank result count mismatch")
+        scored.sort(key=lambda t: -t[1])
+        return scored
 
 
 # ---- 提示词模板（生成侧红线：只依据检索证据作答，无证据即拒答） -----------

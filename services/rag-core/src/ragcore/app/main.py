@@ -5,6 +5,8 @@ fail-closed 约定：
 - 语料快照缺失/校验失败 → 服务可启动，但健康 'degraded' 且检索 503 KB_NOT_READY。
 - dense/hybrid 依赖的后端未注册 → 503 EMBEDDING_UNAVAILABLE（retriable，如实）。
 - 生成网关（内网）配置缺失/不可达/模型交集为空 → 503 GENERATOR_UNAVAILABLE。
+- QA 重排腿（IKB_RERANK_ENABLED=1 opt-in）：候选池依赖腿缺失/重排网关异常 → 503
+  RERANK_UNAVAILABLE（fail-closed，不退词法冒充开通）；默认关闭时 QA 行为与 M5 验收一致。
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ from ragcore.generative.gateway_client import (
     EmbeddingClient,
     GatewayClient,
     GatewayUnavailable,
+    RerankClient,
     build_evidence_prompt,
 )
 from ragcore.pipeline.chunker import CHUNK_VERSION, chunk_document
@@ -61,9 +64,12 @@ from ragcore.security.scope import (
 DENSE_CACHE_ENV = "IKB_DENSE_VECTOR_CACHE"      # npy 路径；顺序表为 <path>.ids.json
 ES_URL_ENV = "IKB_ES_URL"
 ES_INDEX_ENV = "IKB_ES_INDEX"
+RERANK_ENABLED_ENV = "IKB_RERANK_ENABLED"       # QA 证据重排腿 opt-in（§14.2 红蓝方案）
 
 ACTIVE_REVISION_PREFIX = "rev_"
-RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "KB_NOT_READY"}
+RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "KB_NOT_READY",
+             "RERANK_UNAVAILABLE"}
+RERANK_POOL_PER_LEG = 60                        # §14.2：候选池 = 词法腿60 ∪ dense腿60
 UNAUTHORIZED = 401
 STALE = 409
 UNPROCESSABLE = 422
@@ -79,8 +85,9 @@ def _error(status: int, code: str, message: str, detail: Optional[dict] = None) 
 
 def create_app(snapshot_path: Optional[Path] = None,
                gateway: Optional[GatewayClient] = None,
-               embed_transport=None) -> FastAPI:
-    """gateway/embed transport 可注入（测试不触网）；缺省=默认 urllib 的内网网关客户端。"""
+               embed_transport=None,
+               rerank_transport=None) -> FastAPI:
+    """gateway/embed/rerank transport 可注入（测试不触网）；缺省=默认 urllib 的内网网关客户端。"""
     app = FastAPI(title="rag-core", version="0.0.1", docs_url=None, redoc_url=None)
     gw_client = gateway or GatewayClient()
     embed_client = EmbeddingClient(transport=embed_transport)
@@ -94,6 +101,10 @@ def create_app(snapshot_path: Optional[Path] = None,
         # dense 腿：显式 opt-in（IKB_DENSE_VECTOR_CACHE + <path>.ids.json 严格对齐，
         # 不一致拒载 fail-closed；未配置=disabled 如实）
         "dense": {"status": "disabled", "reason": "IKB_DENSE_VECTOR_CACHE 未配置", "backend": None},
+        # rerank 重排腿（QA 证据链路）：显式 opt-in（IKB_RERANK_ENABLED=1）；
+        # enabled 时仅代表配置生效，live 健康不标称 up（与 generator 同口径）
+        "rerank": {"enabled": False, "status": "disabled", "reason": "IKB_RERANK_ENABLED 未配置",
+                   "client": None},
     }
     try:
         snap = (
@@ -135,6 +146,15 @@ def create_app(snapshot_path: Optional[Path] = None,
             state["dense"] = {"status": "error", "reason": f"dense cache load failed: {exc}",
                               "backend": None}
 
+    # ---- rerank 重排腿（env opt-in；只影响 QA 证据链路，检索三策略不动） ----
+    if os.environ.get(RERANK_ENABLED_ENV, "").strip().lower() in {"1", "true", "yes", "on"}:
+        state["rerank"] = {
+            "enabled": True,
+            "status": "configured",
+            "reason": None,
+            "client": RerankClient(transport=rerank_transport),
+        }
+
     def auth_guard(request: Request) -> JSONResponse | None:
         try:
             verify_token(request.headers.get("X-Internal-Auth"), os.environ.get(INTERNAL_TOKEN_ENV))
@@ -172,6 +192,90 @@ def create_app(snapshot_path: Optional[Path] = None,
         model_id = state["embed_client"].resolve_model()
         return state["embed_client"].embed([query], model_id)[0], model_id
 
+    def _qa_retrieve_rerank(payload, filters):
+        """§14.2 QA 证据重排腿（仅 IKB_RERANK_ENABLED 开启时调用）：
+
+        候选池 = 词法腿 RERANK_POOL_PER_LEG 条（ES-ik 优先，不可用退 BM25 并注记）
+                 ∪ dense 腿 RERANK_POOL_PER_LEG 条 → /rerank 重排 → 取 top_k 为证据。
+        受权过滤（filters）先于重排生效：重排只调整池内顺序，不扩大受权范围。
+        fail-closed：重排模型解析失败 / dense 腿未就绪 / 网关调用或协议异常
+        → 统一 503 RERANK_UNAVAILABLE，不退词法冒充"已开通重排"。
+        返回 (error_response|None, found[(rank,cid,score,entry)], notes)。
+        """
+        rr_client: RerankClient = state["rerank"]["client"]
+        notes: list[str] = []
+        try:
+            rerank_model = rr_client.resolve_model()
+        except GatewayUnavailable as exc:
+            return (_error(UNAVAILABLE, "RERANK_UNAVAILABLE",
+                           f"重排腿模型解析失败（fail-closed）：{exc}",
+                           detail={"stage": "resolve_model"}), [], [])
+        if state["dense"]["status"] != "ready":
+            return (_error(
+                UNAVAILABLE, "RERANK_UNAVAILABLE",
+                f"rerank 候选池需要 dense 腿就绪（lex{RERANK_POOL_PER_LEG}∪dense{RERANK_POOL_PER_LEG}）；"
+                f"当前 dense={state['dense']['status']}（{state['dense']['reason']}）",
+                detail={"stage": "dense_pool"}), [], [])
+
+        lex_raw: list[tuple[str, float]] = []
+        lex_name = None
+        lex_ms = 0
+        for lname, backend in ([("es-ik", state["es_backend"])]
+                               if state["es_backend"] else []) + [("bm25", state["backend"])]:
+            t0 = time.perf_counter()
+            try:
+                lex_raw = backend.lexical_search(payload.query, RERANK_POOL_PER_LEG, filters)
+                lex_name = lname
+            except Exception as exc:  # noqa: BLE001 — 腿降级如实注记（与 hybrid 同语义）
+                notes.append(f"rerank_pool_lex_degraded:{lname}:{type(exc).__name__}")
+            lex_ms = int((time.perf_counter() - t0) * 1000)
+            if lex_raw:
+                break
+        if not lex_name:
+            notes.append("rerank_pool_lex_unavailable:候选池退化为 dense 单腿")
+
+        t0 = time.perf_counter()
+        try:
+            qvec, _embed_model = embed_query(payload.query)
+            dense_raw = state["dense"]["backend"].vector_search(
+                qvec, RERANK_POOL_PER_LEG, filters)
+        except (GatewayUnavailable, BackendUnsupported) as exc:
+            return (_error(UNAVAILABLE, "RERANK_UNAVAILABLE",
+                           f"重排候选池 dense 腿失败（fail-closed）：{exc}",
+                           detail={"stage": "dense_pool"}), [], [])
+        dense_ms = int((time.perf_counter() - t0) * 1000)
+
+        pool: list[tuple[str, str]] = []
+        seen: set[str] = set()
+        chunks_by_id = {c.chunk_id: c for c in state["chunks"]}
+        for src in (lex_raw, dense_raw):
+            for cid, _score in src:
+                if cid in seen or (entry := chunks_by_id.get(cid)) is None:
+                    continue
+                seen.add(cid)
+                pool.append((cid, entry.text))
+        if not pool:
+            return (None, [], notes)  # 两腿全空 → 走既有 refused_no_evidence 语义
+
+        t0 = time.perf_counter()
+        try:
+            scored = rr_client.rerank(payload.query, [t for _c, t in pool], rerank_model)
+        except GatewayUnavailable as exc:
+            return (_error(UNAVAILABLE, "RERANK_UNAVAILABLE",
+                           f"重排腿调用失败（fail-closed）：{exc}",
+                           detail={"stage": "rerank_call", "rerank_model": rerank_model}), [], [])
+        rerank_ms = int((time.perf_counter() - t0) * 1000)
+
+        notes.append(
+            f"rerank leg: pool=({lex_name or 'none'}){len(lex_raw)}∪dense{len(dense_raw)}"
+            f"→dedup{len(pool)} rerank_model={rerank_model} "
+            f"leg_ms=lex{lex_ms}/dense{dense_ms}/rerank{rerank_ms}")
+        found = [
+            (rank, pool[i][0], score, chunks_by_id[pool[i][0]])
+            for rank, (i, score) in enumerate(scored[: payload.top_k], start=1)
+        ]
+        return (None, found, notes)
+
     @app.get("/v1/health")
     def health(request: Request) -> JSONResponse:
         auth_resp = auth_guard(request)
@@ -181,6 +285,7 @@ def create_app(snapshot_path: Optional[Path] = None,
         gen_cfg = gw_client.config()
         gen_status: str = "disabled" if not (gen_cfg["base_url"] and gen_cfg["api_key"]) else "down"
         dense_ready = state["dense"]["status"] == "ready"
+        rr = state["rerank"]
         strategies = ["bm25"] if snap else []
         if dense_ready:
             strategies += ["dense", "hybrid"]
@@ -190,7 +295,12 @@ def create_app(snapshot_path: Optional[Path] = None,
                  *([f"dense leg: {state['dense']['status']}（{state['dense']['reason']}）"]
                    if not dense_ready else [f"dense leg: up（{state['dense']['backend'].describe()}）"]),
                  *(["es-ik lexical leg（IKB_ES_URL/IKB_ES_INDEX）已注册（hybrid 词法腿优先）"]
-                   if es else [])]
+                   if es else []),
+                 *([f"rerank leg（QA 证据链路）: {rr['status']}（live health未实测，不标称 up；"
+                    f"QA 证据链路重排为 API 行为变更，红/蓝口径见 stage 文档 §15）"]
+                   if rr["enabled"] and rr["status"] == "configured" else []),
+                 *([f"rerank leg（QA 证据链路）: error（{rr['reason']}）"]
+                   if rr["status"] in {"down", "error"} else [])]
         body = HealthResponse(
             status="degraded" if (snap is None or state["load_error"]) else "ok",
             corpus_snapshot=(snap.corpus_version if snap else "none"),
@@ -200,6 +310,7 @@ def create_app(snapshot_path: Optional[Path] = None,
                                         dense_endpoint=("up" if dense_ready
                                                         else "down" if state["dense"]["status"] == "error"
                                                         else "disabled"),
+                                        reranker=("disabled" if not rr["enabled"] else "down"),
                                         generator=gen_status),
         )
         notes_payload = body.model_dump()
@@ -391,7 +502,14 @@ def create_app(snapshot_path: Optional[Path] = None,
 
         filters = effective_filters(payload.authorized_scope.max_sensitivity, payload.filters)
         r_start = time.perf_counter()
-        found = retrieve_hits(payload.query, payload.top_k, filters)
+        rr_notes: list[str] = []
+        found: list[tuple]
+        if state["rerank"]["enabled"]:
+            rr_error, found, rr_notes = _qa_retrieve_rerank(payload, filters)
+            if rr_error is not None:
+                return rr_error
+        else:
+            found = retrieve_hits(payload.query, payload.top_k, filters)
         retrieval_ms = int((time.perf_counter() - r_start) * 1000)
 
         if not found:
@@ -402,7 +520,7 @@ def create_app(snapshot_path: Optional[Path] = None,
                 model_id=(chosen_model if answer_mode != "evidence_only" else None),
                 evidence_map=[],
                 retrieval_latency_ms=retrieval_ms,
-                notes=["受权范围内无检索证据；按红线拒答，不编造"],
+                notes=["受权范围内无检索证据；按红线拒答，不编造", *rr_notes],
             ).model_dump())
 
         evidence = [
@@ -430,7 +548,7 @@ def create_app(snapshot_path: Optional[Path] = None,
                 retrieval_latency_ms=retrieval_ms,
                 generation_latency_ms=None,
                 citation_semantics="none_evidence_compiled",
-                notes=["RAG_CORE_ANSWER_MODE=evidence_only：未调用生成模型；answer 为受权证据"
+                notes=[*rr_notes, "RAG_CORE_ANSWER_MODE=evidence_only：未调用生成模型；answer 为受权证据"
                        "原文汇编，不是 LLM 生成内容；接通内网网关密钥后应切回 llm 模式"],
             ).model_dump())
 
@@ -444,7 +562,8 @@ def create_app(snapshot_path: Optional[Path] = None,
                           detail={"model_id": chosen_model})
         generation_ms = int((time.perf_counter() - g_start) * 1000)
 
-        notes = ["引用语义=evidence_listed：列出示给模型的证据；答案正文含【eN】标注",
+        notes = [*rr_notes,
+                 "引用语义=evidence_listed：列出示给模型的证据；答案正文含【eN】标注",
                  "生成内容来自 LLM，未经审核通过（audit_status）的版本证据需人工复核"]
         if len(found) < 3:
             notes.append("检索证据偏少（<3 条），answer_status 记为 generated_low_evidence")
