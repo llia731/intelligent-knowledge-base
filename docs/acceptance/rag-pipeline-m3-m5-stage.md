@@ -770,3 +770,10 @@ systemd 双实例重启。核验（全部真实执行）：
   解析/原文件存储仍归上游；IndexRevision 不生成、检索可见性未打通——**M7 交付的是
   契约四端点中最后缺失的两端点（计划级语义）+ 全套 fail-closed 负例**，不冒称
   "上传入检索闭环已完成"。
+
+## 19. M8 PR 前整备（2026-11-27，分支冻结为可 PR 状态）
+
+- **全仓验证矩阵**（受测本次冻结点）：rag-core pytest **119 passed**；typecheck 通过；lint 修正扫描面（eslint ignores 增 `.tmp-driver/**`/`artifacts/**`，消除 35k+ gitignored 产物噪音）后 **0 errors / 34 warnings**（34 条全为既有前端历史警告，本分支未动 `src/`）；
+- **三条环境限制逐条定性（非本分支引入，如实记录）**：npm test 的 2 例 symlink 用例 Windows EPERM；TS 测试 5 文件需 Node≥22.6（本地 v20.16）；`with-app-env.mjs` spawn('vite') 为 POSIX 假设致 Windows 下 dev/build 跳过——标准环境（Linux/Node24）复跑列入 PR 合并前置；
+- **红线全绿**：`git ls-files artifacts`=0、无 .env/.venv/secret/tmp-driver 被跟踪、分支 diff 密钥样式扫描零命中（密钥全程 sudo→env 零入 Git）；
+- PR 说明成稿与分支盘点：`docs/acceptance/m8-pr-prep.md`（§7 62 文件 +6971 行范围、§三可粘贴 PR 稿、§五合并前置）；本轮未推送/未开 PR（待用户决断）。
