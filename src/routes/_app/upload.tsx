@@ -58,7 +58,7 @@ function UploadPage() {
   const [url, setUrl] = useState("https://example.com/article");
   const [rss, setRss] = useState("https://example.com/feed.xml");
   const [article, setArticle] = useState("");
-  // 服务端 commit（M11 接缝）：rag-core 写试点接通后，本地入库完成可同推服务端索引。
+  // 服务端 commit（M11 接缝）：rag-core 单写者（检索服务实例）接通后，本地入库完成可同推服务端索引。
   const [ragReady, setRagReady] = useState(false);
   const [commitToServer, setCommitToServer] = useState(false);
   const [serverNote, setServerNote] = useState("");
@@ -69,7 +69,7 @@ function UploadPage() {
       .then((status) => {
         if (!alive) return;
         setRagReady(status.ok);
-        if (status.ok) setServerNote(`服务端直提已接通（写试点），可勾选推送 rag-core 索引。`);
+        if (status.ok) setServerNote(`服务端直提已接通（单写者），可勾选推送 rag-core 索引。`);
       })
       .catch(() => {
         /* 未登录/不可达：commit 开关不可用，本地演示流程不受影响 */
@@ -214,7 +214,7 @@ function UploadPage() {
         setTitle("");
         setContent("");
         if (ragReady && commitToServer) {
-          // 服务端 commit 闭环（M11）：本地入库完成后可选推送 rag-core 写试点（mode=commit）。
+          // 服务端 commit 闭环（M11）：本地入库完成后可选推送 rag-core 单写者实例（mode=commit）。
           // 结果如实展示 committed_indexed（检索可见）或 committed_unindexed（不可见，不伪装）。
           setServerCommitState("busy");
           void commitKnowledgeDoc({
@@ -578,7 +578,7 @@ function UploadPage() {
                   disabled={phase >= 0}
                   onChange={(e) => setCommitToServer(e.target.checked)}
                 />
-                同时推送 rag-core 索引（写试点）
+                同时推送 rag-core 索引（单写者）
               </label>
             ) : null}
             <button type="button" className="btn ghost" onClick={() => pausePipeline(!paused)}>

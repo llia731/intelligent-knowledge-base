@@ -1113,3 +1113,48 @@ systemd env 实查确认生效。**建议轮换 152 SSH 密码**（与既有 PAT
 通道（152→github TLS 抖动）待重试，M11 增量将挂 `relay/m11a`；③ 152 侧 ikb-app
 部署（含 `RAG_CORE_*` env 与 `IKB_RAG_SCOPE_KB_IDS=kb_bimgis_zhidu_v1`）待缺陷 #1
 决后一并执行。
+
+### 20.10 M11 闭环终态（2026-11-30 续作，业主授权"继续推进"+subagent 协助核验）：缺陷 #1 整改 + 单写者拓扑落地 + 全链真机闭环
+
+**缺陷 #1 整改（选定扩展映射方案，比原 a/b 均安全）**：对在役 `ikb_chunks_v1`
+执行 `PUT _mapping` 新增 3 个 keyword 字段（`document_version_id/heading_path/
+chunk_version`）——ES 允许对既有索引扩字段（strict 禁的是文档自动引入未映射字段）；
+`dynamic: strict` 保持、**零文档写入零迁移**（前后 count 均 4071 实查）、旧文档新
+字段留空不影响读取与删除语义。写入端代码零改动。比选项 a（写入端砍字段 →
+delete_by_version 静默失效的结构性风险）与 b（版本化重建在役索引 → 全量迁移）面
+更小。
+
+**单写者拓扑迁移（8901 写试点 → 8900 服务实例）**：实证暴露跨实例结构边界——
+commit 后增量在 ES 与 8901 内存血缘可见，但 8900 无台账/无增量血缘，
+`join_hits` 对无血缘的 ES 命中**直接丢弃**（fail-closed 语义，无幽灵命中，代码实查
+`main.py` L385-391）；且 8900 的 bm25 走 inproc 快照（`retrieve_hits` 恒用
+`state["backend"]`），ES 腿仅 hybrid 首腿与 rerank 池使用。故跨实例拓扑下"上传→
+检索可见"结构上不可达。整改：commit+台账 env 迁至 8900（其 commit 流程全量重建
+inproc 词法腿 main.py L956-958 → **同实例立即检索可见**）；8901 退回 plan 模式
+（drop-in 仅遥测）；dense 重建维持关闭（§20.8 单写者纪律不受影响——commit 与
+dense 重建是两回事）。**回滚锚点**：`/root/ikb-pilot-8900-8901.bak-20261130.tgz`
+（root only 600，双 drop-in 备份）+ 恢复 + daemon-reload + restart；切换前后
+health 双实例注记实查（8900 commit 模式启用/8901 plan 退回）。此前发现的
+`printf|sudo` 与 heredoc 冲突改为 `sudo -S true` 预缓存协议（配置事故 §20.8 教训
+沿用：临时文件 + sudo cp，全程未触碰密码入文件）。
+
+**全链真机闭环实证（upload → commit → 检索可见）**：
+
+- 直接探测：commit → 8900 **201 `committed_indexed`**，修订推进
+  `rev_bimgis-zhidu-2026-11_i1`；bm25 检索（探测探测：`查询词` rank1 真实）
+- 页面级（真实浏览器，ikb-app 服务端 commit）：勾选"同时推送 rag-core 索引"→
+  **2/2 passed**（commit 成功状态呈现 + 检索页经服务端 RPC 命中刚提交文档），
+  修订推进 `_i2`；检索命中样张唯一标记词（`e2e-m11-loop-20261130z` rank1，
+  strategy bm25）——**修改幂等语义实物验证**：同文重复 commit 不重复计数
+- 台账终态：8900 台账 2 行（探测样张 1 chunk + E2E 样张 1 chunk，行数=修订序）；
+  ES 终态 4073 = 4071 基线 + 2 增量 chunk（其中探测样张跨实例同 doc id 幂等覆盖）
+- 回归：页面 E2E **5/5**（exit 0）、问答真实生成回归 **ANSWER_WITH_EVIDENCE**
+  （服务重启后依旧）、pytest **143 passed**、typecheck/eslint 全绿
+- 文案同步：上传页"写试点"表述改为"单写者"（与拓扑一致；m11-e2e 断言同步过）
+
+**环境注记**：在役 serving ES 基线 kb 标识（`kb_bimgis_zhidu_v1`）与快照/增量
+（`kb_seed`）不一致为历史遗留——ES 词法腿检索无 kb 过滤（sensitivity 后过滤），暂
+不构成行为问题；多 kb 收窄仍由 scope 层执行。此遗留如实记录，不在本轮改数。
+
+**推送**：GitHub 通道本轮仍断（本地与 152 均 443 不通）；业主已指示全部推送后置
+至代码整理瘦身后再统一进行，M11 增量暂存本地分支（`9373bf6` + 本节 docs）。
