@@ -316,7 +316,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Dialog.Description>
             <ul className="mt-3 space-y-1 text-sm text-[var(--m-sub)]">
               <li>顶部搜索进入智能检索。</li>
-              <li>左下角头像打开个人中心，可切换演示角色。</li>
+              <li>
+                左下角头像打开个人中心，可切换演示角色（每个登录账号有独立的演示视角）。
+              </li>
               <li>后台与用户端侧栏分开，有权限时可从底部进入。</li>
             </ul>
             <Dialog.Close className="btn mt-4">知道了</Dialog.Close>

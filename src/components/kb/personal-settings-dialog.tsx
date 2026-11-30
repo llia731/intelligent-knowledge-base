@@ -443,7 +443,9 @@ export function PersonalSettingsDialog({
                   </option>
                 ))}
               </select>
-              <span>仅本机演示；主题、侧栏、检索及通知偏好仅保存</span>
+              <span>
+                仅本机演示：视角按当前登录账号独立保存，不影响其他账号；角色与权限矩阵未与认证系统联动。
+              </span>
             </div>
             <div className="ps-actions">
               <Dialog.Close className="ps-secondary" type="button">

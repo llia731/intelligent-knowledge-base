@@ -135,3 +135,21 @@ TS 内嵌测试腿依赖 Node ≥22.12 的 `--experimental-strip-types`，本机
 顶层 applier 应用 `0001_auth`（basename 去重语义，已应用不重复跑）；前后
 `\dt` 表清单差分必须恰好多出 better-auth 各表、既有 9 张表不动；auth-off 构建
 包保留为回滚锚点；`Vertical-specific` 无改动。
+
+### 2026-11-30（同日续）演示 RBAC 与真实账号打通（业主授权"请求完成打通"）
+
+**方式（诚实边界保持）**：演示角色/权限矩阵/审计 actor仍是**本地演示数据**
+（未接入认证系统、无服务端权限表——不伪造权限判定）。打通=按真实账号**分槽**：
+
+- store 新增 `activeUserKey`/`accessRolesByUser`（persisted）；
+  `bindRealUser(userKey, name)` 把登录用户绑定到自己的槽位；`DemoRoleBridge`
+  （挂 `_app` SignInGate 内）在 store 驱water完成后绑定；
+- 真实新账号默认演示角色=`普通用户`（auth-off 的 dev-user 保持`系统管理员`，
+  演示实例与既有页面 E2E 行为零变化）；切换视角只写本人槽位，回访即恢复；
+- 打通可观测点：侧栏头像/审计日志 actor 用真实账号名；个人中心"演示角色"
+  控件语义更新并如实标注"按当前登录账号独立保存、不影响其他账号、未联动
+  认证系统"。
+
+**浏览器真机验证（`artifacts/m12-auth-e2e.mjs` 扩至 16 检查，全绿）**：新账号
+默认`普通用户`、侧栏头像字母来自真实账号名、切换`内容审核员`仅本账号生效、
+第二账号独立为默认槽、首账号回访恢复已选视角。
