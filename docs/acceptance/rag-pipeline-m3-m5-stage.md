@@ -904,3 +904,34 @@ _i2/坏行计数/重建可见+持久化+重启闭环/前缀对齐+增量 dense �
 **在役状态（如实）**：152 双实例未启用两开关（缺省 off），行为与 §20.3 验收态一致；
 启用属运行态决策（env 行 + restart），多实例规则见上。待办遗留：任务记录持久化、
 MinerU/原文件存储、PG audit 联动不变。
+
+### 20.5 M10.1 152 实机部署与重启恢复闭环验收（2026-11-30）
+
+**部署（备份锚点 `m10_1_backup_20261130T030314Z/`）**：3 文件安装至
+`/data/ikb/app/ragcore-src/services/rag-core/src/ragcore/`（远端 sha16：main
+`E735DB3F8EF16659` / dense `01F4E237913D4C7E` / dyn_store `D5F2D80B75BD94B0`；
+旧锚点 `main=EFED41D22E992C84`（M10 基线）与 dense `11B52A98FD19310B` 备份在案，
+`BACKUP_FAIL dyn_store.py` 属预期——新模块原不存在）。systemd 双实例重启 active；
+**在役冒烟**：health 200 ok（bm25/dense/hybrid 全量）、增量台账注记缺省不出现
+（开关未启用）、commit plan-only 注记不变——**默认安全态零漂移**。
+
+**端到端（临时实例 8902：commit=1 + `IKB_DENSE_AUTO_REBUILD=1` +
+`RAG_CORE_DYN_LEDGER=<临时目录>` + dense 缓存临时副本 + 临时索引
+`ikb_chunks_v1_m10_1test`，真网关 embedding；生产缓存 `dense-v1-bge-m3.npy` 与
+生产索引零污染，验收后清场）——8/8 全绿：**
+
+| # | 验收点 | 结果 |
+|---|---|---|
+| 1 | 重启用 dense 重建注记 | health 注记 `dense 增量重建: enabled（opt-in…）` 如实出现 |
+| 2 | commit → 事务闭环 | `201 committed_indexed`，rev `rev_bimgis-zhidu-2026-11_i1`，notes 双注记（dense 扩展完成 + 台账已追加） |
+| 3 | 运行态 dense 即时可见 | strategy=dense 搜索命中增量文档（真 embedding 向量余弦） |
+| 4 | bm25 即时可见 | strategy=bm25 命中 |
+| 5 | 台账落盘 | `dyn-ledger.jsonl` 恰 1 行 |
+| 6 | 重启恢复（重建关闭、台账开启） | health `增量台账: 1 行重放，1 个增量文档血缘已恢复，修订序=台账行数`；dense 全序对齐重载（up） |
+| 7 | 重启后 dense 仍可见且修订续接 | dense 搜索命中同一文档，rev=`_i1`；二次 commit → `_i2`（重放序号与在线推进无缝衔接） |
+| 8 | 清场 | 8902 进程 kill、临时索引 DELETE、临时缓存/台账目录删除、在役双实例 health 200 复核 |
+
+**结论**：M10.1 两开关在临时实例上以真实密钥/真网关 embedding 完成"commit → dense
+可见 → 重启 → 台账重放 → dense 仍可见 → 修订续推"完整闭环；
+152 在役 8900/8901 维持全部开关缺省关闭（行为与 §20.3 一致），启用属运行态决策
+（多实例共享缓存文件的单写者约束一并执行）。
