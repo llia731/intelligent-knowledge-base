@@ -56,10 +56,18 @@ test("non-.sql entries are dropped (readdir also yields the auth/ directory)", (
   assert.deepEqual(pendingMigrations(["auth", "README.md"], []), []);
 });
 
-test("the auth schema ships outside the globbed directory", () => {
+test("the auth schema is in the globbed directory once sign-in is on", () => {
+  // Sign-in ON (owner decision B, 2026-11-30 — mode B: email/password + real
+  // DB): the Better Auth schema is copied up from migrations/auth/ so BOTH
+  // appliers pick it up (the PGLite bootstrap glob and scripts/migrate.mjs).
+  // The copy must stay verbatim — the next test catches a divergent edit.
   const migrationsDir = join(projectRoot(), "migrations");
-  assert.deepEqual(pendingMigrations(readdirSync(migrationsDir), []), []);
-  assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
+  assert.ok(readdirSync(migrationsDir).includes(AUTH_MIGRATION));
+  assert.ok(readdirSync(join(migrationsDir, "auth")).includes(AUTH_MIGRATION));
+  // `auth/` itself is a directory (non-.sql) and is never part of the plan.
+  assert.deepEqual(pendingMigrations(readdirSync(migrationsDir), []), [
+    { name: AUTH_MIGRATION, path: AUTH_MIGRATION },
+  ]);
 });
 
 test("this workspace's auth schema copy is byte-identical to its source", () => {

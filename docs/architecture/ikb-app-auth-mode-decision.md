@@ -67,6 +67,71 @@ better-auth 会话与迁移基建）；若内网统一账号体系是远期诉�
 仍是 152 本机 sudo 凭据（relay 脚本、远端 sudo 流程不受影响），密码轮换作为 sudo
 口令另议。
 
+**局部撤回（2026-11-30 当日，业主指示）：SSH 禁密码半边回滚**——152 为多人共用
+机器，全局 `PasswordAuthentication no` 会挡住其他用户的密码登录。已删除该 drop-in
+并重启 sshd，生效配置恢复 `passwordauthentication yes`（实测：pubkey-only 探测
+不再当场 `publickey` 拒绝、进入密码提示等待）。**保留**：专用密钥仍在
+authorized_keys（对其他用户无影响的加性变更），自动化会话继续走密钥；sudo 口令
+未动。今后如需收口 SSH 认证，须先与 152 其他用户确认（建议仅对高权限账户禁密码），
+不在单方授权范围内。
+
 ## 6. 后续执行日志（B 方案启动后追加）
 
-（待填：本地先行迁移复现、负例三件、152 部署、复验与回滚记录）
+### 2026-11-30 B 模式本地先行（本地 dev 真机完成）
+
+**落地内容**（与 §3 执行清单对应，当前 commit 为准）：
+
+1. `migrations/0001_auth.sql`：better-auth schema 顶层副本（从
+   `migrations/auth/0001_auth.sql` 字节级复刻，sha256 前12位 `A0AB30D42414`）——
+   `src/lib/db` 的 PGLite dev bootstrap 与 `scripts/migrate.mjs` 均只扫
+   `migrations/` 顶层，复制上来才会被应用；`auth/` 子目录约定保持不变。
+2. `src/lib/auth/email-password.ts`：`emailAndPasswordEnabled = true`（唯一
+   frozen 开关翻转；`server.ts` 冻结预接线未动一行）。
+3. `src/routes/api/auth/$.ts`：better-auth 同源挂载
+   （`createFileRoute("/api/auth/$")` server handlers → `auth.handler(request)`，
+   纯 server route，客户端树自动剪除）。
+4. `src/routes/login.tsx`：email/password 登录/注册双模式页（在 `_app` 壳之外；
+   不渲染任何联邦登录按钮——共享 broker 在部署网不可达，不做会失败的假承诺）。
+5. `src/routes/_app.tsx`：`<SignInGate fallback={<RedirectToSignIn />}>` 包裹
+   `<Outlet />`（会话 pending 时不渲染，防未登录闪屏；auth-off 时行为不变，由
+   `gates.tsx` 内 DEV_USER 分支保证）。
+6. `scripts/migration-plan.test.mjs`：auth schema 断言由"翻转前在 glob 目录之外"
+   更新为"翻转后在顶层生效"（配对的 byte-identity 测试自动转为生效校验）；
+   其余断言一律未降。
+
+**本次必须有的一处兼容修复（`$.ts` 内，非 better-auth 问题）**：Node 传输层
+（Vite 8 dev server + SRVX `writeHead` 扁平数组）在底层 `ServerResponse` 已有
+同名头时会把重复 `Set-Cookie` 以"后写覆盖"合并——实测登出响应只留下最后一个
+`session_data` cookie，`session_token` 被吞造成会话不可用（最小复现：路由返回
+两个 set-cookie 的 Response，HTTP 只出去一个）。修复 = 多 cookie 响应改走
+raw node response `setHeader('set-cookie', [...])`（数组值按 RFC 逐条保留），
+再把返回的 Response 壳剥掉 `Set-Cookie` 以防下游 writeHead 覆盖；单 cookie 响应
+与无 raw node 通道的运行时原样透传。该 shim 写在 `/api/auth` 挂载点内，不触碰
+`server.ts` 冻结配置与 cookieCache 设计（后续 152 构建包若 nitro 传输层同样受损，
+此 shim 不破坏其正确性）。
+
+**验证（真实浏览器，playwright + 本机 Chrome，脚本 `artifacts/m12-auth-e2e.mjs`
++ `m12-auth-debug.mjs`，gitignored 任务产物区）**：
+
+- 未登录访问 `/` 与清 cookie 后再访 `/` → 守卫跳 `/login`（负例1：未登录守卫）；
+- `/login` 含 email/密码/（注册时）确认字段；无联邦 provider 承诺文案；
+- 注册 → 落地工作区 → `get-session` 返回本人（email 匹配）；同源会话真实；
+- 错密码 → `[role=alert]` 显示 Better Auth 原话 `Invalid email or password`，
+  不落任何受权页面，`get-session` 保持 null（负例2：错密码明面失败）；
+- 正确密码重登 → 落地工作区，session email 匹配（会话越界负例3的读侧同源验证
+  由 `verify.server.ts` fail-closed 链承担，152 部署轮再做服务端侧 401 实测）；
+- 登出 → 200、`session_token`+`session_data` 双 cookie 全清、`get-session` null
+  （要求 POST 携带 JSON body，415 为协议要求而非缺陷）；
+  截图 `artifacts/auth-e2e-signedin-home.png`（同区）。
+
+**回归基线（本轮环境实测）**：`tsc --noEmit` 通过；`node --test scripts/**`
+198 中 196 过，2 个失败均为**环境限制**（Windows 无符号链接权限 EPERM，与
+sign-out-plan / with-app-env 的 symlink 用例，Linux 侧基线通过、非本轮引入）；
+TS 内嵌测试腿依赖 Node ≥22.12 的 `--experimental-strip-types`，本机 Node 20.16
+无法执行（既知限制，靠 typecheck + 浏览器 E2E 覆盖，不降断言）。152 侧（Linux）
+跑完整测试时 2 个 symlink 用例应通过。
+
+**152 部署面预告（下一轮）**：`DATABASE_URL` 进服务端 envFile；`migrations/`
+顶层 applier 应用 `0001_auth`（basename 去重语义，已应用不重复跑）；前后
+`\dt` 表清单差分必须恰好多出 better-auth 各表、既有 9 张表不动；auth-off 构建
+包保留为回滚锚点；`Vertical-specific` 无改动。

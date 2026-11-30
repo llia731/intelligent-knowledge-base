@@ -1242,3 +1242,50 @@ dense/hybrid 未见刷新（M6c/M6d 缓存 npy 与现役语料 4073 差 2 chunk�
 
 （续记 2026-11-30 晚）业主已拍板：dense/hybrid 缓存**暂不刷新**（决策档案见
 `docs/architecture/ikb-app-auth-mode-decision.md` §5），口径边界②维持现状。
+
+### 20.14 B 方案本地先行（2026-11-30 晚）：email/password 鉴权本地 dev 真机闭环 + 负例三件
+
+**授权链**：业主 2026-11-30 决策拍板 B 模式（备忘
+`ikb-app-auth-mode-decision.md` §5），本节为其执行清单第一步"本地先行复现"。
+**改动面**（当前 commit 为准）：`migrations/0001_auth.sql` 顶层副本（byte-identical
+复刻 `migrations/auth/0001_auth.sql`，sha256 前12位 `A0AB30D42414`）、
+`email-password.ts` 唯一开关翻转（`server.ts` 冻结配置零改动）、
+`src/routes/api/auth/$.ts`（better-auth 同源挂载，纯 server route）、
+`src/routes/login.tsx`（email/password 登录/注册页；**不含联邦 provider 按钮**
+——共享 broker 在部署网不可达，不做会失败的承诺）、`_app.tsx` 接
+`SignInGate`/`RedirectToSignIn` 守卫、`migration-plan.test.mjs` 该断言按翻转后
+语义更新（其余断言与测试数量不降）。
+
+**传输层缺陷发现与修复（本轮实质发现）**：better-auth 登录/登出会发出
+token+cookie-cache 两条 Set-Cookie；实测 Node 传输链（Vite 8 dev server +
+SRVX `writeHead` 扁平数组）在底层 ServerResponse 已有同名头时把重复 set-cookie
+**后写覆盖**——`session_token` 只被吞掉，浏览器拿到孤 cookie 造成会话不可用
+（`/api/auth/get-session` 永远 null，逐层插桩定位到 writeHead 合并点，最小
+probe 复现闭环）。修复收敛在 `/api/auth` 挂载点内：多 cookie 响应改写 raw node
+response `setHeader('set-cookie', [...])` + 返回无 set-cookie 的响应壳防覆盖；
+单 cookie 与无 node 通道运行时原样透传（152 生产 node-server 部署轮会真机差分
+确认其传输行为）。修复后全链 PASS，未触碰 better-auth 版本与其内部行为。
+
+**本地真机验证（playwright + 本机 Chrome，`artifacts/m12-auth-e2e.mjs`，
+gitignored 任务产物区）11 项全绿**：未登录守卫跳 `/login`（含清 cookie 重访）、
+登录/注册双模式渲染、无联邦 provider 承诺文案、注册落地工作区、
+`get-session` 返回真实用户且 email 与注册账号一致、错密码明面失败
+（`Invalid email or password`，不落任何受权页、session 保持 null）、正确密码重登
+落地、登出后双 cookie 全清且 `get-session` null。**负例三件本地侧达成**：
+未登录访问 401→跳登录由守卫实测；错密码失败如实呈现；会话越界读侧由
+`verify.server.ts` fail-closed 链承担（服务端受权 fn 的 401 实测随 152 部署轮）。
+
+**回归基线（本机实测，如实区分环境限制）**：`tsc --noEmit` 通过；
+`node --test scripts/**` 198 中 196 过，2 失败为 Windows symlink 权限（EPERM）
+既知环境限制（Linux 侧基线通过，非本轮引入）；TS 内嵌测试腿依赖 Node ≥22.12
+特性、本机 Node 20.16 无法执行（既知限制，typecheck + 浏览器 E2E 覆盖）。
+auth-off 演示模式行为不变由 `gates.tsx` DEV_USER 分支保证。
+
+**同级回滚记录**：决策3 的"SSH 禁密码"半边按业主当日指示回滚（152 为多人
+共用机器，全局禁密码影响其他用户）——见备忘 §5 撤回条目；专用密钥保留为其
+自动化凭据。知识库应用登录（本节）与 152 机器 OS 登录为两个独立层面，后者
+配置零改动。
+
+**下一步**：152 部署 B 模式（DATABASE_URL 进服务端 envFile、`0001_auth` 落
+ikb-pg、`\dt` 表清单差分须恰好多出 better-auth 表且既有 9 张血缘表不动、
+真机复验负例三件、auth-off 构建包留作回滚锚点）。
