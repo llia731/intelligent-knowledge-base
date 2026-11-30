@@ -21,7 +21,7 @@
 | [../../services/rag-core/README.md](../../services/rag-core/README.md) | 服务 README：代码地图、运行命令、环境变量、诚实边界 |
 | [v1.0/README.md](v1.0/README.md) / [handoff.md](handoff.md) | 前端 V1.0 验收与仓库交接（独立工作线，与本索引不混用） |
 
-## 2. 代码交付（commit 链，均在本分支、未推送）
+## 2. 代码交付（commit 链；推送状态见 §8 首条——远端停在 M8 快照，M9→M11 增量为 152 中继待推）
 
 | commit | 内容 |
 |---|---|
@@ -211,7 +211,11 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - reviewed golden 为 **AI 代理复核（用户授权）**，非人工专家终审；全部非 keep 条目已对话内逐条终审
   （relocate/expand 维持，q0279 升级 keep），仅剩 q0006/q0007/q0130 三条 **语料缺口**悬置。
 - 评测语料为固定快照演示语料 + BIMGIS 真实制度语料（非生产服务数据）；网关/152 状态是当日实测快照，非常绿。
-- 本分支未推送远端、未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
+- 远端分支 `feat/rag-pipeline-m1` 当前停在 **M8 收尾快照 `d498579`**（2026-11-30 经 152 中继推送，见 6d）；
+  M9→M11 增量经 152 中继**待推送**（`relay/m10e`=00943ee 与 `relay/m11a`=6f723e8
+  已在 `/home/liaoluoheng/ikb-transfer/git-relay/repo` 翼接就绪，脚本
+  `m10e_sync.sh`/`m11a_sync.sh`，通道恢复后按序执行，m11a 增量已含全部祖先对
+  象）；未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
 - dense/hybrid/rerank 结论限于**本评测口径**（固定快照语料 + chunker v1 索引 + bge-m3 dim1024）：
   配对检验基于同一标签集的查询配对，p 值为选型参考非生产验收；152 venv 本轮补装 numpy 2.5.1/
   PyYAML 6.0.3（离线 wheel，路径记录于阶段文档 §13），已如实留痕。
