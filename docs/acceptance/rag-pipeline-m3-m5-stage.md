@@ -1289,3 +1289,55 @@ auth-off 演示模式行为不变由 `gates.tsx` DEV_USER 分支保证。
 **下一步**：152 部署 B 模式（DATABASE_URL 进服务端 envFile、`0001_auth` 落
 ikb-pg、`\dt` 表清单差分须恰好多出 better-auth 表且既有 9 张血缘表不动、
 真机复验负例三件、auth-off 构建包留作回滚锚点）。
+
+### 20.15 在役 dense/hybrid 缓存刷新（2026-11-30 同日续作）：2 增量回填 + 单实例增量重建启用
+
+**背景**：§20.13 口径边界②（dense/hybrid 缓存差 2 chunk 未刷新）当日晚由业主
+指示改为执行刷新。前态（152 在役核实）：serving `dense-v1-bge-m3.npy`
+4071×1024 float32 + ids 4071；serving 语料 4073（快照基线 4071 + 台账增量
+2——台账 3 行中 2 行为同文档内容幂等重提交 `_i2/_i3`，去重后恰 2 个新
+chunk）；`IKB_DENSE_AUTO_REBUILD` 关闭（20.8 竞态判例），增量从未续写缓存，
+dense 腿"覆盖前缀 4071/4073"注记在案。
+
+**执行（152 本机，真实链路，零猜测）**：维护脚本直接复用在役 ragcore
+同版组件——`chunk_document`（chunk_id 内容摘要确定性派生，与在线注册逐字
+一致）重建全序（快照基线 + 台账重放插序），`EmbeddingClient` 经网关现算
+2 个增量向量（resolve 置信 bge-m3 ∈ 允许列表∩在线，fail-closed 合同），
+行 L2 归一化后并入矩阵，**tmp + os.replace 原子落盘**（与 `main.dense_extend`
+同 pattern）。四道 fail-closed 门槛（缓存对齐 float32×1024、重建序同源、
+缓存==重建序精确逐位前缀、缺口恰为台账尾部且 ES 词条齐）先 dry-run 验证
+后 `--write`；前序两次试跑分别败于 `EmbeddingClient` 缺导入与
+`np.save` 自动补后缀错位——均发生在任何写盘之前（fail-closed 护栏生效，
+缓存 sha 前后两轮完全一致）。
+
+**生效**：`sha256` 前 `ddb0cba6…`/后 `23972957…`（npy），ids 前
+`63adbee2…`/后 `2db7771e…`；4073×1024。`ragcore@8900` 重启后 dense 腿
+`n_chunks=4073` 全序装载（前缀注记消失）；同步在 `ikb-pilot.conf`
+[Service] 段启用 `IKB_DENSE_AUTO_REBUILD=1`（**仅 8900，单实例**——8901
+共享该缓存文件但未开启，符合 dense.py 无锁红线；此后 commit 增量会现算
+并入并续写缓存，不再产生新的缺口）。回滚锚点：152
+`dense-cache-backfill-bak-20261130T171929`（缓存原件）+
+`ikb-pilot.conf.bak-before-dense-rebuild-20261130`（drop-in 原件），
+删 env 行 + daemon-reload + restart 即回原态。
+
+**真检索验证（152 本机 /v1/retrieval/search，真实 scope 签发链）5 例全
+PASS**：dense/hybrid 两腿均把 e2e 增量 chunk 拉至 rank=1（score 0.6965/dense、0.0328/hybrid-fused），
+probe 增量 chunk dense rank=1（0.7818）；bm25 词法腿同查询回归无退化；
+基线对照查询照常命中 `ck_bimgis_*`。如实边界：分数为实时返回值，仅作功能
+可见性验证，**非质量声称**；dense-queries 421 基线 npy 未动，dense/hybrid
+的评测质量口径对照不在本轮范围。
+
+**运维事故（如实记录）**：维护途中我方一次脚本误用 `mv X /dev/null` 写法，
+把 `/dev/null` 以 root 覆盖成 644 普通文件——非 root 进程在窗口期内无法写
+/dev/null（sftp 连接随之失败，即对其他用户的可见影响约数分钟）。当日即时
+发现并修复：`rm` + `mknod /dev/null c 1 3` + `chmod 666`，恢复
+`crw-rw-rw-` 字符设备并验证可写；此后该会话脚本全部禁用指向设备节点的
+重定向写法。教训已并入产物（`M-DSRF-20261130T.json` incident_log 字段）。
+
+**产物存档（152 `…/artifacts/maintenance-dense-backfill-20261130/`，已回收
+本仓库 `artifacts/eval/` 并登记 §4）**：`M-DSRF-20261130T.json`（sha16
+`8B6E81D8320BD8B1`，含前后指纹/门槛记录/health 注记/5 例 probe 原始命中）、
+`ikb-dense-backfill.py`（`8A969510CDE50AA3`）、`verify-dense-refresh.py`
+（`55B77CADE490776F`）；152 /tmp 本轮散件已清理。hybrid 的 dense 腿随本轮
+一并到达 4073；词法腿（ES-ik）与 rerank 腿不在本轮范围（rerank live 健康
+未实测口径不变）。

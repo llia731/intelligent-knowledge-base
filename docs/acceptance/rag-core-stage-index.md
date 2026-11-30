@@ -77,6 +77,7 @@
 | `b038bf8f5348dd4d` / `cdfec4ff36661895` | E2E-CHECKS/-REPORT | e2e 实机（见 §3） |
 | `BADDF16ECBDF0D7E` | RUN-ESIK-20261126T023801Z.json | **在役 serving-ES 词法腿 11-26 基线**（421 machine-draft 同口径：doc_hit@1/@5/@10=0.774/0.9087/0.9471、mrr@10=0.8342、416 answered、latency mean 3.08/p95 5.053ms、4071 chunks；产物源自 152 `/data/ikb/app/eval/`，2026-11-30 回收存档——§20.13 逐位对照的基线侧凭证） |
 | `0B4757EB850D2245` | RUN-ESIK-20261130T080431Z.json | **在役 serving-ES 词法腿复测基线**（2026-11-30，421 machine-draft 同口径：doc_hit@1/@5/@10=0.774/0.9087/0.9471、mrr@10=0.8342——与上行 11-26 基线（sha16 `BADDF16ECBDF0D7E`，4071 chunks）**逐位一致**，4073 chunks（含 2 E2E 增量 chunk）零命中扰动；延迟 mean 5.606/p95 7.627ms（11-26 为 3.08/5.053，快照抖动如实注记）；产物源自 152 `/data/ikb/app/eval/`，指纹见本表 |
+| `8B6E81D8320BD8B1` | maintenance-dense-backfill-20261130/M-DSRF-20261130T.json | **在役 dense 向量缓存刷新实录**（2026-11-30，§20.15）：4071→4073（2 台账增量回填，DENSE_AUTO_REBUILD=1 单实例启用）；含前后 sha256、fail-closed 门槛记录、5 例真检索验证（dense/hybrid 见增量 rank=1、bm25/基线对照无退化）与 **/dev/null 操作事故的完整记录与修复验证**；备份=152 `dense-cache-backfill-bak-20261130T171929`（回滚锚点） |
 | `7052cf7dc313373a` | GATE-CHECK.json | 解析门禁实机判定 |
 | `9f821822cf64bd8a` | RUN-SELECTION-20261127T010555Z.json | **chunker/RRF 选型重算**（reviewed golden 双口径 + 配对检验，见阶段文档 §12） |
 | — | selection-rerun.py（sha `bd8c63b35fa6968b`，同目录） | 上行数据的复算脚本，可直接重跑 |

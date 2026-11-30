@@ -56,6 +56,10 @@ better-auth 会话与迁移基建）；若内网统一账号体系是远期诉�
 - 同批拍板（均采纳推荐项）：dense/hybrid 缓存暂不刷新（差 2 chunk，维护窗口
   顺带做）、深度瘦身保持现状（原型 zip 与 v1.0 参照图留在树内）、PR 于推送成功
   后即启动（前置=relay 推完成，远端 HEAD 与本地对齐）。
+  **决策2 当日晚改为执行**（业主直接指示"完成 dense/hybrid 缓存刷新"）：
+  已完成——2 台账增量回填 4071→4073 + 8900 单实例启用 `IKB_DENSE_AUTO_REBUILD=1`，
+  真检索 5 例验证通过；实录见 `rag-pipeline-m3-m5-stage.md` §20.15 与
+  本备忘 §6 同日条目。
 
 **同级决策：SSH 密钥化（同日执行完毕，独立工作线）**——业主确认"改密钥登录后
 禁密码"。已落地：专用 ed25519（`opencode-ikb152-20261130`，无口令——内网自动化
@@ -143,7 +147,7 @@ TS 内嵌测试腿依赖 Node ≥22.12 的 `--experimental-strip-types`，本机
 
 - store 新增 `activeUserKey`/`accessRolesByUser`（persisted）；
   `bindRealUser(userKey, name)` 把登录用户绑定到自己的槽位；`DemoRoleBridge`
-  （挂 `_app` SignInGate 内）在 store 驱water完成后绑定；
+  （挂 `_app` SignInGate 内）在 store 水合（hydration）完成后绑定；
 - 真实新账号默认演示角色=`普通用户`（auth-off 的 dev-user 保持`系统管理员`，
   演示实例与既有页面 E2E 行为零变化）；切换视角只写本人槽位，回访即恢复；
 - 打通可观测点：侧栏头像/审计日志 actor 用真实账号名；个人中心"演示角色"
@@ -153,3 +157,17 @@ TS 内嵌测试腿依赖 Node ≥22.12 的 `--experimental-strip-types`，本机
 **浏览器真机验证（`artifacts/m12-auth-e2e.mjs` 扩至 16 检查，全绿）**：新账号
 默认`普通用户`、侧栏头像字母来自真实账号名、切换`内容审核员`仅本账号生效、
 第二账号独立为默认槽、首账号回访恢复已选视角。
+
+### 2026-11-30（同日晚）dense/hybrid 缓存刷新执行（决策2 由业主指示改为执行）
+
+在役 152 维护窗口完成：serving dense 缓存 4071→4073（2 台账增量回填，
+复用在役 `chunk_document`/`EmbeddingClient` 同版链路，四道 fail-closed
+门槛 + tmp/os.replace 原子落盘），`ragcore@8900` 重启后 dense 腿 4073 全序
+装载；`ikb-pilot.conf` 单实例启用 `IKB_DENSE_AUTO_REBUILD=1`（8901 未开，
+无锁单写者红线合规）；真机真检索 5 例 PASS（dense/hybrid 见增量 rank=1，
+bm25/基线对照无退化）。产物 `M-DSRF-20261130T.json`（sha16
+`8B6E81D8320BD8B1`）回收 `artifacts/eval/` 登记索引 §4。**运维事故如实**：
+维护途中 `/dev/null` 曾被我方脚本以 root 覆盖为普通文件（约数分钟，sftp
+受影响），当日即时 `mknod` 修复并验证 `crw-rw-rw-`；详见 §20.15 事故记录。
+回滚锚点=152 `dense-cache-backfill-bak-20261130T171929` +
+`ikb-pilot.conf.bak-before-dense-rebuild-20261130`。
