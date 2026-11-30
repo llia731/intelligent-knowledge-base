@@ -42,10 +42,31 @@ better-auth 会话与迁移基建）；若内网统一账号体系是远期诉�
 4. 浏览器真机复验三页 + 权限页/审计页行为与 hero 断言；回滚锚点 = auth-off 构建包
    保留在 `/data/ikb/app/ikb-app.bak`（当前 .output 保留即可回切）。
 
-## 4. 同批可拍板项（独立但同批处理省停等）
+## 5. 决策记录（2026-11-30 业主确认）
 
-- SSH 密码轮换（drop-in 配置事故遗留建议）；轮换会使 askpass 流程失效，需业主提供
-  新凭据的传递方式（建议改键控/密钥登录后废弃密码）。
-- 深度瘦身穿取（原型 zip 15.1MB / v1.0 参照图 7.06MB 是否出 git）。
-- dense/hybrid 缓存与现役语料差 2 chunk：是否花一次重建刷新（缓存原子续写已实证，
-  但在役只有一个写者窗口，需窗口期授权）。
+**拍板：B（email/password + ikb-pg + 受控迁移）**——业主于 2026-11-30 决策对话中
+确认采纳推荐项。授权范围与执行约束：
+
+- 改动面限定：`email-password.ts` 开关、登录/注册 UI、部署 env 增加
+  `DATABASE_URL`（值只进服务端文件，不经仓库/网络/文档）；
+- 迁移面限定：仅 better-auth 新表（`_migrations` 记录），**既有 9 张血缘/审计表
+  只读不动**；
+- 顺序：本地先行复现迁移+会话流 → 负例三件（未登录 401 / 错密码 / 会话越界）
+  → 152 部署 → 浏览器真机复验 → 回滚锚点保留 auth-off 构建包；
+- 同批拍板（均采纳推荐项）：dense/hybrid 缓存暂不刷新（差 2 chunk，维护窗口
+  顺带做）、深度瘦身保持现状（原型 zip 与 v1.0 参照图留在树内）、PR 于推送成功
+  后即启动（前置=relay 推完成，远端 HEAD 与本地对齐）。
+
+**同级决策：SSH 密钥化（同日执行完毕，独立工作线）**——业主确认"改密钥登录后
+禁密码"。已落地：专用 ed25519（`opencode-ikb152-20261130`，无口令——内网自动化
+用，私钥仅存本机 `~/.ssh/ikb152_ed25519`）+ sshd drop-in
+`/etc/ssh/sshd_config.d/00-ikb-disable-password.conf`（PasswordAuthentication no，
+前缀优先级压过 50-cloud-init yes，`sshd -T` 实测生效）。密码登录已被拒
+（`Permission denied (publickey)`）；**回滚锚点 = 删 drop-in 文件 + restart ssh**
+（主配置备份 `/etc/ssh/sshd_config.bak-ikbkey-20261130` 未动）。注意：账户密码
+仍是 152 本机 sudo 凭据（relay 脚本、远端 sudo 流程不受影响），密码轮换作为 sudo
+口令另议。
+
+## 6. 后续执行日志（B 方案启动后追加）
+
+（待填：本地先行迁移复现、负例三件、152 部署、复验与回滚记录）

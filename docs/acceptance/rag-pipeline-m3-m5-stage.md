@@ -1239,3 +1239,6 @@ sha16 `0B4757EB850D2245`，已回收到 `artifacts/eval/` 并登记 §4）：**d
 **口径边界（如实）**：① golden 仍 machine-draft 未人工复核；② 词法腿只读复测，
 dense/hybrid 未见刷新（M6c/M6d 缓存 npy 与现役语料 4073 差 2 chunk，重建成本与
 价值权衡未决，如实留待业主拍板）；③ 延迟对照非严格同负载口径。
+
+（续记 2026-11-30 晚）业主已拍板：dense/hybrid 缓存**暂不刷新**（决策档案见
+`docs/architecture/ikb-app-auth-mode-decision.md` §5），口径边界②维持现状。

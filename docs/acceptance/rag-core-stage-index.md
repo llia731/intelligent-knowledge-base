@@ -208,6 +208,14 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 6d. ~~**PR 前整备**~~ **已完成（2026-11-27，`docs/acceptance/m8-pr-prep.md`）**：全仓验证矩阵（pytest 119/typecheck/lint 0 errors）、三条环境限制定性、红线扫描全绿、PR 说明成稿；**已推送（2026-11-30，152 中继，远端 HEAD=`d498579` 与本地一致）**；开 PR 待用户/Codex（入口与正文见 m8-pr-prep §6.5/§三）；合并前置=CI（Linux/Node24）复跑 TS 测试腿/build:dev/check:auth 三项；
 6c. ~~**契约文档对齐现实**~~ **已完成（2026-11-27，§18.1）**：`rag-service-contract-v0.1.md` 增补实现状态注记（§〇：search/qa/health 已实机交付、ingestion 计划级、debug 未实现），不再滞后现实；
 7. **解析门禁生产校准**：门禁规则 R1/R2 阈值按更多文类校准；文本层提取并入采集侧工具链。
+8. ~~**五项业主决策**~~ **已拍板（2026-11-30，决策对话，全采纳推荐项，备忘
+   `docs/architecture/ikb-app-auth-mode-decision.md` §5）**：① 鉴权=**B**
+   email/password + 真库 ikb-pg + 受控迁移（授权生效：改动面/迁移面/顺序/负例
+   四条约束随授权一并给定，执行日志见备忘 §6）；② dense/hybrid 缓存暂不刷新
+   （差 2 chunk，维护窗口顺带）；③ SSH 凭据=密钥化后禁密码（**同日已执行完毕**：
+   ed25519 专用键 + sshd drop-in 禁密码验证通过，回滚锚点=删 drop-in+restart，
+   账户密码仍为 sudo 凭据）；④ 深度瘦身=保持现状（原型 zip/参照图留树内）；
+   ⑤ PR 于 relay 推送成功后即启动（前置=远端 HEAD 对齐）。
 
 ## 8. 诚实边界（取用本索引前必读）
 
