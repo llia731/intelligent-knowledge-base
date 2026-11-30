@@ -1109,10 +1109,9 @@ systemd env 实查确认生效。**建议轮换 152 SSH 密码**（与既有 PAT
 验证流量，非用户流量、不作质量声称）；本地 dev 在 Node 20.16（Vite 提示需 20.19+，
 功能可用）。
 
-**待决事项**：① 在役缺陷 #1 整改选项（a/b）待业主拍板；② m10e 增量 bundle 推送
-通道（152→github TLS 抖动）待重试，M11 增量将挂 `relay/m11a`；③ 152 侧 ikb-app
-部署（含 `RAG_CORE_*` env 与 `IKB_RAG_SCOPE_KB_IDS=kb_bimgis_zhidu_v1`）待缺陷 #1
-决后一并执行。
+**待决事项**：① 真会话+真库模式（ikb-pg 15432）属业主拍板项（§20.11）；② 代码
+整理瘦身 + 统一推送（业主已定后置）；③ PR / Codex 评审维持暂缓。部署验证实例
+152:8890 已在役（§20.11），回滚锚点与复建路径已记录。
 
 ### 20.10 M11 闭环终态（2026-11-30 续作，业主授权"继续推进"+subagent 协助核验）：缺陷 #1 整改 + 单写者拓扑落地 + 全链真机闭环
 
@@ -1158,3 +1157,42 @@ health 双实例注记实查（8900 commit 模式启用/8901 plan 退回）。�
 
 **推送**：GitHub 通道本轮仍断（本地与 152 均 443 不通）；业主已指示全部推送后置
 至代码整理瘦身后再统一进行，M11 增量暂存本地分支（`9373bf6` + 本节 docs）。
+
+### 20.11 在役 ikb-app 部署（2026-11-30 续作，业主选项 A）：部署验证实例上线 152:8890 + 三页真机复验全绿
+
+**部署形态（auth-off 隔离验证实例，如实口径）**：自托管 node-server 构建
+（`NITRO_PRESET=node-server`，`vite.config.ts` 改为 env 驱动 preset，默认仍
+vercel——平台部署零影响）；产物 `.output` 6.6MB（tar 自包含：server chunks +
+`_libs` 全部依赖 + 补齐 PGLite 三资产 `pglite.wasm/initdb.wasm/pglite.data` 落
+`_libs/`——纯产物不含源码）。Node 24.22.3 linux-x64（npmmirror 二进制）解至
+`/data/ikb/app/node24`；应用 `/data/ikb/app/ikb-app`；systemd
+`ikb-app.service`（EnvironmentFile=`/data/ikb/secrets/ikb_app.env`，127.0.0.1:8890，
+Restart=on-failure，回滚=disable+删 unit+删目录）。
+
+**鉴权模式的如实决策**：在役内网不可达 auth broker（`auth.grok.me`）；真会话
+模式（`GROK_AUTH_*`）在内网无集成路径，改鉴权（如启用 email/password）触 AGENTS
+规则 7 必须业主授权。故本轮部署取 **auth-off 演示实例**口径（与 localhost 隔离
+演示相同的边界）：`VITE_AUTH_ENABLED=false` 构建内联 **且运行时 envFile 同值**
+（中间件运行时读 `process.env.VITE_AUTH_ENABLED`，缺值即判 auth-on → server fn
+401 Unauthorized——部署实测踩到并以 env 对齐修复，无代码改动）；DB 留空走内存
+PGLite（**应用数据演示态：进程重启即清**，机上 fail-closed 规则原样生效：
+auth-off + DATABASE_URL 组合本就会拒绝启动路径）。152 的 `ikb-pg`（15432，9 表）
+已确认为 rag-core 血缘落的真库，真会话+真库模式属业主后续拍板项，不因本实例
+预置。
+
+**在役 env（`ikb_app.env`，服务端由既有 secrets 文件拼装，真值不经网络）**：
+`RAG_CORE_INTERNAL_TOKEN/HMAC_SECRET`（ikb_core）+ `INTERNAL_LLM_API_KEY/
+IKB_CHAT_MODELS/IKB_MODEL_BASE_URL/IKB_EMBED_MODELS/IKB_CHAT_EXTRA_PARAMS/
+IKB_RERANK_MODELS/IKB_RERANK_ENABLED`（ikb_llm）+ `RAG_CORE_BASE_URL=8900
+（单写者；不设 COMMIT_BASE_URL）+ IKB_RAG_SCOPE_KB_IDS=kb_seed + PORT/HOST +
+VITE_AUTH_ENABLED`。
+
+**真机复验（均经 152 实测）**：upload→commit→检索可见全链 **2/2**（修订推进
+`_i3`；同文幂等实证 ES 计数保持 4073、台账 3 行）；问答真实生成回归
+**ANSWER_WITH_EVIDENCE**；五页接缝 E2E **5/5**（`E2E_BASE`/`IKB_APP_BASE` 名义
+现支持多基址）；服务监听 `127.0.0.1:8890`（journalctl 实查），外部访问仍走 SSH
+隧道（与 rag-core 同一暴露面纪律）。
+
+**部署产物留档**：安装脚本与 drop-in/同步命令均为会话型（`%TEMP%\opencode\ikb_*.sh`），
+152 侧落点如上可复建；机上 `/tmp` 打包在部署完成后可清（非密钥）。本节口径与
+§20.10 单写者拓扑一致（commit 走 8900 基址）。
