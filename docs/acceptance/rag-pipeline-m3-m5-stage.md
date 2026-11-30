@@ -982,3 +982,22 @@ bm25/dense 重新命中增量文档 → 修订序续接 `_i<n>` → 清场。
 场景下具备**重启即自愈**能力（台账持有全部重放素材，对账以与在线写入同一路径的幂等
 bulk 覆盖）；对账失败场景由本地负例锚定（boot 不死+如实注记+bm25 兜底）。
 
+### 20.7 在役开通操作卡（运行态变更，**待业主拍板**后逐步执行）
+
+152 在役 8900/8901 当前配置（缺省安全态）：commit=off、遥测=off、台账=off、
+dense 重建=off。以下任一开通均为"加一行 env + restart"（回滚=删行 + restart），
+env 位置与 M7 先例一致（`/etc/systemd/system/ragcore@.service` drop-in 或
+`/data/ikb/secrets/*.env`，**不进 Git**）。
+
+| 开通项 | env 行 | 前置条件 | 验证 | 回滚 |
+|---|---|---|---|---|
+| ingestion commit | `IKB_INGEST_COMMIT=1` | 无（ES 腿已在役） | commit 冒烟 → `committed_indexed` 检索命中；非法授权 401 如实 | 删行 + restart（在途增量仍在 ES 索引，检索可见性由对账/离线装载处理） |
+| 运行遥测 | `IKB_EVAL_TELEMETRY=/data/ikb/app/ragcore-src/artifacts/telemetry` | 目录存在可写 | 事件 JSONL 出现且 query 原文不落盘 | 删行 + restart |
+| 增量台账 | `RAG_CORE_DYN_LEDGER=/data/ikb/app/ragcore-src/artifacts/dyn-ledger` | 目录存在可写；**建议与 commit 同批开通**（否则增量重启后会渐进退出可见面） | commit → 文件 +1 行 → 重启 health "重放/对账" 注记 | 删行 + restart（注意：删行后重启回 M7 内存语义） |
+| dense 重建 | `IKB_DENSE_AUTO_REBUILD=1` | **多实例共享同一缓存文件 → 只允许 8900/8901 之一开启**（无锁红线）；缓存文件与 ids.json 可写 | commit → dense 可见；重启后 dense 仍可见（对齐重载） | 删行 + restart（缓存含增量行，前缀对齐兼容） |
+
+**推荐节奏**（与 §18/§20.2 同口径）：① 开通 commit + 台账（成对，词法闭环完整）
+→ 24h 观察遥测（先开通遥测）→ ② 单实例试点 dense 重建 → ③ 评估后批量。
+**建议先在 8901（evidence_only 实例）试点整套开关、8900 继续 llm 服务**，试点通过
+再上 8900。——以上均为运行态变更决策，须业主明确授权后执行；本轮未做任何在役
+配置改动（对比 §20.3/§20.5/§20.6 部署记录，在役行为与交付前基线一致）。
