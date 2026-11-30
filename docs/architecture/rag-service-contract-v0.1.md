@@ -17,10 +17,15 @@
 | `GET /v1/ingestion/jobs/{job_id}` | **已实现（内存态）** | 任务记录进程内存态（重启即失，非持久化；ES 索引写入本身持久化，重启后内存血缘登记需离线装载对账）；404 message 如实标注；`events[]` 记录真实状态迁移（planned / committed_unindexed / committed_indexed），不返回进度百分比 |
 | `POST /v1/retrieval/debug` | **未实现** | 阶段调试走评测脚手架（golden + 红蓝口径），未暴露 HTTP debug 面 |
 
-实施顺序遵循草案 §六：安全负例先行（fail-closed 正/负例测试齐全，当前 **131 passed**），
+实施顺序遵循草案 §六：安全负例先行（fail-closed 正/负例测试齐全，当前 **140 passed**），
 后授权环境实测。追加约定（M10）：遥测事件面（`IKB_EVAL_TELEMETRY` opt-in）为 JSONL
 按日滚动、query/scope 只落哈希；**在线遥测数据不作质量声称**——质量结论只能出自
-离线 golden 评测（固定语料快照 + run_sweep 固定口径）。
+离线 golden 评测（固定语料快照 + run_sweep 固定口径）。追加约定（M10.1）：
+增量持久化二开关（缺省 off，保持 M7 内存语义）——`RAG_CORE_DYN_LEDGER`（台账：
+commit 恰好一行，启动重放恢复内存血缘与修订序，行数=序号）与
+`IKB_DENSE_AUTO_REBUILD`（commit 时现算增量向量扩展 dense 腿并原子续写缓存；
+多实例共享缓存文件仅允许单实例开启；失败回退词法可见如实注记）。台账文本为调用方
+主动提交正文的持久副本（等价文档本体存储），不含 scope/密钥/网络侧信息。
 
 
 ## 一、基本数据对象

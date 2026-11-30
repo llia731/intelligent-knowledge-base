@@ -48,6 +48,7 @@ from ragcore.generative.gateway_client import (
     build_evidence_prompt,
 )
 from ragcore.pipeline.chunker import CHUNK_VERSION, chunk_document
+from ragcore.pipeline.dyn_store import DynLedger
 from ragcore.pipeline.parse_gate import evaluate as parse_gate_evaluate
 from ragcore.protocols.models import (
     AnswerRequest,
@@ -82,6 +83,8 @@ ES_INDEX_ENV = "IKB_ES_INDEX"
 RERANK_ENABLED_ENV = "IKB_RERANK_ENABLED"       # QA 证据重排腿 opt-in（§14.2 红蓝方案）
 INGEST_COMMIT_ENV = "IKB_INGEST_COMMIT"         # ingestion commit 模式显式 opt-in（M7）
 TELEMETRY_DIR_ENV = TELEMETRY_ENV               # 运行遥测目录 opt-in（M10 工作包3）
+DENSE_REBUILD_ENV = "IKB_DENSE_AUTO_REBUILD"    # dense 腿增量重建 opt-in（M10.1）
+DYN_LEDGER_ENV = "RAG_CORE_DYN_LEDGER"          # 增量装订台账目录 opt-in（M10.1）
 
 ACTIVE_REVISION_PREFIX = "rev_"
 RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "KB_NOT_READY",
@@ -120,7 +123,15 @@ def create_app(snapshot_path: Optional[Path] = None,
         "embed_client": embed_client,
         # dense 腿：显式 opt-in（IKB_DENSE_VECTOR_CACHE + <path>.ids.json 严格对齐，
         # 不一致拒载 fail-closed；未配置=disabled 如实）
-        "dense": {"status": "disabled", "reason": "IKB_DENSE_VECTOR_CACHE 未配置", "backend": None},
+        "dense": {"status": "disabled", "reason": "IKB_DENSE_VECTOR_CACHE 未配置",
+                  "backend": None},
+        # M10.1 dense 增量重建状态与持久化锚点（raw_matrix 为装载时原始矩阵，
+        # 增量行 vstack 后原子替换回缓存文件；顺序表与台账重放全序对齐）
+        "dense_raw": None,
+        "dense_rebuild": {"enabled": False, "note": None},
+        # 增量装订台账（M10.1）：RAG_CORE_DYN_LEDGER=<目录> opt-in；无台账时保持 M7
+        # 内存语义（健康注记如实说明重启后果）
+        "ledger": DynLedger(os.environ.get(DYN_LEDGER_ENV)),
         # rerank 重排腿（QA 证据链路）：显式 opt-in（IKB_RERANK_ENABLED=1）；
         # enabled 时仅代表配置生效，live 健康不标称 up（与 generator 同口径）
         "rerank": {"enabled": False, "status": "disabled", "reason": "IKB_RERANK_ENABLED 未配置",
@@ -152,6 +163,37 @@ def create_app(snapshot_path: Optional[Path] = None,
     except Exception as exc:  # noqa: BLE001 — 明确归类为启动装载失败，健康接口如实报告
         state["load_error"] = f"corpus load failed: {exc}"
 
+    # ---- 增量台账重放（M10.1，opt-in RAG_CORE_DYN_LEDGER=目录）----
+    # 已 commit 增量跨重启恢复：重放用同一 chunker（chunk id 内容摘要确定性派生 →
+    # 与在线注册逐字一致，零猜测对齐）；重放行数 = 修订推进序号。
+    # ES 索引内容以持久化为准（不重写、启动零 ES 写流量）；词汇腿重建含增量。
+    rows = state["ledger"].load() if state["load_error"] is None else []
+    replayed = 0
+    for row in rows:
+        try:
+            rc = chunk_document(row["document_id"], row["sensitivity"], row["text"],
+                                kb_id=row.get("kb_id"))
+        except Exception:  # noqa: BLE001 — 坏行如实跳过（不中断重放、不伪造成功）
+            state["ledger"].skipped += 1
+            continue
+        for c in rc:
+            state["dyn"]["chunks"][c.chunk_id] = c
+        state["dyn"]["docs"][row["document_id"]] = {
+            "title": row.get("title", ""), "mime": row.get("mime", ""),
+            "kb_id": row.get("kb_id", ""), "version_id": row.get("version_id", ""),
+            "sensitivity": row.get("sensitivity", ""),
+            "chunk_count": len(rc), "chunk_version": row.get("chunk_version", ""),
+            "committed_at": row.get("committed_at", ""), "replayed": True,
+        }
+        replayed += 1
+    state["revision_seq"] = replayed  # 每次成功 commit 恰好一行 → 行数即序号
+    state["ledger_replay"] = {"rows": replayed,
+                              "docs": len(state["dyn"]["docs"]),
+                              "skipped": state["ledger"].skipped}
+    if replayed:
+        state["backend"].index_chunks(
+            list(state["chunks"]) + list(state["dyn"]["chunks"].values()))
+
     # ---- ES 词法腿（env opt-in；hybrid 的 lexical 腿优先用 ES-ik，缺省退 inproc BM25；
     #      M10 起亦为 ingestion commit 的索引写目标） ----
     es_url, es_index = os.environ.get(ES_URL_ENV), os.environ.get(ES_INDEX_ENV)
@@ -159,6 +201,8 @@ def create_app(snapshot_path: Optional[Path] = None,
         state["es_backend"] = ElasticLexBackend(es_url, es_index, transport=es_transport)
 
     # ---- dense 腿装载（fail-closed：对不齐即不启用，绝不猜测顺序） ----
+    # ---- dense 腿装载（fail-closed：对不齐即不启用，绝不猜测顺序；M10.1 起允许
+    #      精确前缀对齐——台账重放/重建未续写时的确定性子集，见下方注记） ----
     cache = os.environ.get(DENSE_CACHE_ENV)
     if cache and state["chunks"]:
         try:
@@ -166,13 +210,28 @@ def create_app(snapshot_path: Optional[Path] = None,
             vec = np.load(cache)
             if len(ids) != vec.shape[0]:
                 raise ValueError(f"ids/matrix misaligned: {len(ids)} != {vec.shape[0]}")
-            rebuilt_ids = [c.chunk_id for c in state["chunks"]]
-            if ids != rebuilt_ids:
+            # 当前语料全序 = 快照基线 + 台账重放增量（插入序 = commit 序）
+            full_ids = ([c.chunk_id for c in state["chunks"]]
+                        + list(state["dyn"]["chunks"].keys()))
+            if ids == full_ids:
+                prefix_only = False
+            elif len(ids) <= len(full_ids) and full_ids[: len(ids)] == ids:
+                # 精确前缀对齐（M10.1）：缓存覆盖基线（或基线+部分增量）且顺序逐位一致——
+                # 缓存外的增量文档 dense 不可见（仅词法），这是可判定的确定性子集关系，
+                # 非"顺序猜测"；越界/乱序仍拒载 fail-closed。
+                prefix_only = True
+            else:
                 raise ValueError("cache chunk order != rebuilt chunk order (fail-closed)")
+            sens = {c.chunk_id: c.sensitivity
+                    for c in state["chunks"] + list(state["dyn"]["chunks"].values())}
             state["dense"]["backend"] = InprocVectorBackend(
-                ids, vec, {c.chunk_id: c.sensitivity for c in state["chunks"]})
+                ids, vec, {i: sens[i] for i in ids})
             state["dense"]["status"] = "ready"
             state["dense"]["reason"] = None
+            if prefix_only:
+                state["dense"]["prefix_note"] = (
+                    f"dense 缓存覆盖当前语料序前缀（{len(ids)}/{len(full_ids)}）："
+                    "后续增量仅词法可见（重建未启用或缓存未续写）")
         except Exception as exc:  # noqa: BLE001 — 装载失败如实降级（不猜测/不重建）
             state["dense"] = {"status": "error", "reason": f"dense cache load failed: {exc}",
                               "backend": None}
@@ -188,6 +247,10 @@ def create_app(snapshot_path: Optional[Path] = None,
 
     # ---- ingestion commit 模式（M7；显式 opt-in，不启用则恒为 plan 语义） ----
     state["ingestion"]["commit"] = os.environ.get(INGEST_COMMIT_ENV, "").strip().lower() in {
+        "1", "true", "yes", "on"}
+
+    # ---- dense 增量重建 opt-in（M10.1；启动期捕获，与 commit 同"开关式 API 行为"）----
+    state["dense_rebuild"]["enabled"] = os.environ.get(DENSE_REBUILD_ENV, "").strip().lower() in {
         "1", "true", "yes", "on"}
 
     def auth_guard(request: Request) -> JSONResponse | None:
@@ -244,11 +307,58 @@ def create_app(snapshot_path: Optional[Path] = None,
         return merged
 
     def dense_locked_note() -> Optional[str]:
-        """dense 腿锁定快照版本的如实注记（增量文档仅词法可见）。"""
+        """dense 腿增量可见性的如实注记（按重建 opt-in 二分）。"""
         if state["dyn"]["chunks"] and state["dense"]["status"] == "ready":
+            if state["dense_rebuild"]["enabled"]:
+                return ("dense 腿增量重建已启用（opt-in IKB_DENSE_AUTO_REBUILD）：commit 时"
+                        "现算 increment 向量并入 dense 腿并原子续写向量缓存；"
+                        "扩展失败时该增量回退仅词法可见（commit 词法闭环不受影响）")
             return (f"dense 腿锁定快照 {state['snapshot'].corpus_version}（向量缓存全序对齐，"
-                    f"不增量重建）：增量文档仅词法（bm25/ES-ik）可见，dense/hybrid 的 dense "
+                    f"未启用增量重建）：增量文档仅词法（bm25/ES-ik）可见，dense/hybrid 的 dense "
                     f"腿与 rerank dense 池不含增量；重建策略见索引 §7 待办")
+
+    def dense_extend(chunks) -> Optional[str]:
+        """dense 腿增量扩展（M10.1 opt-in）：现算 chunk 向量 → append → 原子续写缓存。
+
+        返回 None=成功；否则返回如实失败原因。**不回滚 commit**（ES/内存词法闭环已成立，
+        dense 扩展是增强步）；embedding/维度/对齐失败一律 fail-closed 如实注记。
+        缓存续写要求本进程是缓存唯一写者（多实例共享同一缓存文件时只允许一个实例开启
+        IKB_DENSE_AUTO_REBUILD，诚实约束见 README）。
+        """
+        d = state["dense"]
+        if d["status"] != "ready":
+            return f"dense 腿未就绪（{d['status']}：{d['reason']}），跳过增量扩展"
+        if state["dense_rebuild"].get("enabled") is not True:
+            return None
+        try:
+            model_id = state["embed_client"].resolve_model()
+            vecs = state["embed_client"].embed([c.text for c in chunks], model_id)
+        except Exception as exc:  # noqa: BLE001 — embedding fail-closed，增量回退词法可见
+            return f"embedding 不可用：{exc}"
+        be = d["backend"]
+        try:
+            be.append([c.chunk_id for c in chunks], np.asarray(vecs, dtype=np.float32),
+                      {c.chunk_id: c.sensitivity for c in chunks})
+        except Exception as exc:  # noqa: BLE001 — 维度/对齐拒绝即不扩展（不猜测）
+            return f"dense 扩展被拒（fail-closed）：{exc}"
+        cache = os.environ.get(DENSE_CACHE_ENV)
+        if not cache:
+            state["dense_rebuild"]["note"] = "缓存路径未配置：扩展仅运行态（重启即失，如实）"
+            return None
+        try:
+            ids_mat, mat = be.export_cache()
+            tmp_n, tmp_i = cache + ".m10tmp", cache + ".ids.json.m10tmp"
+            with open(tmp_n, "wb") as fh:
+                np.save(fh, mat)
+            with open(tmp_i, "w", encoding="utf-8") as fh:
+                json.dump(ids_mat, fh, ensure_ascii=False)
+            Path(tmp_n).replace(cache)          # 同目录原子替换
+            Path(tmp_i).replace(cache + ".ids.json")
+            state["dense_raw"] = {"chunks": len(ids_mat), "dim": be.dim, "model": model_id}
+            return None
+        except Exception as exc:  # noqa: BLE001 — 续写失败：运行态已生效，持久化滞后如实报
+            return f"向量缓存续写失败（运行态已生效，重启后需依台账重放续写）：{exc}"
+
 
     def effective_filters(scoped_max: Optional[str], filters: ScopedFilters) -> ScopedFilters:
         """scope 天花板强制参与过滤：effective = min(scope.max_sensitivity, filters)。"""
@@ -382,6 +492,19 @@ def create_app(snapshot_path: Optional[Path] = None,
                  *(["es-ik lexical leg（IKB_ES_URL/IKB_ES_INDEX）已注册（hybrid 词法腿优先）"]
                    if es else []),
                  *([dense_locked_note()] if dense_locked_note() else []),
+                 *([state["dense"]["prefix_note"]] if state["dense"].get("prefix_note") else []),
+                 *([f"dense 增量重建: enabled（opt-in：commit 时现算增量向量扩展 dense 腿并为"
+                    f"原子续写缓存；多实例共享同一缓存文件时只允许单实例开启）"]
+                   if state["dense_rebuild"]["enabled"] else []),
+                 *([(f"增量台账: {state['ledger_replay']['rows']} 行重放"
+                     + (f"（坏行跳过 {state['ledger_replay']['skipped']}）"
+                        if state["ledger_replay"]["skipped"] else "")
+                     + f"，{state['ledger_replay']['docs']} 个增量文档血缘已恢复，"
+                     "修订序=台账行数；ES 索引内容以持久化为准（启动零 ES 写流量）")
+                   ] if state["ledger_replay"]["rows"] else []),
+                 *(["增量台账: 未启用（RAG_CORE_DYN_LEDGER）——commit 增量内存血缘重启即失，"
+                    "需离线装载对账（如实）"]
+                   if state["ledger"].path is None and state["ingestion"]["commit"] else []),
                  *([f"rerank leg（QA 证据链路）: {rr['status']}（live health未实测，不标称 up；"
                     f"QA 证据链路重排为 API 行为变更，红/蓝口径见 stage 文档 §15）"]
                    if rr["enabled"] and rr["status"] == "configured" else []),
@@ -826,8 +949,38 @@ def create_app(snapshot_path: Optional[Path] = None,
             notes.insert(0, "committed_indexed：增量文档已写入 ES 词法腿（refresh=wait_for）"
                             "并推进激活修订；bm25/ES 词法检索可见该文档"
                             f"（chunk_version={CHUNK_VERSION}，分块参数变更须先改版本号触发全量修订）")
-            notes.append("dense 腿锁定快照（向量缓存全序对齐未增量重建）：增量文档仅词法可见，"
-                         "dense/hybrid 的 dense 腿不含增量（如实注记，见索引 §7 待办）")
+            # dense 增量扩展（M10.1 opt-in；失败/未启用均如实注记，不回滚词法闭环）
+            ext_err = dense_extend(chunks)
+            if state["dense_rebuild"]["enabled"]:
+                if ext_err is None:
+                    notes.append("dense 增量扩展完成（IKB_DENSE_AUTO_REBUILD）：增量文档 "
+                                 "dense/hybrid 可见，向量缓存已原子续写")
+                else:
+                    notes.append(f"dense 增量扩展未完成：{ext_err}（词法闭环不受影响，如实）")
+            else:
+                notes.append("dense 腿锁定快照（IKB_DENSE_AUTO_REBUILD 未启用）：增量文档"
+                             "仅词法可见，dense/hybrid 的 dense 腿不含增量（如实）")
+            # 增量台账（M10.1 opt-in）：重启恢复锚点——每次成功 commit 恰好一行，
+            # 行数即修订推进序号；重放与在线注册同一 chunker 确定性一致
+            if state["ledger"].path is None:
+                notes.append("增量台账未启用（RAG_CORE_DYN_LEDGER）：ES 增量为持久写入，"
+                             "但内存血缘/修订登记重启即失，需离线装载对账（如实）")
+            else:
+                ledger_rec = {
+                    "document_id": document_id, "title": payload.title,
+                    "mime": payload.mime, "kb_id": payload.kb_id,
+                    "version_id": version_id, "sensitivity": payload.sensitivity,
+                    "text": payload.text,
+                    "chunk_ids": [c.chunk_id for c in chunks],
+                    "chunk_version": CHUNK_VERSION, "committed_at": now,
+                    "index_revision": index_revision,
+                }
+                try:
+                    state["ledger"].append(ledger_rec)
+                    notes.append(f"增量台账已追加（{state['ledger'].path.name}）：重启后"
+                                 "以台账重放恢复内存血缘与修订序")
+                except Exception as exc:  # noqa: BLE001 — 修订已推进；恢复缺行如实告知
+                    notes.append(f"增量台账追加失败（修订已推进，重启重放将缺此行）：{exc}")
             notes.append("任务记录为内存态（进程重启即失，非持久化）；ES 索引写入是持久化的"
                          "（服务重启后增量仍在索引内，但内存血缘/修订登记重建依赖离线装载对账）")
             events.append(IngestionEvent(state="committed_indexed", occurred_at=now,

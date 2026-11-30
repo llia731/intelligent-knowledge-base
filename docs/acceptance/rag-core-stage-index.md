@@ -46,6 +46,7 @@
 | `8a9240b`/`4f2ca26`/`94676bb` | docs：rerank 开通与 M6G 轻图谱记录（§16）/ M6H 三层图谱抽取（§17）/ 产品框架贴合度评估与代码盘点（均为文档，无 src 变更） |
 | 本次（M7） | **契约四端点补全：ingestion 任务面**（计划级 M7 边界）：`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate 判定 + chunker 分块计划**纯计算**；`mode=commit` 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、**IndexRevision 不生成/检索不可见**；写路径受权从严 401/403/503 负例全集；document/version id 内容摘要幂等；health `components.ingestion`）；契约文档增补实现状态注记（§〇）；12 项新测试，**pytest 119 passed** |
 | M10（2026-11-30） | **检索可见闭环 + 运行遥测**：es_lex 写路径真实化（bulk refresh=wait_for / delete_by_query，chunk_version 入索引）；commit 事务语义（ES 写成功 → 血缘登记 + IndexRevision 推进 `_i<n>`，committed_indexed；无 ES 腿保持 committed_unindexed；写失败 503 事务性回滚）；dense 腿锁快照（增量仅词法可见如实注记）；遥测 `IKB_EVAL_TELEMETRY`（JSONL 按日滚动、query/scope 只落哈希、不作质量声称）；12 项新测试，**pytest 131 passed**（阶段记录 §20）|
+| M10.1（2026-11-30） | **增量持久化 + dense 重建补口**：台账 `RAG_CORE_DYN_LEDGER`（commit 恰好一行 → 启动同 chunker 确定性重放，行数=修订序；坏行如实跳过；重放/启动零 ES 写流量）+ `IKB_DENSE_AUTO_REBUILD`（commit 时 embedding 扩展 dense 腿+原子续写缓存，重启全序一致重载实测闭环；多实例共享缓存仅单实例可开）；dense 装载允许精确前缀对齐（确定性子集，越界仍拒载）；9 项新测试，**pytest 140 passed**（阶段记录 §20.4）|
 | 本次（M8） | docs：PR 前整备（验证矩阵/环境限制定性/红线扫描/PR 说明成稿，`acceptance/m8-pr-prep.md`）+ eslint 扫描面修正（artifacts/.tmp-driver 不再入 lint） |
 
 ## 3. 验证基线与远端（152）可验证状态
@@ -196,7 +197,7 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
    待决项：① services 端图谱 API 是否暴露及形态（未做，未进前端）；② 部门实体归一化
    （别名分裂/误拓名清单见 §17.3）；③ L3 边语义人工终审（agent 抽验 15 条已记录，
    非人工专家终审）；LLM 全图抽取的"慢"疑虑实测推翻，**语义核验人力才是瓶颈**。
-6b. ~~**ingestion HTTP 任务面**~~ **已交付（2026-11-27，§18，M7 边界=计划级）**：契约 v0.1 四端点中的最后两端点落地——`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划，纯计算；commit 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、IndexRevision 不生成/检索不可见），本地 12 项负例+152 实机 18/18 冒烟；**索引可见性已打通（2026-11-30，M10 §20：commit → ES 写入 → IndexRevision 推进 → 词法检索命中，事务性 + 幂等负例锚定）**；**仍开放**：MinerU/原文件存储接入（§7-2 并案）、任务记录持久化、dense 腿增量重建（向量缓存全序对齐，增量仅词法可见）、152 在役 commit 开通决断；
+6b. ~~**ingestion HTTP 任务面**~~ **已交付（2026-11-27，§18，M7 边界=计划级）**：契约 v0.1 四端点中的最后两端点落地——`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划，纯计算；commit 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、IndexRevision 不生成/检索不可见），本地 12 项负例+152 实机 18/18 冒烟；**索引可见性已打通（2026-11-30，M10 §20：commit → ES 写入 → IndexRevision 推进 → 词法检索命中，事务性 + 幂等负例锚定；M10.1 §20.4：重启恢复=台账重放（行数=修订序）、dense 增量重建 opt-in 实装（原子续写缓存，重启全序一致重载）——"增量仅词法可见"降为未启用重建时的默认注记）**；**仍开放（运行态/运维侧）**：台账与重建两开关在役启用决断（启用时多实例缓存单写者约束须执行）、MinerU/原文件存储接入（§7-2 并案）、任务记录持久化、152 在役 commit 开通决断；
 6d. ~~**PR 前整备**~~ **已完成（2026-11-27，`docs/acceptance/m8-pr-prep.md`）**：全仓验证矩阵（pytest 119/typecheck/lint 0 errors）、三条环境限制定性、红线扫描全绿、PR 说明成稿；**已推送（2026-11-30，152 中继，远端 HEAD=`d498579` 与本地一致）**；开 PR 待用户/Codex（入口与正文见 m8-pr-prep §6.5/§三）；合并前置=CI（Linux/Node24）复跑 TS 测试腿/build:dev/check:auth 三项；
 6c. ~~**契约文档对齐现实**~~ **已完成（2026-11-27，§18.1）**：`rag-service-contract-v0.1.md` 增补实现状态注记（§〇：search/qa/health 已实机交付、ingestion 计划级、debug 未实现），不再滞后现实；
 7. **解析门禁生产校准**：门禁规则 R1/R2 阈值按更多文类校准；文本层提取并入采集侧工具链。

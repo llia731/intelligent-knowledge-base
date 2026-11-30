@@ -5,7 +5,7 @@
 （设计）与 [rag-service-contract-v0.2.md](../../docs/architecture/rag-service-contract-v0.2.md)（接口细化）；
 逐里程碑实测记录见 [阶段成果索引](../../docs/acceptance/rag-core-stage-index.md)。
 
-## 实现进度（截至 2026-11-30，M10 分支 HEAD，pytest 131 passed）
+## 实现进度（截至 2026-11-30，M10/M10.1 分支 HEAD，pytest 140 passed）
 
 | 里程碑 | 内容 | 状态 |
 |---|---|---|
@@ -19,6 +19,7 @@
 | e2e | 单文档全链路真实跑通：PIG 采集 → MinerU 实时解析 → 血缘登记（pending_review）→ chunker v2 → PG+ES → 服务检索/QA，7/7 实机检查通过 | ✅（批量接入待范围确认） |
 | M7 | ingestion HTTP 任务面 `POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划纯计算；写路径受权从严 403×2；任务记录内存态如实） | ✅（§18） |
 | M10 | **检索可见闭环**：`es_lex.py` 写路径真实化（bulk `refresh=wait_for`，`_id=chunk_id` 覆盖式幂等，`chunk_version` 入索引防漂移）+ commit 事务语义（ES 写成功 → 内存血缘登记 + IndexRevision 推进 `_i<n>`，committed_indexed 检索可见；无 ES 腿保持 committed_unindexed；写失败 503 `INGEST_INDEX_WRITE_FAILED` 零变更）；bm25 腿增量重建、dense 腿锁定快照（增量仅词法可见，如实注记）；**运行遥测** `IKB_EVAL_TELEMETRY=<目录>`（JSONL 按日滚动，query/scope 只落哈希，best-effort，在线数据不作质量声称） | ✅（§20；152 在役实例维持既有部署，commit 开通待运维决断） |
+| M10.1 | **增量持久化与 dense 重建**（M10 两处末端缺口的善意补口）：① 增量装订台账 `RAG_CORE_DYN_LEDGER`（opt-in；commit 恰好一行，重放=同一 chunker 确定性一致、零猜测，行数=修订序；消除"ES 持久而内存血缘重启即失"的静默检索面回缩）；② dense 增量重建 `IKB_DENSE_AUTO_REBUILD`（opt-in；commit 时 embedding 扩展 dense 腿+原子续写缓存，重启后凭台账全序一致重载——实测闭环：commit→dense 可见→重启后仍 dense 可见）；dense 装载允许**精确前缀对齐**（确定性子集，非顺序猜测）；扩展失败/维度不符词法闭环不受影响（如实注记）；9 项新测试 **pytest 140 passed** | ✅（§20.4；152 在役未启用，均为默认安全态） |
 
 ## 代码地图
 
@@ -27,6 +28,7 @@ src/ragcore/
   app/main.py            # FastAPI：/v1/health、/v1/retrieval/search、/v1/qa/answer、/v1/ingestion/jobs(+GET)；fail-closed 错误面；M10 commit 闭环 + 端点级遥测封装
   pipeline/chunker.py    # v1 para-280-40 / v2 para-280-40-v2-struct（fixtures 锚定 parity）
   pipeline/parse_gate.py # 策略 b 解析质量门禁（M6）
+  pipeline/dyn_store.py  # 增量装订台账（M10.1）：commit 追加一行，启动确定性重放恢复血缘/修订序
   adapters/search/       # base / inproc_bm25 / rrf_fusion / dense（余弦缓存） / es_lex（ES 词法腿+M10 写路径）
   generative/gateway_client.py  # 内网模型网关客户端（allowlist ∩ 在线列表，服务端复验）
   security/scope.py      # 服务令牌 + scope HMAC 验签
@@ -64,6 +66,8 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
 | `IKB_RERANK_MODELS` | rerank 模型允许列表（独立于 chat/embed；缺省模型按**配置序**取首个在线；152 实测仅 `bge-reranker-v2-m3` 可用，qwen3-reranker 崩坏如实不标称） |
 | `IKB_INGEST_COMMIT` | ingestion commit 模式显式启用（缺省 off=只产计划；启用后 commit 结果如实二分：配置了 `IKB_ES_URL/IKB_ES_INDEX` 时写入索引并推进 IndexRevision（committed_indexed，词法可见）；未配置时仅内存台账（committed_unindexed，检索不可见）；ES 写失败 503 事务性回滚） |
 | `IKB_EVAL_TELEMETRY` | 运行遥测目录 opt-in（缺省 off）：search/qa/ingestion 事件 JSONL 按日滚动；query/scope 只落 sha16 哈希不落原文；**在线数据不作质量声称**（离线 golden 才是质量依据） |
+| `IKB_DENSE_AUTO_REBUILD` | dense 腿增量重建 opt-in（缺省 off=增量仅词法可见）：commit 时现算增量向量扩展 dense 腿并原子续写向量缓存；**多实例共享同一缓存文件时只允许单实例开启**（无锁）；embedding 不可用/维度不符 → 扩展跳过（词法闭环不受影响，如实注记） |
+| `RAG_CORE_DYN_LEDGER` | 增量装订台账目录 opt-in（缺省 off）：每次成功 commit 追加一行（含正文与血缘）；重启重放恢复内存血缘与修订序（行数=序号）；**正文以台账持久副本落盘**（等价于服务端文档本体存储，调用方主动提交内容，不含 scope/token/网络信息）——未启用时保持 M7 内存语义并在 health 如实说明重启后果 |
 
 评测结果一律写入 `artifacts/eval/`（gitignored 任务产物），指纹与含义以
 [阶段成果索引](../../docs/acceptance/rag-core-stage-index.md)为准；快照语料为"固定快照演示语料"，
@@ -84,9 +88,10 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
 - 图谱/相关推荐底座（M6G/M6H）：三层抽取演示数据已备（L1 元数据 + L2 结构规则 + L3 LLM
   span 溯源 94.4%），合并图 646 唯一边；**演示数据、未进服务端/前端，无推荐质量声称**（§17）。
 - 服务内存腿（快照 in-proc）已注册 ES 词法腿 + dense 向量缓存腿；**M10 起 ingestion commit
-  （opt-in）可把增量文档写入 ES 词法腿并推进激活修订（`rev_<corpus>_i<n>`）**；dense 腿锁定快照
-  版本（向量缓存全序对齐），**增量文档仅词法可见**、dense/hybrid 的 dense 腿不含增量，重建策略
-  待运维自动化（chunk 新增修订的向量增量构建）。
+  （opt-in）可把增量文档写入 ES 词法腿并推进激活修订（`rev_<corpus>_i<n>`）**；**M10.1 起
+  增量持久化两态 opt-in**：`RAG_CORE_DYN_LEDGER`（台账重放恢复重启后血缘/修订序）+
+  `IKB_DENSE_AUTO_REBUILD`（commit 时向量扩展 dense 腿并原子续写缓存，解除"增量仅词法
+  可见"快照锁定；多实例共享缓存文件的场合只允许单实例开启——无锁是如实红线）。
 - 运行遥测（M10，`IKB_EVAL_TELEMETRY` opt-in）：JSONL 按日滚动；**query/scope 只落 sha16 哈希
   不落原文**；写入 best-effort（失败不影响主流程，health 如实标注 error）；**遥测是在线运营数据，
   不作质量声称**——检索/回答质量的唯一依据仍是离线 golden 评测（固定语料快照 + run_sweep 固定口径）。

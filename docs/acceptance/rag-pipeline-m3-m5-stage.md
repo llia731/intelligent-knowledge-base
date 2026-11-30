@@ -873,3 +873,34 @@ ragcore-src/artifacts/telemetry-m10` + 独立临时索引 `ikb_chunks_v1_m10test
 sha16 `C09E31EFF986A6F6`（1562 bytes，远端原件
 `/data/ikb/app/ragcore-src/artifacts/telemetry-m10/`，双向校验一致——
 该文件即"遥测最小化 + 不落原文"边界的实物证据）。
+
+### 20.4 M10.1 增量持久化与 dense 重建（2026-11-30，同会话续作）
+
+M10 验收时已如实登记两处末端缺口：① ES 写入持久而内存血缘/修订登记重启即失（无离线
+对账前重启后增量会**静默退出可见面**——违反"不静默降级"）；② 增量文档仅词法可见（dense
+重建未实装）。M10.1 以两个 opt-in 开关善意补口（缺省 off = 行为与 M10 完全一致）：
+
+1. **增量装订台账**（`pipeline/dyn_store.py` 新模块 + `RAG_CORE_DYN_LEDGER=目录`）：
+   每次成功 commit 追加恰好一行（对方主动提交的正文+血缘元数据；不含 scope/密钥/网络侧
+   信息）；启动重放用**同一个 chunker**（chunk id 内容摘要确定性派生 → 与在线注册逐字
+   一致，零猜测对齐），重放行数 = 修订推进序号；坏行如实跳过计数（不中断、不伪造）；
+   **重放与启动零 ES 写流量**（ES 索引内容以持久化为准，负例断言 calls==[]）。
+2. **dense 增量重建**（`InprocVectorBackend.append/export_cache` +
+   `IKB_DENSE_AUTO_REBUILD=1`）：commit 时经 EmbeddingClient 现算增量向量 → append
+   （维度不符 fail-closed 拒绝）→ **原子续写**向量缓存（tmp 写入 + os.replace，
+   矩阵与 ids.json 同步）；**多实例共享同一缓存文件时只允许单实例开启**（无锁，README
+   红线）；失败任何一步 → 该增量回退"仅词法可见"并如实注记（词法闭环不受影响）。
+   重启链路实测闭环：commit（dense 可见+缓存续写）→ 重启（台账重放 → 缓存 ids 与
+   全序**逐位一致** → 全量对齐载入 → dense 仍可见）。
+3. **dense 装载精确前缀对齐**：缓存序 == 当前语料序前缀时载入并注记"覆盖 x/y，后续
+   增量仅词法可见"（确定性子集关系，非顺序猜测；越界/乱序仍拒载）。台账重放先行于
+   dense 装载，故"启用了台账而未重建时的历史缓存"不再把 dense 腿打进 error。
+
+**测试**：新增 `tests/test_m10_1_dyn_ledger.py` 9 项（台账写入/重放零 ES 流量/修订续推
+_i2/坏行计数/重建可见+持久化+重启闭环/前缀对齐+增量 dense 不可见如实/embed 失败词法
+降级/维度不符拒载/未配置台账保持 M7 内存语义注记）。**pytest 140 passed**（131+9，
+受测 HEAD 见 git log；固定口径下既有 131 项零改动通过）。
+
+**在役状态（如实）**：152 双实例未启用两开关（缺省 off），行为与 §20.3 验收态一致；
+启用属运行态决策（env 行 + restart），多实例规则见上。待办遗留：任务记录持久化、
+MinerU/原文件存储、PG audit 联动不变。
