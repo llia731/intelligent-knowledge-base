@@ -74,6 +74,12 @@ QUESTION: …     # 需要用户/业务方决断而非代码修改
 
 ## 六、交接快照（写报告时引用的硬事实）
 
+> **M10 增补（2026-11-30，评审前请叠加阅读）**：检索可见闭环
+> （§20 已交付：commit → ES 写入 → 修订推进 `_i<n>` → 词法检索可见，
+> pytest **131 passed**）；遥测 opt-in（query/scope 只落哈希，不作质量声称）。
+> 评审 Q2/Q3 时请把 §20 一并纳入证据链；152 在役实例行为边界见 §20.2。
+
+
 - 分支：`feat/rag-pipeline-m1`（origin HEAD `6561aa7`，含 M9 登记文档）；
 - 规模：`main..HEAD` 43 commit / 64 文件 / 约 +7100 行（M8/M9 docs 含评审任务准备）；
 - 测试：rag-core pytest **119 passed**；typecheck 通过；lint 0 errors / 34 既有警告；

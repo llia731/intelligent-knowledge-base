@@ -140,9 +140,10 @@ class IngestionRequest(BaseModel):
     """文本直提上传（与前端上传能力一致：UTF-8 TXT/Markdown/CSV）。
 
     - mode=plan（缺省）：只产出解析门禁判定 + 分块计划，**不写任何索引/存储**；
-    - mode=commit：服务端需显式启用（IKB_INGEST_COMMIT=1），仅在任务记录（内存态）
-      登记 Document/Version/ParseJob/Chunk 血缘对象，IndexRevision **不生成**
-      ——检索不可见，如实标注。
+    - mode=commit：服务端需显式启用（IKB_INGEST_COMMIT=1）。M10 起 commit 分两种
+      如实结果：**检索可见**（ES 词法腿已配置：写入索引成功 → 事务性登记内存血缘 +
+      IndexRevision 推进，committed_indexed）或 **不可见**（无 ES 腿：仅登记内存态
+      血缘，committed_unindexed，检索不含该文档）。
     """
 
     kb_id: str = "kb_seed"
@@ -163,9 +164,17 @@ class IngestionChunkPlan(BaseModel):
     size: int
 
 
+class IngestionEvent(BaseModel):
+    """任务状态事件（契约 v0.1 IngestionEvent 对齐）：真实驱动的状态迁移留痕。"""
+
+    state: str  # planned / committed_unindexed / committed_indexed / index_write_failed
+    occurred_at: int  # unix seconds
+    detail: dict[str, Any] = Field(default_factory=dict)
+
+
 class IngestionJobResponse(BaseModel):
     job_id: str
-    status: Literal["planned_dry_run", "committed_unindexed"]
+    status: Literal["planned_dry_run", "committed_unindexed", "committed_indexed"]
     kb_id: str
     document_id: str
     version_id: str
@@ -178,6 +187,8 @@ class IngestionJobResponse(BaseModel):
     chunk_count: int
     chunks: list[IngestionChunkPlan] = Field(default_factory=list)
     created_at: int
+    index_revision: Optional[str] = None  # committed_indexed 时为该次写入推进后的激活修订
+    events: list[IngestionEvent] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
 
 

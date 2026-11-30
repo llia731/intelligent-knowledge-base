@@ -5,7 +5,7 @@
 （设计）与 [rag-service-contract-v0.2.md](../../docs/architecture/rag-service-contract-v0.2.md)（接口细化）；
 逐里程碑实测记录见 [阶段成果索引](../../docs/acceptance/rag-core-stage-index.md)。
 
-## 实现进度（截至 2026-11-27，commit `3f977a4`，pytest 107 passed）
+## 实现进度（截至 2026-11-30，M10 分支 HEAD，pytest 131 passed）
 
 | 里程碑 | 内容 | 状态 |
 |---|---|---|
@@ -17,18 +17,20 @@
 | M6 | 解析质量门禁 `pipeline/parse_gate.py`（策略 b：MinerU 为主、文本层兜底；R1 覆盖率/R2 关键行；文本层空=`gate_skipped` 不视为通过），152 实机回归 fb=1 | ✅（生产阈值校准待做） |
 | M6e | **运行态 dense/hybrid 开通**：`adapters/search/dense.py`（余弦缓存 ids 严格对齐 fail-closed）+ `es_lex.py`（ES 词法腿）+ main.py 三策略与 health 组件；152 systemd 双实例 smoke 全绿 | ✅（阶段文档 §14.3-14.5） |
 | e2e | 单文档全链路真实跑通：PIG 采集 → MinerU 实时解析 → 血缘登记（pending_review）→ chunker v2 → PG+ES → 服务检索/QA，7/7 实机检查通过 | ✅（批量接入待范围确认） |
+| M7 | ingestion HTTP 任务面 `POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划纯计算；写路径受权从严 403×2；任务记录内存态如实） | ✅（§18） |
+| M10 | **检索可见闭环**：`es_lex.py` 写路径真实化（bulk `refresh=wait_for`，`_id=chunk_id` 覆盖式幂等，`chunk_version` 入索引防漂移）+ commit 事务语义（ES 写成功 → 内存血缘登记 + IndexRevision 推进 `_i<n>`，committed_indexed 检索可见；无 ES 腿保持 committed_unindexed；写失败 503 `INGEST_INDEX_WRITE_FAILED` 零变更）；bm25 腿增量重建、dense 腿锁定快照（增量仅词法可见，如实注记）；**运行遥测** `IKB_EVAL_TELEMETRY=<目录>`（JSONL 按日滚动，query/scope 只落哈希，best-effort，在线数据不作质量声称） | ✅（§20；152 在役实例维持既有部署，commit 开通待运维决断） |
 
 ## 代码地图
 
 ```
 src/ragcore/
-  app/main.py            # FastAPI：/v1/health、/v1/retrieval/search、/v1/qa/answer、/v1/ingestion/jobs(+GET，M7 计划级)；fail-closed 错误面
+  app/main.py            # FastAPI：/v1/health、/v1/retrieval/search、/v1/qa/answer、/v1/ingestion/jobs(+GET)；fail-closed 错误面；M10 commit 闭环 + 端点级遥测封装
   pipeline/chunker.py    # v1 para-280-40 / v2 para-280-40-v2-struct（fixtures 锚定 parity）
   pipeline/parse_gate.py # 策略 b 解析质量门禁（M6）
-  adapters/search/       # base / inproc_bm25 / rrf_fusion / dense（余弦缓存） / es_lex（ES 词法腿）
+  adapters/search/       # base / inproc_bm25 / rrf_fusion / dense（余弦缓存） / es_lex（ES 词法腿+M10 写路径）
   generative/gateway_client.py  # 内网模型网关客户端（allowlist ∩ 在线列表，服务端复验）
   security/scope.py      # 服务令牌 + scope HMAC 验签
-  eval/                  # 语料快照加载 / metrics / run_sweep（固定口径评测驱动）
+  eval/                  # 语料快照加载 / metrics / run_sweep（固定口径评测驱动） / telemetry（运行遥测 JSONL，M10）
 eval/fixtures/           # 演示语料快照 + chunk parity fixtures + golden-v1.yaml（seed 17 条，只锚定 run_sweep）
 migrations/              # 0002 血缘审计 / 0003 chunk v2（已在 152 Apply）
 tools/                   # pig_client（采集）、diag-api、export-corpus 等
@@ -60,7 +62,8 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
 | `IKB_CHAT_EXTRA_PARAMS` | 生成请求顶层参数注入（JSON 对象；如 GLM 思考模型治理 `{"chat_template_kwargs":{"enable_thinking":false}}`；非法值 fail-closed 拒绝注入） |
 | `IKB_RERANK_ENABLED` | QA 证据重排腿 opt-in 开关（默认**关闭**=M5 验收词法链路不变；候选池 lex60(ES-ik 优先，退 BM25 注记)∪dense60 → `/rerank` → top_k；fail-closed 503 `RERANK_UNAVAILABLE`，依赖腿缺失/网关异常不退词法冒充；受权过滤先于重排，重排不扩大受权范围） |
 | `IKB_RERANK_MODELS` | rerank 模型允许列表（独立于 chat/embed；缺省模型按**配置序**取首个在线；152 实测仅 `bge-reranker-v2-m3` 可用，qwen3-reranker 崩坏如实不标称） |
-| `IKB_INGEST_COMMIT` | ingestion commit 模式显式启用（缺省 off=只产计划；启用后 commit仅登记内存态血缘记录，IndexRevision 仍不生成、检索不可见） |
+| `IKB_INGEST_COMMIT` | ingestion commit 模式显式启用（缺省 off=只产计划；启用后 commit 结果如实二分：配置了 `IKB_ES_URL/IKB_ES_INDEX` 时写入索引并推进 IndexRevision（committed_indexed，词法可见）；未配置时仅内存台账（committed_unindexed，检索不可见）；ES 写失败 503 事务性回滚） |
+| `IKB_EVAL_TELEMETRY` | 运行遥测目录 opt-in（缺省 off）：search/qa/ingestion 事件 JSONL 按日滚动；query/scope 只落 sha16 哈希不落原文；**在线数据不作质量声称**（离线 golden 才是质量依据） |
 
 评测结果一律写入 `artifacts/eval/`（gitignored 任务产物），指纹与含义以
 [阶段成果索引](../../docs/acceptance/rag-core-stage-index.md)为准；快照语料为"固定快照演示语料"，
@@ -80,8 +83,13 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
 - chunker v1 vs v2 与 RRF 增益的**正式选型结论**已在 reviewed golden + 文档级口径下定论（§12）。
 - 图谱/相关推荐底座（M6G/M6H）：三层抽取演示数据已备（L1 元数据 + L2 结构规则 + L3 LLM
   span 溯源 94.4%），合并图 646 唯一边；**演示数据、未进服务端/前端，无推荐质量声称**（§17）。
-- 服务内存腿（快照 in-proc）已注册 ES 词法腿 + dense 向量缓存腿；IndexRevision 校验与 chunk
-  新增修订的向量增量构建待后续运维自动化。
+- 服务内存腿（快照 in-proc）已注册 ES 词法腿 + dense 向量缓存腿；**M10 起 ingestion commit
+  （opt-in）可把增量文档写入 ES 词法腿并推进激活修订（`rev_<corpus>_i<n>`）**；dense 腿锁定快照
+  版本（向量缓存全序对齐），**增量文档仅词法可见**、dense/hybrid 的 dense 腿不含增量，重建策略
+  待运维自动化（chunk 新增修订的向量增量构建）。
+- 运行遥测（M10，`IKB_EVAL_TELEMETRY` opt-in）：JSONL 按日滚动；**query/scope 只落 sha16 哈希
+  不落原文**；写入 best-effort（失败不影响主流程，health 如实标注 error）；**遥测是在线运营数据，
+  不作质量声称**——检索/回答质量的唯一依据仍是离线 golden 评测（固定语料快照 + run_sweep 固定口径）。
 - QA/answer 检索证据链路：**关闭=词法（与 M5 验收一致）**，**152 运行态已开通重排腿**
   （§16.1，回退 = 删 `IKB_RERANK_ENABLED` 行 + restart）；开启后为
   "lex60∪dense60 候选池 + 重排"（组合效应，红/蓝数据见阶段文档 §15）；生成超参可注入

@@ -782,3 +782,61 @@ systemd 双实例重启。核验（全部真实执行）：
 
 - 分支 `feat/rag-pipeline-m1`（HEAD `d498579`）已推送至 origin：bundle 增量 （prerequisite=b8f9e201）→ 152 clone+fetch+push（GitHub 可达性：152 HTTPS 200，本地直连重置；凭据 stdin 单次注入零打印）；API 核验远端 HEAD 与本地一致；
 - PAT 按服务端密钥同法存 152 `/data/ikb/secrets/gh_push.env`（root 600，不进 Git）并建议用户在网页轮换（对话中曾明文出现）；开 PR 待用户/Codex（§m8-pr-prep §6.5）。
+
+## 20. M10 检索可见闭环 + 运行遥测（2026-11-30，用户授权"全部工作包一次验收 + 运行态写链路"）
+
+### 20.0 交付范围（四个工作包）
+
+用户 M10 决断（本会话）：计划=把"上传→可检索"服务端闭环真正打通（消除 M7"计划级、检索
+不可见"边界），全部工作包一次验收；**运行态写链路实施已获授权**（AGENTS §7 口径记录）。
+
+1. **ES 写路径真实化**（`adapters/search/es_lex.py`）：`index_chunks`（bulk
+   `?refresh=wait_for`，`_id=chunk_id` 覆盖式写入 → 同文重复 commit 幂等）与
+   `delete_document_version`（`_delete_by_query`，term 过滤）从 M0 的"如实 unsupported"
+   变为真实实现；写入文档含 `chunk_version`（para-280-40-v1，防分块漂移混入同修订）；
+   bulk 任一 item 失败/ malformed / ES 不可达 → RuntimeError（上层 503）。
+2. **commit 检索可见闭环 + IndexRevision 语义**（`app/main.py`）：commit（需
+   `IKB_INGEST_COMMIT=1`）=**事务性两步**——先写 ES，成功后内存血缘登记（`dyn` 注册表）
+   + 激活修订推进 `rev_<corpus>_i<n>`（基线为快照 corpus_version，无增量时保持基线），
+   `committed_indexed`；**无 ES 词法腿时保持 M7 边界**（`committed_unindexed`，检索不可见，
+   不回撤）；**写入失败 → 503 `INGEST_INDEX_WRITE_FAILED` 事务性回滚**（内存血缘/修订
+   零变更，负例测试锚定）。bm25 词法腿全量重建含增量 → `strategy=bm25` 检索即命中；
+   **dense 腿锁定快照版本**（向量缓存 ids 全序对齐，不增量重建——增量文档仅词法可见，
+   health/notes 双处如实注记）。`INDEX_REVISION_STALE`（409）语义随修订推进真实生效。
+3. **运行遥测**（新模块 `eval/telemetry.py` + 端点级封装）：`IKB_EVAL_TELEMETRY=<目录>`
+   显式 opt-in（与 rerank/commit 同"开关式 API 行为"惯例，缺省关闭）；检索/QA/ingestion
+   事件按日滚动 JSONL（`telemetry-YYYYMMDD.jsonl`）；**字段最小化：query/scope 只落
+   sha16 哈希不落原文**（负例断言"原文不入盘"）；未过验证签的请求不产生事件；
+   写入 best-effort——失败不影响主流程，health notes 如实标注 `运行遥测: error`；
+   **边界：在线遥测数据不作质量声称**（README/契约双处），质量结论唯一依据仍是离线
+   golden 评测。
+4. **ingestion 状态闭环**：`IngestionEvent`（契约对象）以 `events[]` 随任务响应返回，
+   记录真实状态迁移（planned / committed_unindexed / committed_indexed + detail）；
+   响应新增 `index_revision` 字段（committed_indexed 时为本次推进后激活修订）；
+   `status` 枚举扩展 `committed_indexed`。
+
+### 20.1 测试与文档
+
+- 新增 `tests/test_m10_closed_loop.py` 12 项：ES bulk 形态/空批/三类失败、delete_by_query
+  term 过滤、commit 端到端（commit → ES bulk 收到正文 → bm25 检索命中增量文档 → 修订
+  推进 → 旧修订 409）、同文幂等（同 doc/version id，修订 `_i1→_i2`）、无 ES 腿仍
+  committed_unindexed（M7 边界不回撤）、写失败事务性（修订零推进+检索不命中）、plan 零
+  ES 流量、health commit 双态（启动期捕获，对应 152 systemd 双环境）、遥测事件结构 +
+  隐私边界 + QA 拒答事件 + 失败安全 + 缺省关闭、chunk_version 血缘登记；
+- **pytest 131 passed**（119 基线 + 12 新增；既有 M7 锚点全部保留——ES-less commit 注记
+  与 plan"内存态"注记原文未动）；
+- 文档同步：契约 §〇（ingestion 行改"M10 检索可见闭环"、tests 计数 131、遥测追加约定、
+  `GET` 行 events 注记）、rag-core README（进度表 M10 行、env 表两开关、诚实边界：dense
+  锁快照/遥测不作质量声称）、阶段索引（§2 新行、§7 6b IndexRevision 打通标记完成、§8
+  边界段）、本节。
+
+### 20.2 部署与运行态（诚实待办）
+
+- 本节交付为**代码 + 本地测试**层；152 在役双实例（8900/8901）维持既有部署
+  （`IKB_INGEST_COMMIT` 未配置 = plan-only 安全态不变，行为与 §18 冒烟基线一致）；
+- **commit 开通属运行态变更决策**（一次性 env 行 + restart）：建议按既有"临时实例先行
+  （8902 commit=1）→ 实机端到端验收 → 正式开通"节奏执行，待用户/运维拍板；
+- 遥测开通同理（`IKB_EVAL_TELEMETRY=<目录>`），开通即视为同意"在线数据仅用于运营统计、
+  不作质量声称"口径；
+- 待办继承：dense 增量重建策略（§7 单列）、MinerU/原文件存储接入（§7-2）、任务持久化、
+  PG `ikb_audit_log` 联动（遥测 JSONL → 库表同步可在接线阶段做）。

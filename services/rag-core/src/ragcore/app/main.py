@@ -1,5 +1,5 @@
 """FastAPI 应用（M0-M7：health + 检索 + M4 融合解析路径 + M5 单遍 QA + §16 重排腿
-+ M7 ingestion 任务面（契约 v0.1 计划级对齐，fail-closed）。
++ M7 ingestion 任务面（契约 v0.1 计划级对齐，fail-closed）+ M10 检索可见闭环 + 运行遥测。
 
 fail-closed 约定：
 - RAG_CORE_INTERNAL_TOKEN 未配置 → 全部受保护接口 401。
@@ -9,8 +9,12 @@ fail-closed 约定：
 - QA 重排腿（IKB_RERANK_ENABLED=1 opt-in）：候选池依赖腿缺失/重排网关异常 → 503
   RERANK_UNAVAILABLE（fail-closed，不退词法冒充开通）；默认关闭时 QA 行为与 M5 验收一致。
 - ingestion 任务面：mode=plan 纯计算（门禁+分块计划，不写索引/存储）；mode=commit 需
-  服务端显式启用（IKB_INGEST_COMMIT=1），且只登记内存态血缘记录、IndexRevision 不生成
-  ——检索不可见，如实标注（M7 边界，见 stage 文档 §18）。
+  服务端显式启用（IKB_INGEST_COMMIT=1）。M10 起 commit 结果**如实二分**：
+  ES 词法腿已配置 → 索引写入成功（事务性：内存血缘登记 + IndexRevision 推进，
+  committed_indexed，检索可见）；无 ES 腿 → 仅登记内存态血缘（committed_unindexed，
+  检索不可见，同 M7 边界）。dense 腿锁定快照版本（增量文档仅词法可见，如实注记）。
+- 运行遥测（IKB_EVAL_TELEMETRY=<目录> opt-in）：JSONL 按日滚动，事件最小化
+  （query/scope 只落哈希），best-effort 写失败不影响主流程；在线数据不作质量声称。
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ from ragcore.adapters.search.es_lex import ElasticLexBackend
 from ragcore.adapters.search.inproc_bm25 import Bm25Config, InprocBM25Backend
 from ragcore.adapters.search.rrf_fusion import rrf_fuse_chunks
 from ragcore.eval import corpus as corpus_mod
+from ragcore.eval.telemetry import TELEMETRY_ENV, TelemetrySink, sha16
 from ragcore.generative.gateway_client import (
     QA_SYSTEM_PROMPT,
     EmbeddingClient,
@@ -53,6 +58,7 @@ from ragcore.protocols.models import (
     HealthResponse,
     Hit,
     IngestionChunkPlan,
+    IngestionEvent,
     IngestionJobResponse,
     IngestionRequest,
     ScopedFilters,
@@ -75,6 +81,7 @@ ES_URL_ENV = "IKB_ES_URL"
 ES_INDEX_ENV = "IKB_ES_INDEX"
 RERANK_ENABLED_ENV = "IKB_RERANK_ENABLED"       # QA 证据重排腿 opt-in（§14.2 红蓝方案）
 INGEST_COMMIT_ENV = "IKB_INGEST_COMMIT"         # ingestion commit 模式显式 opt-in（M7）
+TELEMETRY_DIR_ENV = TELEMETRY_ENV               # 运行遥测目录 opt-in（M10 工作包3）
 
 ACTIVE_REVISION_PREFIX = "rev_"
 RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "KB_NOT_READY",
@@ -98,8 +105,9 @@ def _error(status: int, code: str, message: str, detail: Optional[dict] = None) 
 def create_app(snapshot_path: Optional[Path] = None,
                gateway: Optional[GatewayClient] = None,
                embed_transport=None,
-               rerank_transport=None) -> FastAPI:
-    """gateway/embed/rerank transport 可注入（测试不触网）；缺省=默认 urllib 的内网网关客户端。"""
+               rerank_transport=None,
+               es_transport=None) -> FastAPI:
+    """gateway/embed/rerank/es transport 可注入（测试不触网）；缺省=默认 urllib 的内网客户端。"""
     app = FastAPI(title="rag-core", version="0.0.1", docs_url=None, redoc_url=None)
     gw_client = gateway or GatewayClient()
     embed_client = EmbeddingClient(transport=embed_transport)
@@ -120,6 +128,13 @@ def create_app(snapshot_path: Optional[Path] = None,
         # ingestion 任务面（M7）：plan 纯计算恒可用；commit 需 IKB_INGEST_COMMIT=1；
         # 任务记录为内存态（进程重启即失——如实标注，非持久化）
         "ingestion": {"commit": False, "jobs": {}, "seq": 0},
+        # M10 增量语料注册表（检索可见闭环）：ES 写入成功后事务性登记；
+        # chunks 为 chunk 对象表，docs 为文档级血缘与修订登记（均为内存态）
+        "dyn": {"chunks": {}, "docs": {}},
+        # IndexRevision 推进序号：0=快照基线修订；每次成功的索引写入递增
+        "revision_seq": 0,
+        # 运行遥测（M10 工作包3）：IKB_EVAL_TELEMETRY=<目录> opt-in，best-effort
+        "telemetry": TelemetrySink(os.environ.get(TELEMETRY_DIR_ENV)),
     }
     try:
         snap = (
@@ -137,10 +152,11 @@ def create_app(snapshot_path: Optional[Path] = None,
     except Exception as exc:  # noqa: BLE001 — 明确归类为启动装载失败，健康接口如实报告
         state["load_error"] = f"corpus load failed: {exc}"
 
-    # ---- ES 词法腿（env opt-in；hybrid 的 lexical 腿优先用 ES-ik，缺省退 inproc BM25） ----
+    # ---- ES 词法腿（env opt-in；hybrid 的 lexical 腿优先用 ES-ik，缺省退 inproc BM25；
+    #      M10 起亦为 ingestion commit 的索引写目标） ----
     es_url, es_index = os.environ.get(ES_URL_ENV), os.environ.get(ES_INDEX_ENV)
     if es_url and es_index:
-        state["es_backend"] = ElasticLexBackend(es_url, es_index)
+        state["es_backend"] = ElasticLexBackend(es_url, es_index, transport=es_transport)
 
     # ---- dense 腿装载（fail-closed：对不齐即不启用，绝不猜测顺序） ----
     cache = os.environ.get(DENSE_CACHE_ENV)
@@ -181,9 +197,58 @@ def create_app(snapshot_path: Optional[Path] = None,
             return _error(UNAUTHORIZED, exc.code, exc.message)
         return None
 
+    def _tele_record(request: Request, resp: JSONResponse, event: str) -> None:
+        """端点级遥测封装（M10 工作包3，best-effort）：
+
+        meta 未设置（未过 token/scope 验签）→ 跳过（观测面是运营数据，不含未授权噪声）；
+        解析响应体抽取运营字段（延迟/命中数/拒绝/证据数），不二次读请求体；
+        固定 schema 见 eval/telemetry.py —— query/scope 只落哈希，不落原文。
+        """
+        meta = getattr(request.state, "tele", None)
+        if meta is None:
+            return
+        try:
+            data = json.loads(resp.body)
+        except Exception:  # noqa: BLE001 — 遥测失败不影响主响应（sink 状态如实进 health）
+            data = {}
+        ok = resp.status_code == 200
+        attrs: dict = {**meta,
+                       "http_status": resp.status_code,
+                       "index_revision": active_revision(),
+                       "error_code": data.get("error_code") if not ok else None,
+                       "latency_ms": data.get("latency_ms") if ok else None,
+                       "hit_count": len(data.get("hits") or []) if ok else None,
+                       "hit_doc_ids": (sorted({h.get("document_id")
+                                               for h in (data.get("hits") or [])
+                                               if h.get("document_id")})[:10] if ok else None),
+                       "retrieval_ms": data.get("retrieval_latency_ms"),
+                       "evidence_count": len(data.get("evidence_map") or []),
+                       "answer_status": data.get("answer_status"),
+                       "model_id": data.get("model_id"),
+                       "generation_ms": data.get("generation_latency_ms")}
+        state["telemetry"].emit(event, attrs)
+
     def active_revision() -> Optional[str]:
+        """激活修订：快照基线 rev_<corpus_version>；增量索引写入推进 _i<n> 后缀（M10）。"""
         snap = state["snapshot"]
-        return None if snap is None else ACTIVE_REVISION_PREFIX + snap.corpus_version
+        if snap is None:
+            return None
+        base = ACTIVE_REVISION_PREFIX + snap.corpus_version
+        seq = state["revision_seq"]
+        return base if seq == 0 else f"{base}_i{seq}"
+
+    def merged_chunk_map() -> dict:
+        """检索可见 chunk 全集 = 快照语料 + 已 commit 入 ES 的增量（M10 闭环）。"""
+        merged = {c.chunk_id: c for c in state["chunks"]}
+        merged.update(state["dyn"]["chunks"])
+        return merged
+
+    def dense_locked_note() -> Optional[str]:
+        """dense 腿锁定快照版本的如实注记（增量文档仅词法可见）。"""
+        if state["dyn"]["chunks"] and state["dense"]["status"] == "ready":
+            return (f"dense 腿锁定快照 {state['snapshot'].corpus_version}（向量缓存全序对齐，"
+                    f"不增量重建）：增量文档仅词法（bm25/ES-ik）可见，dense/hybrid 的 dense "
+                    f"腿与 rerank dense 池不含增量；重建策略见索引 §7 待办")
 
     def effective_filters(scoped_max: Optional[str], filters: ScopedFilters) -> ScopedFilters:
         """scope 天花板强制参与过滤：effective = min(scope.max_sensitivity, filters)。"""
@@ -199,7 +264,7 @@ def create_app(snapshot_path: Optional[Path] = None,
         return join_hits(raw)
 
     def join_hits(scored: list[tuple[str, float]]) -> list[tuple]:
-        by_chunk = {c.chunk_id: c for c in state["chunks"]}
+        by_chunk = merged_chunk_map()
         return [
             (rank, cid, score, entry)
             for rank, (cid, score) in enumerate(scored, start=1)
@@ -266,7 +331,7 @@ def create_app(snapshot_path: Optional[Path] = None,
 
         pool: list[tuple[str, str]] = []
         seen: set[str] = set()
-        chunks_by_id = {c.chunk_id: c for c in state["chunks"]}
+        chunks_by_id = merged_chunk_map()
         for src in (lex_raw, dense_raw):
             for cid, _score in src:
                 if cid in seen or (entry := chunks_by_id.get(cid)) is None:
@@ -309,22 +374,32 @@ def create_app(snapshot_path: Optional[Path] = None,
         if dense_ready:
             strategies += ["dense", "hybrid"]
         es = state["es_backend"]
+        tele = state["telemetry"]
         notes = [*([state["load_error"]] if state["load_error"] else []),
                  *(["generator configured; live health未实测（不标称 up）"] if gen_status == "down" else []),
                  *([f"dense leg: {state['dense']['status']}（{state['dense']['reason']}）"]
                    if not dense_ready else [f"dense leg: up（{state['dense']['backend'].describe()}）"]),
                  *(["es-ik lexical leg（IKB_ES_URL/IKB_ES_INDEX）已注册（hybrid 词法腿优先）"]
                    if es else []),
+                 *([dense_locked_note()] if dense_locked_note() else []),
                  *([f"rerank leg（QA 证据链路）: {rr['status']}（live health未实测，不标称 up；"
                     f"QA 证据链路重排为 API 行为变更，红/蓝口径见 stage 文档 §15）"]
                    if rr["enabled"] and rr["status"] == "configured" else []),
                  *([f"rerank leg（QA 证据链路）: error（{rr['reason']}）"]
                    if rr["status"] in {"down", "error"} else []),
-                 *([f"ingestion 任务面: plan 模式（门禁+分块计划纯计算）；commit 未启用"
-                    f"（不写索引/存储，IndexRevision 不生成）"]
-                   if not state["ingestion"]["commit"] else
-                   ["ingestion 任务面: commit 模式已启用（仅登记内存态血缘记录；"
-                    "无 IndexRevision，检索不可见——M7 边界如实标注）"])]
+                 *([f"ingestion 任务面: commit 模式已启用"
+                    + ("（ES 词法腿已配置：commit 事务性写入索引并推进 IndexRevision，"
+                       "增量文档词法可见——committed_indexed）"
+                       if es else
+                       "（无 ES 词法腿可写：commit 仅登记内存态血缘，检索不可见"
+                       "——committed_unindexed，M7/M10 边界如实标注）")]
+                   if state["ingestion"]["commit"] else
+                   ["ingestion 任务面: plan 模式（门禁+分块计划纯计算）；commit 未启用"
+                    "（不写索引/存储，IndexRevision 不生成）"]),
+                 *([f"运行遥测: {tele.status}（{tele.describe()['base_dir']}；JSONL 按日滚动；"
+                    f"query/scope 仅落哈希不落原文；在线数据不作质量声称）"]
+                   if tele.status == "ready" else
+                   ([f"运行遥测: error（{tele.reason}）"] if tele.status == "error" else []))]
         body = HealthResponse(
             status="degraded" if (snap is None or state["load_error"]) else "ok",
             corpus_snapshot=(snap.corpus_version if snap else "none"),
@@ -344,6 +419,11 @@ def create_app(snapshot_path: Optional[Path] = None,
 
     @app.post("/v1/retrieval/search")
     async def search(request: Request) -> JSONResponse:
+        resp = await _search_impl(request)
+        _tele_record(request, resp, "retrieval.search")
+        return resp
+
+    async def _search_impl(request: Request) -> JSONResponse:
         auth_resp = auth_guard(request)
         if auth_resp is not None:
             return auth_resp
@@ -360,6 +440,8 @@ def create_app(snapshot_path: Optional[Path] = None,
             verify_scope(payload.authorized_scope.model_dump(), os.environ.get(HMAC_SECRET_ENV))
         except ScopeRejected as exc:
             return _error(UNAUTHORIZED, exc.code, exc.message)
+        request.state.tele = {"query_hash": sha16(payload.query), "kb_id": payload.kb_id,
+                              "strategy": payload.strategy.value, "top_k": payload.top_k}
 
         dense_ready = state["dense"]["status"] == "ready"
         if payload.strategy != Strategy.bm25 and not dense_ready:
@@ -482,6 +564,11 @@ def create_app(snapshot_path: Optional[Path] = None,
 
     @app.post("/v1/qa/answer")
     async def answer(request: Request) -> JSONResponse:
+        resp = await _answer_impl(request)
+        _tele_record(request, resp, "qa.answer")
+        return resp
+
+    async def _answer_impl(request: Request) -> JSONResponse:
         """M5 单遍 QA（契约 §6 单遍语义）：受权检索 → 证据拼装 → 内网网关生成。
 
         fail-closed：检索无证据 → refused_no_evidence（answer=null，不编造）；
@@ -504,6 +591,10 @@ def create_app(snapshot_path: Optional[Path] = None,
             verify_scope(payload.authorized_scope.model_dump(), os.environ.get(HMAC_SECRET_ENV))
         except ScopeRejected as exc:
             return _error(UNAUTHORIZED, exc.code, exc.message)
+        request.state.tele = {"query_hash": sha16(payload.query), "kb_id": payload.kb_id,
+                              "strategy": "rerank" if state["rerank"]["enabled"] else "bm25",
+                              "top_k": payload.top_k,
+                              "rr_used": False}
 
         if payload.index_revision and payload.index_revision != active_revision():
             return _error(STALE, "INDEX_REVISION_STALE",
@@ -611,15 +702,17 @@ def create_app(snapshot_path: Optional[Path] = None,
     # ---- M7 ingestion 任务面（契约 v0.1 §二/§三对齐：计划级 + 受权从严） ----
     @app.post("/v1/ingestion/jobs")
     async def create_ingestion_job(request: Request) -> JSONResponse:
-        """文本直提 → 解析门禁判定 + 分块计划（纯计算），commit 仅登记内存态血缘。
+        """文本直提 → 解析门禁判定 + 分块计划（纯计算）；commit 走检索可见闭环（M10）。
 
         fail-closed：
         - 写路径受权从严：kb_id ∉ scope.kb_ids → 403 SCOPE_KB_MISMATCH；
           申请 sensitivity > scope.max_sensitivity → 403 SCOPE_SENSITIVITY_EXCEEDED；
         - mode=commit 而服务端未启用（IKB_INGEST_COMMIT）→ 503 INGEST_COMMIT_DISABLED，
           不静默降级为 plan（请求歧义如实拒绝）；
-        - 单通道直提 → 门禁 gate_skipped（不伪称已校验，与 §10.6 门禁语义同源）；
-        - 不写检索索引/持久层：IndexRevision 不生成，正文不落服务端状态。
+        - commit 时无 ES 词法腿（IKB_ES_URL/IKB_ES_INDEX 未配置）→ committed_unindexed
+          （仅内存台账，检索不可见，M7 边界）；ES 写入失败 → 503 INGEST_INDEX_WRITE_FAILED，
+          事务性回滚（内存血缘零登记、修订零推进）；
+        - 单通道直提 → 门禁 gate_skipped（不伪称已校验，与 §10.6 门禁语义同源）。
         """
         auth_resp = auth_guard(request)
         if auth_resp is not None:
@@ -683,20 +776,71 @@ def create_app(snapshot_path: Optional[Path] = None,
 
         chunks = chunk_document(document_id, payload.sensitivity, payload.text,
                                 kb_id=payload.kb_id)
-        status = "committed_unindexed" if commit_requested else "planned_dry_run"
+        events = [IngestionEvent(state="planned", occurred_at=now,
+                                 detail={"chunk_count": len(chunks),
+                                         "gate_decision": gate_decision})]
+        status = "planned_dry_run"
+        index_revision = None
         notes = [
-            "任务面为计划级输出：parse_gate 判定 + chunker 分块计划；未写检索索引/存储",
-            "IndexRevision 未生成：bm25/dense/hybrid 检索不含本文档（不冒充已入检索）",
-            "任务记录为内存态（进程重启即失，非持久化）；正文不落服务端状态（数据最小化）",
+            "任务面输出：parse_gate 判定 + chunker 分块计划；任务记录为内存态"
+            "（进程重启即失，非持久化）；正文不落服务端状态（数据最小化）",
         ]
-        if commit_requested:
+        if not commit_requested:
+            notes += [
+                "mode=plan：未写索引/存储；IndexRevision 未生成——检索不含本文档（如实）",
+                "commit 需服务端 IKB_INGEST_COMMIT=1 且请求 mode=commit"
+                "（ES 词法腿已配置时为检索可见闭环）",
+            ]
+        elif state["es_backend"] is None:
+            # 无 ES 腿可写：保持 M7 学习边界（仅内存台账，检索不可见）——如实
+            status = "committed_unindexed"
             notes.insert(0, "committed_unindexed：Document/Version/ParseJob/Chunk 血缘对象"
-                            "已登记于任务记录；检索可见性待 index revision 打通（未实现）")
+                            "已登记于任务记录；本机未配置 ES 词法腿（IKB_ES_URL/IKB_ES_INDEX），"
+                            "检索可见性待 index revision 打通（未实现），检索不含本文档")
+            events.append(IngestionEvent(state="committed_unindexed", occurred_at=now,
+                                         detail={"reason": "es_lex_leg_not_configured"}))
         else:
-            notes.append("mode=plan：未提交入库；commit 需服务端 IKB_INGEST_COMMIT=1 且请求 mode=commit")
+            # M10 检索可见闭环（事务性）：先写 ES，成功后登记内存血缘并推进修订；
+            # 写失败 → 503，内存与修订零变更（不部分提交）。
+            try:
+                state["es_backend"].index_chunks(chunks)
+            except Exception as exc:  # noqa: BLE001 — 写路径 fail-closed（不部分提交）
+                return _error(
+                    UNAVAILABLE, "INGEST_INDEX_WRITE_FAILED",
+                    f"检索索引写入失败（事务性回滚：内存血缘未登记、IndexRevision 未推进）：{exc}",
+                    detail={"index": state["es_backend"].describe().get("index")})
+            for c in chunks:
+                state["dyn"]["chunks"][c.chunk_id] = c
+            state["dyn"]["docs"][document_id] = {
+                "title": payload.title, "mime": payload.mime, "kb_id": payload.kb_id,
+                "version_id": version_id, "sensitivity": payload.sensitivity,
+                "chunk_count": len(chunks), "chunk_version": CHUNK_VERSION,
+                "committed_at": now,
+            }
+            # bm25 词法腿全量重建（含增量；同文幂等：chunk 相同文本不触发重排）
+            rebuilt = list(state["chunks"]) + list(state["dyn"]["chunks"].values())
+            state["backend"].index_chunks(rebuilt)
+            state["revision_seq"] += 1
+            index_revision = active_revision()
+            status = "committed_indexed"
+            notes.insert(0, "committed_indexed：增量文档已写入 ES 词法腿（refresh=wait_for）"
+                            "并推进激活修订；bm25/ES 词法检索可见该文档"
+                            f"（chunk_version={CHUNK_VERSION}，分块参数变更须先改版本号触发全量修订）")
+            notes.append("dense 腿锁定快照（向量缓存全序对齐未增量重建）：增量文档仅词法可见，"
+                         "dense/hybrid 的 dense 腿不含增量（如实注记，见索引 §7 待办）")
+            notes.append("任务记录为内存态（进程重启即失，非持久化）；ES 索引写入是持久化的"
+                         "（服务重启后增量仍在索引内，但内存血缘/修订登记重建依赖离线装载对账）")
+            events.append(IngestionEvent(state="committed_indexed", occurred_at=now,
+                                         detail={"index_revision": index_revision,
+                                                 "indexed_chunks": len(chunks),
+                                                 "index": state["es_backend"].describe().get("index")}))
         if gate_decision == "fallback_required":
             notes.append("解析门禁 fallback_required：主通道数值覆盖不足，按既定门禁语义建议"
                          "切文本层通道；是否切由调用方决定（本接口不代判）")
+        if commit_requested:
+            notes += [
+                "任务记录为内存态（进程重启即失，非持久化）；正文不落服务端状态（数据最小化）",
+            ]
 
         rec = IngestionJobResponse(
             job_id=job_id, status=status, kb_id=payload.kb_id,
@@ -709,9 +853,17 @@ def create_app(snapshot_path: Optional[Path] = None,
                                        heading=c.heading_path or "",
                                        size=len(c.text)) for c in chunks],
             created_at=now,
+            index_revision=index_revision,
+            events=events,
             notes=notes,
         )
         ing["jobs"][job_id] = rec.model_dump()
+        state["telemetry"].emit("ingestion.job", {
+            "job_id": job_id, "mode": payload.mode, "status": status,
+            "kb_id": payload.kb_id, "document_hash": document_id[4:12],
+            "gate_decision": gate_decision, "chunk_count": len(chunks),
+            "index_revision": index_revision,
+        })
         return JSONResponse(status_code=201, content=rec.model_dump())
 
     @app.get("/v1/ingestion/jobs/{job_id}")
