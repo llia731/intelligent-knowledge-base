@@ -18,6 +18,7 @@
 | [rag-pipeline-m3-m5-stage.md](rag-pipeline-m3-m5-stage.md) | M3→M6 逐里程碑记录：chunker v2、RRF 融合、QA 闭环、e2e 单文档全链路（§7）、密钥闭环（§8）、解析门禁（§10）、golden 复核（§10.8）、选型定论（§12）、dense/hybrid 实机（§13）、**M6d rerank 评测 + M6e 运行态统一与故障修复（§14）** |
 | [../architecture/rag-service-design-v1.0-executable.md](../architecture/rag-service-design-v1.0-executable.md) | 服务设计（里程碑现状以阶段记录星标为准） |
 | [../architecture/rag-service-contract-v0.2.md](../architecture/rag-service-contract-v0.2.md) | 接口细化契约 |
+| [../architecture/ikb-app-auth-mode-decision.md](../architecture/ikb-app-auth-mode-decision.md) | ikb-app 鉴权模式与真库业主决策备忘（三形态互斥、建议 B、授权后执行清单） |
 | [../../services/rag-core/README.md](../../services/rag-core/README.md) | 服务 README：代码地图、运行命令、环境变量、诚实边界 |
 | [v1.0/README.md](v1.0/README.md) / [handoff.md](handoff.md) | 前端 V1.0 验收与仓库交接（独立工作线，与本索引不混用） |
 
