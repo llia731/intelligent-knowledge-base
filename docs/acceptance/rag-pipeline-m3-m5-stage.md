@@ -777,3 +777,8 @@ systemd 双实例重启。核验（全部真实执行）：
 - **三条环境限制逐条定性（非本分支引入，如实记录）**：npm test 的 2 例 symlink 用例 Windows EPERM；TS 测试 5 文件需 Node≥22.6（本地 v20.16）；`with-app-env.mjs` spawn('vite') 为 POSIX 假设致 Windows 下 dev/build 跳过——标准环境（Linux/Node24）复跑列入 PR 合并前置；
 - **红线全绿**：`git ls-files artifacts`=0、无 .env/.venv/secret/tmp-driver 被跟踪、分支 diff 密钥样式扫描零命中（密钥全程 sudo→env 零入 Git）；
 - PR 说明成稿与分支盘点：`docs/acceptance/m8-pr-prep.md`（§7 62 文件 +6971 行范围、§三可粘贴 PR 稿、§五合并前置）；本轮未推送/未开 PR（待用户决断）。
+
+### 19.1 推送执行记录（2026-11-30，152 中继）
+
+- 分支 `feat/rag-pipeline-m1`（HEAD `d498579`）已推送至 origin：bundle 增量 （prerequisite=b8f9e201）→ 152 clone+fetch+push（GitHub 可达性：152 HTTPS 200，本地直连重置；凭据 stdin 单次注入零打印）；API 核验远端 HEAD 与本地一致；
+- PAT 按服务端密钥同法存 152 `/data/ikb/secrets/gh_push.env`（root 600，不进 Git）并建议用户在网页轮换（对话中曾明文出现）；开 PR 待用户/Codex（§m8-pr-prep §6.5）。

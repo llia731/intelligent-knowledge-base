@@ -195,7 +195,7 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
    （别名分裂/误拓名清单见 §17.3）；③ L3 边语义人工终审（agent 抽验 15 条已记录，
    非人工专家终审）；LLM 全图抽取的"慢"疑虑实测推翻，**语义核验人力才是瓶颈**。
 6b. ~~**ingestion HTTP 任务面**~~ **已交付（2026-11-27，§18，M7 边界=计划级）**：契约 v0.1 四端点中的最后两端点落地——`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划，纯计算；commit 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、IndexRevision 不生成/检索不可见），本地 12 项负例+152 实机 18/18 冒烟；**仍开放**：IndexRevision 打通（检索可见性）、MinerU/原文件存储接入（§7-2 并案）、任务记录持久化；
-6d. ~~**PR 前整备**~~ **已完成（2026-11-27，`docs/acceptance/m8-pr-prep.md`）**：全仓验证矩阵（pytest 119/typecheck/lint 0 errors）、三条环境限制定性、红线扫描全绿、PR 说明成稿；**推送与开 PR 待用户决断**，合并前置=CI（Linux/Node24）复跑 TS 测试腿/build:dev/check:auth 三项；
+6d. ~~**PR 前整备**~~ **已完成（2026-11-27，`docs/acceptance/m8-pr-prep.md`）**：全仓验证矩阵（pytest 119/typecheck/lint 0 errors）、三条环境限制定性、红线扫描全绿、PR 说明成稿；**已推送（2026-11-30，152 中继，远端 HEAD=`d498579` 与本地一致）**；开 PR 待用户/Codex（入口与正文见 m8-pr-prep §6.5/§三）；合并前置=CI（Linux/Node24）复跑 TS 测试腿/build:dev/check:auth 三项；
 6c. ~~**契约文档对齐现实**~~ **已完成（2026-11-27，§18.1）**：`rag-service-contract-v0.1.md` 增补实现状态注记（§〇：search/qa/health 已实机交付、ingestion 计划级、debug 未实现），不再滞后现实；
 7. **解析门禁生产校准**：门禁规则 R1/R2 阈值按更多文类校准；文本层提取并入采集侧工具链。
 
