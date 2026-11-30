@@ -840,3 +840,36 @@ systemd 双实例重启。核验（全部真实执行）：
   不作质量声称"口径；
 - 待办继承：dense 增量重建策略（§7 单列）、MinerU/原文件存储接入（§7-2）、任务持久化、
   PG `ikb_audit_log` 联动（遥测 JSONL → 库表同步可在接线阶段做）。
+
+### 20.3 152 实机部署与端到端验收记录（2026-11-30）
+
+**部署（备份锚点 `m10_backup_20261130T024403Z/`）**：4 文件安装至
+`/data/ikb/app/ragcore-src/services/rag-core/src/ragcore/`（远端 sha16：es_lex
+`7031FA2D597564EF` / main `EFED41D22E992C84` / models `F4520D4D0D765625` /
+telemetry `480A0D2201506BBA`；旧锚点指纹 `8010FA6807C12058(es_lex)` /
+`3006B8D1BC7A1CF3(main)` / `09DF25D2D972ECFC(models)` 与 §18 部署基线一致，链路可复算）。
+systemd 双实例重启 active；**在役冒烟**：health 200 ok（bm25/dense/hybrid 全量、dense up
+4071×1024、es 词法腿注册、**rerank configured 开通态未丢**、ingestion plan-only 注记不变），
+search 非法签名 401 `UNAUTHORIZED_SCOPE`（fail-closed 如实），8901 health 200。
+
+**端到端（临时实例 8902：`IKB_INGEST_COMMIT=1` + `IKB_EVAL_TELEMETRY=/data/ikb/app/
+ragcore-src/artifacts/telemetry-m10` + 独立临时索引 `ikb_chunks_v1_m10test`，
+与 systemd 同启动器/解释器，验收后清场）**——7/7 全绿：
+
+| # | 验收点 | 结果 |
+|---|---|---|
+| 1 | commit → 事务性写索引 | `201 committed_indexed`，rev=`rev_bimgis-zhidu-2026-11_i1`，1 chunk，events=[planned→committed_indexed] |
+| 2 | 检索可见闭环 | bm25 搜索 `200`，`new_doc_visible=True`（增量文档命中），响应 rev 与 commit 推进取值一致 |
+| 3 | 修订推进真实性 | 旧基线修订请求 → `409 INDEX_REVISION_STALE` |
+| 4 | 同文幂等 | 同文再次 commit → 同 doc/version id，rev `_i2` |
+| 5 | 遥测落盘 | `telemetry-20261130.jsonl` 4 行，event 集合={retrieval.search, ingestion.job} |
+| 6 | 遥测隐私边界 | **query 原文不在盘**（`privacy_rawquery_absent=True`） |
+| 7 | 清场 | 8902 进程 kill、临时索引 DELETE、在役双实例 health 200 复核 |
+
+**生产索引零污染声明**：验收写入全部走临时索引（验收后删除），生产 `ikb_chunks_v1`
+内容未变更；在役 8900/8901 未配置 commit/遥测（plan-only 默认安全态延续）。
+
+**证据指纹（gitignored，索引登记）**：`artifacts/eval/M10-TELEMETRY-152-20261130.jsonl`
+sha16 `C09E31EFF986A6F6`（1562 bytes，远端原件
+`/data/ikb/app/ragcore-src/artifacts/telemetry-m10/`，双向校验一致——
+该文件即"遥测最小化 + 不落原文"边界的实物证据）。

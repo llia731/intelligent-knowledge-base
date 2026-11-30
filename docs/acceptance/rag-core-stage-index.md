@@ -85,6 +85,7 @@
 | `71fdd57c6f3d5a9f` | m6f-paired-analysis.json | 红蓝配对 McNemar（red vs blue 12W/1L p=0.0034；blue 复测 0W/0L 无漂移）；同目录 `.py` sha `ed636bba3ffb3211` 可复算 |
 | `1899acc93dff26ee` | SMOKE-20261127T080009Z-red-enabled-port8901.json | **rerank 开通态运行核验**（evidence_only 冒烟 2 条，rr_notes=2/2，§16.1） |
 | `225b567eed9602b4` | M7-SMOKE-20261127T084159Z.json | **M7 契约四端点 152 实机冒烟**（18/18 全绿：health×3/search/qa llm+evidence_only/ingestion plan+commit 边界+401/403/503+404 负例/同文幂等 id/committed 文档确认不入检索，§18.4） |
+| M10 遥测事件样例（152 E2E 验收产出） | `artifacts/eval/M10-TELEMETRY-152-20261130.jsonl` | sha16 `C09E31EFF986A6F6`（1562B） | cmd+commit/search 事件形态与隐私边界（query 只落哈希） | 2026-11-30 |
 | `9bd56a137f0365af` | M6G-RELATED-GRAPH-20261127T080224Z.json | **M6G 轻图谱演示数据**（89 节点 dense_topk 445 边 + 元数据引用 30 边 + sanity/抽样；非生产推荐结果） |
 | `84ddd9060128146d` / `9cf298d6708f5835` / `d12851eb9917e27d` | M6HL2-STRUCT-…081123Z / M6HL3-LLMPILOT-…081411Z / M6HL3-LLMFULL-…081942Z | **M6H 图谱 L2 规则 / LLM 试点 / LLM 全量**（L2 span 溯源；全量 205 片 0 错、JSON 97.1%、关系 1290 条 span 溯源 94.4%，§17.2） |
 | `0a95a1b3e6d5076d` | M6H-GRAPH-20261127T082029Z.json | **三层合并图谱**（646 唯一边，层间印证 32；L3 边全部 needs_review） |
