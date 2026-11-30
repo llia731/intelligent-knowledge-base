@@ -48,6 +48,7 @@
 | M10（2026-11-30） | **检索可见闭环 + 运行遥测**：es_lex 写路径真实化（bulk refresh=wait_for / delete_by_query，chunk_version 入索引）；commit 事务语义（ES 写成功 → 血缘登记 + IndexRevision 推进 `_i<n>`，committed_indexed；无 ES 腿保持 committed_unindexed；写失败 503 事务性回滚）；dense 腿锁快照（增量仅词法可见如实注记）；遥测 `IKB_EVAL_TELEMETRY`（JSONL 按日滚动、query/scope 只落哈希、不作质量声称）；12 项新测试，**pytest 131 passed**（阶段记录 §20）|
 | M10.1（2026-11-30） | **增量持久化 + dense 重建补口**：台账 `RAG_CORE_DYN_LEDGER`（commit 恰好一行 → 启动同 chunker 确定性重放，行数=修订序；坏行如实跳过；重放/启动零 ES 写流量）+ `IKB_DENSE_AUTO_REBUILD`（commit 时 embedding 扩展 dense 腿+原子续写缓存，重启全序一致重载实测闭环；多实例共享缓存仅单实例可开）；dense 装载允许精确前缀对齐（确定性子集，越界仍拒载）；9 项新测试，**pytest 140 passed**（阶段记录 §20.4）|
 | M10.2（2026-11-30） | **启动对账自愈 + append 幂等**：台账重放后对 ES 幂等覆盖重写（修复误删/漂移增量缺口；失败 boot 不死如实注记）；dense append 只追加不存在 id（重复 commit 不产生重复缓存条目，重启全序对齐不被破坏）；2 项新测试，**pytest 142 passed**（阶段记录 §20.6）|
+| M11（2026-11-30） | **前端接缝三件套（方案 A）+ 三页真机闭环**：scope 实时窄签发（跨语言 known-answer 向量）+ 服务端 HTTP 客户端（错误码映射）+ 五 server 入口（authMiddleware 全过）；kb_id 去硬编码（配置驱动 fail-closed）；检索/问答/上传真机验证（真实修订 `rev_bimgis-zhidu-2026-11`、8 命中、真实生成 + 5 证据 citation、commit 失败如实 503）；**曝光在役缺陷 #1**（serving ES `ikb_chunks_v1` strict 映射漂移 → commit 事务性回滚验证 ES 0 污染/台账空/修订不推进）；es_lex item error 诊断入 503；rag 测试 12 + 判别性 1 → **pytest 143 passed**（阶段记录 §20.9；整改选项待业主拍板）|
 | 本次（M8） | docs：PR 前整备（验证矩阵/环境限制定性/红线扫描/PR 说明成稿，`acceptance/m8-pr-prep.md`）+ eslint 扫描面修正（artifacts/.tmp-driver 不再入 lint） |
 
 ## 3. 验证基线与远端（152）可验证状态
@@ -91,6 +92,7 @@
 | `9bd56a137f0365af` | M6G-RELATED-GRAPH-20261127T080224Z.json | **M6G 轻图谱演示数据**（89 节点 dense_topk 445 边 + 元数据引用 30 边 + sanity/抽样；非生产推荐结果） |
 | `84ddd9060128146d` / `9cf298d6708f5835` / `d12851eb9917e27d` | M6HL2-STRUCT-…081123Z / M6HL3-LLMPILOT-…081411Z / M6HL3-LLMFULL-…081942Z | **M6H 图谱 L2 规则 / LLM 试点 / LLM 全量**（L2 span 溯源；全量 205 片 0 错、JSON 97.1%、关系 1290 条 span 溯源 94.4%，§17.2） |
 | `0a95a1b3e6d5076d` | M6H-GRAPH-20261127T082029Z.json | **三层合并图谱**（646 唯一边，层间印证 32；L3 边全部 needs_review） |
+| `1CAD59C3847E3CD7` | RUN-20261130T034131Z-a568ae86b4563863.json | **本地检索评测基线（M11 接线前置）**：固定快照演示语料 seed-2026-11（6 chunks，sha16 `75778a25`，数据性质如实"非生产数据"）；16 查询 recall@5/10=mrr@10=ndcg@10=1.0、p@5=0.2、fp@5_no_answer=0.0（演示语料全知全集，数字不作生产声称） |
 | — | tasks/m6h-l2-structure.py（sha `85e54dfacf04f1cc`） / m6h-combine-graph.py（sha `5ae95e82cdaa483f`） | L2 规则抽取 / 三层合并脚本（可复算） |
 | — | tasks/remote/m6h-l3-llm-extract.py（sha `38d171717bb52d3a`） / m6h-l3-full.py（sha `b1a1d1c08d22f747`） | L3 试点 / 全量抽取脚本（152 网关 chat，凭据 env 零打印） |
 | — | tasks/remote/m6f-qa-redblue-eval.py（sha `a9ebed4920c95ee7`） | 152 现场三臂评测脚本（8901 QA 端点，凭据经 env 零打印） |

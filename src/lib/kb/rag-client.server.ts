@@ -1,0 +1,133 @@
+import { env } from "../env.server.ts";
+import { buildSignedScope, type SignedScope } from "./rag-scope.server.ts";
+
+/**
+ * rag-core 服务端 HTTP 客户端（M11 决策单 §二·方案 A：ikb-app 后端中介）。
+ *
+ * - 服务身份：每次请求注入 `X-Internal-Auth: RAG_CORE_INTERNAL_TOKEN`（仅服务端）；
+ * - scope：每次请求由 rag-scope.server 实时签发（窄范围、短有效期、服务端签名）；
+ * - 错误翻译：rag-core 的 fail-closed 语义（契约 §2）映射为页面可展示的稳定错误码，
+ *   不向上游泄漏原始错误细节，也绝不伪造成功。
+ *   upstream 错误体为扁平结构 {error_code, message, retriable, detail}（main._error）。
+ */
+
+export type RagErrorCode =
+  | "RAG_UNCONFIGURED" // ikb-app 侧环境未配置服务地址/令牌
+  | "RAG_SCOPE_SIGNER_UNCONFIGURED" // HMAC/kb 范围未配置，无法签发 scope
+  | "RAG_UNAUTHORIZED" // 401：令牌或 scope 验签失败
+  | "RAG_SCOPE_DENIED" // 403：kb/敏感级越出 scope
+  | "RAG_CONFLICT" // 409：修订冲突
+  | "RAG_INVALID" // 422：请求体不满足 rag-core 校验
+  | "RAG_UNAVAILABLE" // 503：依赖不可用（commit 未启用/生成器不可用/索引写失败）
+  | "RAG_TIMEOUT"
+  | "RAG_BAD_RESPONSE"; // 非 JSON/结构异常
+
+export class RagClientError extends Error {
+  readonly code: RagErrorCode;
+  readonly status?: number;
+  readonly retriable?: boolean;
+  constructor(code: RagErrorCode, message: string, opts: { status?: number; retriable?: boolean } = {}) {
+    super(message);
+    this.code = code;
+    this.status = opts.status;
+    this.retriable = opts.retriable;
+  }
+}
+
+export type RagClientConfig = {
+  baseUrl: string;
+  token: string;
+};
+
+/** fail-closed：地址或令牌任一缺失 → null（页面如实显示"未配置"，不降级伪造）。 */
+export function ragClientConfig(): RagClientConfig | null {
+  const baseUrl = env("RAG_CORE_BASE_URL");
+  const token = env("RAG_CORE_INTERNAL_TOKEN");
+  if (!baseUrl || !token) return null;
+  return { baseUrl: baseUrl.replace(/\/+$/, ""), token };
+}
+
+export type RagClient = {
+  configured: boolean;
+  /** POST 一个业务载荷；authorized_scope 由本函数注入（调用方不可传入 scope）。 */
+  post<T>(path: string, payload: Record<string, unknown>): Promise<T>;
+  get<T>(path: string): Promise<T>;
+  healthProbe<T>(): Promise<T>;
+};
+
+const DEFAULT_TIMEOUT_MS = 30_000;
+
+export function createRagClient(opts: {
+  config?: RagClientConfig | null;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+} = {}): RagClient {
+  const config = opts.config !== undefined ? opts.config : ragClientConfig();
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  async function request<T>(
+    method: "GET" | "POST",
+    path: string,
+    payload?: Record<string, unknown>,
+  ): Promise<T> {
+    if (!config) {
+      throw new RagClientError(
+        "RAG_UNCONFIGURED",
+        "检索服务未配置（RAG_CORE_BASE_URL / RAG_CORE_INTERNAL_TOKEN），当前仅本地演示可用",
+      );
+    }
+    let scope: SignedScope;
+    try {
+      scope = buildSignedScope();
+    } catch {
+      throw new RagClientError(
+        "RAG_SCOPE_SIGNER_UNCONFIGURED",
+        "scope 签发未配置（RAG_CORE_HMAC_SECRET / IKB_RAG_SCOPE_KB_IDS），拒绝发起已授权检索",
+      );
+    }
+    let res: Awaited<ReturnType<typeof fetch>>;
+    try {
+      res = await fetchImpl(`${config.baseUrl}${path}`, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Internal-Auth": config.token,
+        },
+        body: method === "POST" ? JSON.stringify({ ...payload, authorized_scope: scope }) : undefined,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      throw new RagClientError("RAG_TIMEOUT", "检索服务连接失败或请求超时", { retriable: true });
+    }
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      if (res.ok) throw new RagClientError("RAG_BAD_RESPONSE", "检索服务返回格式异常（非 JSON）");
+    }
+    if (!res.ok) {
+      const err = (body ?? {}) as { error_code?: string; message?: string; retriable?: boolean };
+      const message = typeof err.message === "string" && err.message ? err.message : `检索服务错误（${res.status}）`;
+      const map: Record<number, RagErrorCode> = {
+        401: "RAG_UNAUTHORIZED",
+        403: "RAG_SCOPE_DENIED",
+        409: "RAG_CONFLICT",
+        422: "RAG_INVALID",
+        503: "RAG_UNAVAILABLE",
+      };
+      throw new RagClientError(map[res.status] ?? "RAG_BAD_RESPONSE", message, {
+        status: res.status,
+        retriable: err.retriable,
+      });
+    }
+    return body as T;
+  }
+
+  return {
+    configured: config !== null,
+    post: (path, payload) => request("POST", path, payload),
+    get: (path) => request("GET", path),
+    healthProbe: () => request("GET", "/v1/health"),
+  };
+}

@@ -40,7 +40,8 @@ def env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("IKB_EVAL_TELEMETRY", raising=False)
 
 
-def fake_es_transport(fail: bool = False, errors: bool = False, malformed: bool = False):
+def fake_es_transport(fail: bool = False, errors: bool = False, malformed: bool = False,
+                      item_errors: list[str] | None = None):
     calls: list[dict] = []
 
     def transport(method, url, headers, body, timeout):  # noqa: ANN001
@@ -52,8 +53,11 @@ def fake_es_transport(fail: bool = False, errors: bool = False, malformed: bool 
             if malformed:
                 return [1, 2, 3]
             n = len([ln for ln in text.split("\n") if ln.strip()]) // 2
-            return {"errors": errors,
-                    "items": [{"index": {"status": 201}} for _ in range(n)]}
+            items = [{"index": {"status": 201}} for _ in range(n)]
+            if item_errors and items:
+                items[0] = {"index": {"status": 400,
+                                      "error": {"type": item_errors[0], "reason": item_errors[-1]}}}
+            return {"errors": bool(errors) or bool(item_errors), "items": items}
         if "_delete_by_query" in url:
             if malformed:
                 return {"took": 1}
@@ -130,6 +134,20 @@ def test_bulk_empty_and_failures() -> None:
     with pytest.raises(RuntimeError, match="malformed"):
         ElasticLexBackend("http://es:9200", "i", transport=fake_es_transport(malformed=True)
                           ).index_chunks(chunk_document("d", "public", NEW_TEXT))
+
+
+def test_bulk_item_error_detail_surfaces() -> None:
+    """在役缺陷 #1（2026-11-30 8901 commit 试点）：strict 映射漂移 → item error。
+
+    503 消息必须携带首个 item error（type/reason），否则运维只见 'es bulk reported
+    item errors' 无法定位（在役 8901 现场实测：detail 只剩 index 名）。
+    """
+    tr = fake_es_transport(
+        item_errors=["strict_dynamic_mapping_exception",
+                     "dynamic introduction of [document_version_id] is not allowed"])
+    be = ElasticLexBackend("http://es:9200", "ikb_chunks_v1", transport=tr)
+    with pytest.raises(RuntimeError, match="strict_dynamic_mapping_exception"):
+        be.index_chunks(chunk_document("d", "public", NEW_TEXT))
 
 
 def test_delete_by_query_terms() -> None:

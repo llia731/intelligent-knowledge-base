@@ -1039,3 +1039,77 @@ systemd env 实查确认生效。**建议轮换 152 SSH 密码**（与既有 PAT
 方案 B rag-core 直暴露）：**选 A**（零 rag-core 改动、密钥不进浏览器、scope 实时
 窄签发、CORS 归零、审计挂点天然）；B 被排除理由与实施蓝图见
 [决策单](../architecture/m11-frontend-wiring-decision.md)。实施工作包顺序已列。
+
+### 20.9 M11 前端接缝工作包（2026-11-30 同日续作，方案 A 落地 + 三页真机闭环）
+
+**服务端接缝（ikb-app，TanStack server functions + authMiddleware）**：
+
+- `src/lib/kb/rag-scope.server.ts`：scope 实时窄签发（申请 kb ∩ `IKB_RAG_SCOPE_KB_IDS`，
+  交集为空拒签；TTL ≤900s 截断；缺配置 fail-closed）。known-answer 测试向量
+  （HMAC 序列 canon）与 Python 权威实现 `scope.py` 跨语言对齐；
+- `src/lib/kb/rag-client.server.ts`：服务端 HTTP 客户端（fetch 注入、超时/非 JSON/
+  伪造 scope 覆盖负例）+ 错误码映射 `401/403/409/422/503 → RAG_UNAUTHORIZED/RAG_SCOPE_DENIED/
+  RAG_CONFLICT/RAG_INVALID/RAG_UNAVAILABLE`，`404 → RAG_NOT_FOUND`；
+- `src/lib/kb/rag.functions.ts`：`getRagStatus / searchKnowledge / askRagQuestion /
+  commitKnowledgeDoc / getKnowledgeJob` 五入口（每项都过 authMiddleware；浏览器只传
+  业务参数，密钥/HMAC 与 scope 签发 wholly 服务端，方案 A 语义）；
+- 新增单元测试 `rag-scope.test.ts` + `rag-client.test.ts` **12/12 passed**
+  （本地 Node 20.16 无 strip-types，`npx -y tsx --test` 运行；package.json test
+  脚本已登记两文件，CI/Node22 走原生 strip-types）。
+
+**三页接线（检索 / AI 问答 / 知识上传）**：
+
+- 检索页：mount `getRagStatus` 探测 → 头部"服务端真实检索"开关 → 服务端结果面板
+  如实展示修订/策略/耗时/命中数 + 命中列表；未接通/未登录三态注记不静默；
+- 问答页：`send()` 增加 `ragReady` 分支走服务端证据问答（受权检索 + 证据拼装 +
+  网关生成，浏览器不提供上下文）；`refused_no_evidence` 如实显示拒绝语义（没有证据
+  就不编造答案）；`rag:` 前缀引用对话框注记 evidence_listed 口径；
+- 上传页：勾选"同时推送 rag-core 索引"（mount 探测接通才出现，缺省关）→ 本地入库
+  完成后调 `commitKnowledgeDoc`，结果如实呈现 `committed_indexed`（检索可见）/失败
+  语义；**单写者纪律**保持：commit 经 `RAG_CORE_COMMIT_BASE_URL` 指向写试点 8901。
+
+**接线期两处修正（开发中自察，未出过门）**：
+
+1. 问答页阻碍修复：`send()`/输入框原被聊天模型目录（`getChatModels`）为空即禁用，
+   但"服务端证据问答"分支不依赖本地聊天目录（生成由 rag-core 网关完成）——改为
+   `ragReady` 时放行（模型目录为空仍如实显示"暂无可用模型"，仅本地演示链不可用）；
+2. **kb_id 去硬编码（部署阻塞点）**：三处 `kb_id: "kb_seed"` 改为服务端配置驱动
+   （`IKB_RAG_SCOPE_KB_IDS` 首项；未配置 fail-closed 拒绝）——在役 152 知识库为
+   `kb_bimgis_zhidu_v1`，本地演示为 `kb_seed`，硬编码会写错库。范围收窄语义不变。
+
+**真机闭环验证（本地 dev + SSH 隧道连 152 在役 rag-core，Playwright/Chrome headless）**：
+
+- 智能检索：面板出现且如实显示 **修订 `rev_bimgis-zhidu-2026-11` · dense · ~90ms ·
+  命中 8**（真实命中文本回流）；全链 RPC **~150ms**（曾有首次 POST 在 dev 下 ~5-20s
+  抖动，二轮起稳定，未复诊根因，如实在案）；
+- AI 问答：真实问题"年假有多少天"→ **服务端生成长答案（含 5 条真实证据 citation，
+  内容与语料年假政策一致）**。注：8900 health 的 `generator: down` 是"live health
+  未实测、不标称 up"的保守口径，本次实测生成链路可用——health 注记与实测差异如实记录，
+  不回购改口径；
+- 上传页 commit：勾选 + 真实提交 → **在役缺陷（下述），前端如实显示 503 失败语义**，
+  无任何伪装成功。
+
+**在役缺陷 #1（8901 commit 试点首曝光）——serving ES 映射漂移**：
+
+- 现象：`POST /v1/ingestion/jobs (mode=commit)` → **503 `INGEST_INDEX_WRITE_FAILED`
+  `es bulk reported item errors`**（旧 detail 只剩 index 名）；
+- 根因：在役 `ikb_chunks_v1`（4071 行，外部离线装载）映射 `dynamic: strict`，仅
+  `chunk_id/document_id/kb_id/ordinal/sensitivity/text/text_sha256` 7 字段；
+  M10 的 `es_lex` 写入端按自家形态带 `document_version_id/chunk_version/heading_path`
+  → `strict_dynamic_mapping_exception`。**事务性回滚验证：ES 计数 4071 不变、
+  台账目录空、IndexRevision 未推进**（fail-closed 兑现，无半提交、无污染）；
+- 处置（本回合不热改在役）：**选项 a**（写入端对齐 7 字段——但 delete_by_version
+  将静默失效，结构性风险需先论证）；**选项 b**（版本化重建 serving 索引并切换
+  leg——在役变更，须业主授权）。缺陷+修复选项已入档；
+- 顺带改进：es_lex 失败消息带上首个 item error（type/reason），503 detail 可直接
+  定位；+1 判别性测试 → **pytest 143 passed**（142 基线 `ffc4a39` 不回退）。
+
+**环境与边界注记**：验证用机与 152 之外需 SSH 本地转发（8900/8901 仅内网+127.0.0.1，
+直连被防火墙拒——与在役拓扑一致）；E2E 期间 8900/8901 遥测将产生少量事件（操作员
+验证流量，非用户流量、不作质量声称）；本地 dev 在 Node 20.16（Vite 提示需 20.19+，
+功能可用）。
+
+**待决事项**：① 在役缺陷 #1 整改选项（a/b）待业主拍板；② m10e 增量 bundle 推送
+通道（152→github TLS 抖动）待重试，M11 增量将挂 `relay/m11a`；③ 152 侧 ikb-app
+部署（含 `RAG_CORE_*` env 与 `IKB_RAG_SCOPE_KB_IDS=kb_bimgis_zhidu_v1`）待缺陷 #1
+决后一并执行。

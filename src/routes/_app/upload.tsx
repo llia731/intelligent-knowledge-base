@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { collectionNames } from "@/lib/kb/collections";
 import { useKb } from "@/lib/kb/store";
 import { useCan } from "@/lib/kb/use-can";
+import {
+  commitKnowledgeDoc,
+  getRagStatus,
+} from "@/lib/kb/rag.functions";
 import type { Sensitivity } from "@/lib/kb/types";
 
 export const Route = createFileRoute("/_app/upload")({ component: UploadPage });
@@ -54,6 +58,26 @@ function UploadPage() {
   const [url, setUrl] = useState("https://example.com/article");
   const [rss, setRss] = useState("https://example.com/feed.xml");
   const [article, setArticle] = useState("");
+  // 服务端 commit（M11 接缝）：rag-core 写试点接通后，本地入库完成可同推服务端索引。
+  const [ragReady, setRagReady] = useState(false);
+  const [commitToServer, setCommitToServer] = useState(false);
+  const [serverNote, setServerNote] = useState("");
+  const [serverCommitState, setServerCommitState] = useState<"idle" | "busy" | "done" | "failed">("idle");
+  useEffect(() => {
+    let alive = true;
+    getRagStatus()
+      .then((status) => {
+        if (!alive) return;
+        setRagReady(status.ok);
+        if (status.ok) setServerNote(`服务端直提已接通（写试点），可勾选推送 rag-core 索引。`);
+      })
+      .catch(() => {
+        /* 未登录/不可达：commit 开关不可用，本地演示流程不受影响 */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const pausedRef = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -189,6 +213,26 @@ function UploadPage() {
         });
         setTitle("");
         setContent("");
+        if (ragReady && commitToServer) {
+          // 服务端 commit 闭环（M11）：本地入库完成后可选推送 rag-core 写试点（mode=commit）。
+          // 结果如实展示 committed_indexed（检索可见）或 committed_unindexed（不可见，不伪装）。
+          setServerCommitState("busy");
+          void commitKnowledgeDoc({
+            data: { title: result.doc.title, text: content, mime: "text/plain", sensitivity },
+          })
+            .then((res) => {
+              setServerNote(
+                res.ok
+                  ? `服务端 commit：job ${res.jobId}，状态 ${res.status}${res.indexRevision ? `，索引修订推进到 ${res.indexRevision}` : "（服务端未接索引腿，检索暂时不可见）"}。${res.notes.length ? `服务端注记：${res.notes.join("；")}` : ""}`
+                : `服务端 commit 失败（${res.code}）：${res.message}`,
+              );
+              setServerCommitState(res.ok ? "done" : "failed");
+            })
+            .catch(() => {
+              setServerCommitState("failed");
+              setServerNote("服务端 commit 调用失败（未登录或网络异常）。");
+            });
+        }
       } else {
         setPhase(step);
       }
@@ -525,6 +569,18 @@ function UploadPage() {
             <button type="button" className="btn" disabled={phase >= 0} onClick={submitText}>
               {phase >= 0 ? STEPS[phase] : "开始入库"}
             </button>
+            {ragReady ? (
+              <label className="flex items-center gap-1 text-xs text-[var(--m-sub)]">
+                <input
+                  type="checkbox"
+                  aria-label="同时提交服务端索引"
+                  checked={commitToServer}
+                  disabled={phase >= 0}
+                  onChange={(e) => setCommitToServer(e.target.checked)}
+                />
+                同时推送 rag-core 索引（写试点）
+              </label>
+            ) : null}
             <button type="button" className="btn ghost" onClick={() => pausePipeline(!paused)}>
               <Pause size={14} />
               {paused ? "继续" : "暂停流水线"}
@@ -537,6 +593,21 @@ function UploadPage() {
           </div>
         </section>
       </div>
+      {serverNote ? (
+        <div className="upload-notice" role="status" data-server-commit={serverCommitState}>
+          <span>{serverNote}</span>
+          <button
+            type="button"
+            aria-label="关闭服务端提交提示"
+            onClick={() => {
+              setServerNote("");
+              setServerCommitState("idle");
+            }}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
       {notice ? (
         <div className="upload-notice" role="status">
           <span>{notice}</span>

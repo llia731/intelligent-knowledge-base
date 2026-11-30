@@ -112,7 +112,9 @@ class ElasticLexBackend:
             {"Content-Type": "application/x-ndjson"}, body, self._timeout)
         try:
             if bool(data.get("errors")):
-                raise RuntimeError("es bulk reported item errors")
+                # 带上首个 item error（如 strict_dynamic_mapping_exception）便于 503 detail 直接定位：
+                first = (data.get("items") or [{}])[0]
+                raise RuntimeError(f"es bulk reported item errors: {first}")
             items = data.get("items") or []
             if len(items) != len(chunks):
                 raise RuntimeError(f"es bulk items mismatch: {len(items)} != {len(chunks)}")
