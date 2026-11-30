@@ -1001,3 +1001,41 @@ env 位置与 M7 先例一致（`/etc/systemd/system/ragcore@.service` drop-in �
 **建议先在 8901（evidence_only 实例）试点整套开关、8900 继续 llm 服务**，试点通过
 再上 8900。——以上均为运行态变更决策，须业主明确授权后执行；本轮未做任何在役
 配置改动（对比 §20.3/§20.5/§20.6 部署记录，在役行为与交付前基线一致）。
+
+### 20.8 代理决策与在役开通记录（2026-11-30，业主授权"帮你决策与推进，可测试与比选"）
+
+**决策一：dense 重建多写者策略——竞态实证定案**。两临时实例共享同一向量缓存副本、
+双双开启重建、并发 commit（各自独立台账/临时索引，真网关 embedding）：两实例均
+committed_indexed；重启后 8902 dense up（4072=基线+1，恰为"最后写入者"），8903 dense
+**fail-closed error**（`cache chunk order != rebuilt chunk order`）——"最后写入者胜"静默
+丢弃另一实例的向量行，靠全序对齐检查拦下（无静默污染，代价是丢失方 dense 腿整体不可用）。
+**定论：共享缓存 + 双写者结构上不相容**（即便加文件锁，两实例台账不同→重放全序必然
+分叉→对齐仍失败）；唯一自洽模型 = **单写者**（重建只开一个实例或关闭）。据此在役开通
+组合：dense 重建暂缓（如需后续双写，须先设计共享台账+全局串行化，另行立题）。
+
+**决策二：在役开通组合（drop-in 实例级配置，均可回滚）**：
+
+| 实例 | drop-in | 生效验证（health 注记实查） |
+|---|---|---|
+| 8900（llm 服务） | `ragcore@8900.service.d/ikb-pilot.conf`：仅 `IKB_EVAL_TELEMETRY` | `运行遥测: ready（…JSONL 按日滚动；query/scope 仅落哈希不落原文…）`；ingestion plan 未启用（不变） |
+| 8901（evidence_only，写/台账试点） | `ragcore@8901.service.d/ikb-pilot.conf`：遥测 + `IKB_INGEST_COMMIT=1` + `RAG_CORE_DYN_LEDGER` | `commit 模式已启用（ES 词法腿已配置…committed_indexed）` + 遥测 ready |
+
+- **零生产索引写入**：开通验证只查 health 注记，未发起任何真实 commit 调用（首个真实
+  commit 留给 M11 接通后的真人文档）；
+- **遥测实装验证**：8900（bm25）/8901（hybrid）各 1 次验收冒烟 → 共 2 事件落
+  `artifacts/telemetry/telemetry-20261130.jsonl`（2 行，sha16 `E6F2367CE6B5542F`），
+  **查询原文 0 命中**（RAW_QUERY_HITS=0，最小化边界在在役实挂兑现）。事件产生自
+  验收冒烟（操作员调用），**非用户流量、不作任何质量/用量声称**；
+- 回滚 = 删对应 drop-in 文件 + `daemon-reload` + restart（§20.7 操作卡口径不变，
+  dense 重建行维持"暂缓"）。
+
+**配置事故如实记录**：首次写入 drop-in 时 heredoc 与 here-string 冲突，
+`tee` 读到的是密码行而非配置内容——两 drop-in 文件短时（数分钟，644）含 SSH 密码；
+发现后立即以"临时文件 + sudo cp"安全重写并核验 `grep qliaoluoheng = clean`，
+systemd env 实查确认生效。**建议轮换 152 SSH 密码**（与既有 PAT 轮换建议同批处理）；
+本轮已消除文件内遗留，未扩大暴露面。
+
+**决策三：M11 接缝方案定稿**——拓扑/scope 签发比选（方案 A ikb-app 后端中介 vs
+方案 B rag-core 直暴露）：**选 A**（零 rag-core 改动、密钥不进浏览器、scope 实时
+窄签发、CORS 归零、审计挂点天然）；B 被排除理由与实施蓝图见
+[决策单](../architecture/m11-frontend-wiring-decision.md)。实施工作包顺序已列。
