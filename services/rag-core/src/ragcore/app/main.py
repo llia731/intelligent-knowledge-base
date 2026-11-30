@@ -199,6 +199,15 @@ def create_app(snapshot_path: Optional[Path] = None,
     es_url, es_index = os.environ.get(ES_URL_ENV), os.environ.get(ES_INDEX_ENV)
     if es_url and es_index:
         state["es_backend"] = ElasticLexBackend(es_url, es_index, transport=es_transport)
+        # M10.2 启动对账（自愈）：台账重放恢复的增量对 ES **幂等覆盖重写**（bulk
+        # _id=chunk_id 覆盖式）——修复运维误删索引/数据漂移造成的增量词法缺口；
+        # 失败不 fatal（不 boot 失败）：note 如实，bm25 内存腿已含增量。
+        if state["ledger_replay"]["rows"] and state["dyn"]["chunks"]:
+            try:
+                state["es_backend"].index_chunks(list(state["dyn"]["chunks"].values()))
+                state["ledger_replay"]["es_reconciled"] = True
+            except Exception as exc:  # noqa: BLE001 — 对账失败如实注记（增量以索引现状为准）
+                state["ledger_replay"]["es_error"] = str(exc)[:160]
 
     # ---- dense 腿装载（fail-closed：对不齐即不启用，绝不猜测顺序） ----
     # ---- dense 腿装载（fail-closed：对不齐即不启用，绝不猜测顺序；M10.1 起允许
@@ -500,7 +509,11 @@ def create_app(snapshot_path: Optional[Path] = None,
                      + (f"（坏行跳过 {state['ledger_replay']['skipped']}）"
                         if state["ledger_replay"]["skipped"] else "")
                      + f"，{state['ledger_replay']['docs']} 个增量文档血缘已恢复，"
-                     "修订序=台账行数；ES 索引内容以持久化为准（启动零 ES 写流量）")
+                     "修订序=台账行数；"
+                     + ("ES 对账完成（幂等覆盖重写增量 chunks，索引漂移已修复）"
+                        if state["ledger_replay"].get("es_reconciled") else
+                        f"ES 对账失败（{state['ledger_replay'].get('es_error', 'es 腿未配置')}）"
+                        "——增量词法可见性以索引现状为准，bm25 内存腿不受影响（如实）"))
                    ] if state["ledger_replay"]["rows"] else []),
                  *(["增量台账: 未启用（RAG_CORE_DYN_LEDGER）——commit 增量内存血缘重启即失，"
                     "需离线装载对账（如实）"]

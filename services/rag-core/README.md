@@ -20,6 +20,7 @@
 | M7 | ingestion HTTP 任务面 `POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划纯计算；写路径受权从严 403×2；任务记录内存态如实） | ✅（§18） |
 | M10 | **检索可见闭环**：`es_lex.py` 写路径真实化（bulk `refresh=wait_for`，`_id=chunk_id` 覆盖式幂等，`chunk_version` 入索引防漂移）+ commit 事务语义（ES 写成功 → 内存血缘登记 + IndexRevision 推进 `_i<n>`，committed_indexed 检索可见；无 ES 腿保持 committed_unindexed；写失败 503 `INGEST_INDEX_WRITE_FAILED` 零变更）；bm25 腿增量重建、dense 腿锁定快照（增量仅词法可见，如实注记）；**运行遥测** `IKB_EVAL_TELEMETRY=<目录>`（JSONL 按日滚动，query/scope 只落哈希，best-effort，在线数据不作质量声称） | ✅（§20；152 在役实例维持既有部署，commit 开通待运维决断） |
 | M10.1 | **增量持久化与 dense 重建**（M10 两处末端缺口的善意补口）：① 增量装订台账 `RAG_CORE_DYN_LEDGER`（opt-in；commit 恰好一行，重放=同一 chunker 确定性一致、零猜测，行数=修订序；消除"ES 持久而内存血缘重启即失"的静默检索面回缩）；② dense 增量重建 `IKB_DENSE_AUTO_REBUILD`（opt-in；commit 时 embedding 扩展 dense 腿+原子续写缓存，重启后凭台账全序一致重载——实测闭环：commit→dense 可见→重启后仍 dense 可见）；dense 装载允许**精确前缀对齐**（确定性子集，非顺序猜测）；扩展失败/维度不符词法闭环不受影响（如实注记）；9 项新测试 **pytest 140 passed** | ✅（§20.4；152 在役未启用，均为默认安全态） |
+| M10.2 | **自愈与幂等加固**：① dense `append` 幂等化（同 chunk 重复 commit 不再写入重复缓存条目——否则重启全序对齐 fail-closed 会被自身破坏）；② **启动对账自愈**：台账重放后对 ES 幂等覆盖重写增量 chunks（`_id=chunk_id`），运维误删/漂移后增量词法可见性自动修复；对账失败 boot 不死、health 如实注记（bm25 内存腿兜底不变）；2 项新测试 **pytest 142 passed** | ✅（§20.6；152 在役未启用） |
 
 ## 代码地图
 
@@ -67,7 +68,7 @@ python -m ragcore.eval.run_sweep --strategy bm25  # 评测驱动写入 artifacts
 | `IKB_INGEST_COMMIT` | ingestion commit 模式显式启用（缺省 off=只产计划；启用后 commit 结果如实二分：配置了 `IKB_ES_URL/IKB_ES_INDEX` 时写入索引并推进 IndexRevision（committed_indexed，词法可见）；未配置时仅内存台账（committed_unindexed，检索不可见）；ES 写失败 503 事务性回滚） |
 | `IKB_EVAL_TELEMETRY` | 运行遥测目录 opt-in（缺省 off）：search/qa/ingestion 事件 JSONL 按日滚动；query/scope 只落 sha16 哈希不落原文；**在线数据不作质量声称**（离线 golden 才是质量依据） |
 | `IKB_DENSE_AUTO_REBUILD` | dense 腿增量重建 opt-in（缺省 off=增量仅词法可见）：commit 时现算增量向量扩展 dense 腿并原子续写向量缓存；**多实例共享同一缓存文件时只允许单实例开启**（无锁）；embedding 不可用/维度不符 → 扩展跳过（词法闭环不受影响，如实注记） |
-| `RAG_CORE_DYN_LEDGER` | 增量装订台账目录 opt-in（缺省 off）：每次成功 commit 追加一行（含正文与血缘）；重启重放恢复内存血缘与修订序（行数=序号）；**正文以台账持久副本落盘**（等价于服务端文档本体存储，调用方主动提交内容，不含 scope/token/网络信息）——未启用时保持 M7 内存语义并在 health 如实说明重启后果 |
+| `RAG_CORE_DYN_LEDGER` | 增量装订台账目录 opt-in（缺省 off）：每次成功 commit 追加一行（含正文与血缘）；重启重放恢复内存血缘与修订序（行数=序号），并对 ES **幂等覆盖重写**（对账自愈：修复索引漂移/误删后增量词法缺口；失败 boot 不死、health 如实注记）；**正文以台账持久副本落盘**（等价于服务端文档本体存储，调用方主动提交内容，不含 scope/token/网络信息）——未启用时保持 M7 内存语义并在 health 如实说明重启后果 |
 
 评测结果一律写入 `artifacts/eval/`（gitignored 任务产物），指纹与含义以
 [阶段成果索引](../../docs/acceptance/rag-core-stage-index.md)为准；快照语料为"固定快照演示语料"，

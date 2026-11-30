@@ -54,7 +54,8 @@ class InprocVectorBackend:
         """运行态增量扩展（M10.1，与 chunker 重建全序对齐由调用方保证）。
 
         id 追加 + 归一化行并入矩阵；维度不符 → BackendUnsupported（fail-closed，
-        不做维度猜测对齐）。返回扩展后的总 chunk 数。
+        不做维度猜测对齐）。M10.2 幂等：已存在的 chunk_id（同文重复 commit）
+        跳过不对（避免缓存重复条目破坏重启全序对齐）；返回扩展后的总 chunk 数。
         """
         rows = np.asarray(rows, dtype=np.float32)
         if rows.shape[0] != len(chunk_ids):
@@ -65,11 +66,16 @@ class InprocVectorBackend:
         if rows.shape[1] != self._m.shape[1]:
             raise BackendUnsupported(
                 f"vector dim mismatch: append {rows.shape[1]} vs index {self._m.shape[1]}")
-        self._ids.extend(chunk_ids)
-        n = np.linalg.norm(rows, axis=1, keepdims=True)
-        n[n == 0] = 1.0
-        self._m = np.vstack([self._m, rows / n])
+        have = set(self._ids)
+        pairs = [(cid, r) for cid, r in zip(chunk_ids, rows) if cid not in have]
         self._sens.update(sensitivity_by_chunk)
+        if not pairs:
+            return len(self._ids)
+        self._ids.extend(cid for cid, _ in pairs)
+        new_rows = np.asarray([r for _, r in pairs], dtype=np.float32)
+        n = np.linalg.norm(new_rows, axis=1, keepdims=True)
+        n[n == 0] = 1.0
+        self._m = np.vstack([self._m, new_rows / n])
         return len(self._ids)
 
     def contains(self, chunk_id: str) -> bool:

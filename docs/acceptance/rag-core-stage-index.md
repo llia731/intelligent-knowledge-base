@@ -47,6 +47,7 @@
 | 本次（M7） | **契约四端点补全：ingestion 任务面**（计划级 M7 边界）：`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate 判定 + chunker 分块计划**纯计算**；`mode=commit` 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、**IndexRevision 不生成/检索不可见**；写路径受权从严 401/403/503 负例全集；document/version id 内容摘要幂等；health `components.ingestion`）；契约文档增补实现状态注记（§〇）；12 项新测试，**pytest 119 passed** |
 | M10（2026-11-30） | **检索可见闭环 + 运行遥测**：es_lex 写路径真实化（bulk refresh=wait_for / delete_by_query，chunk_version 入索引）；commit 事务语义（ES 写成功 → 血缘登记 + IndexRevision 推进 `_i<n>`，committed_indexed；无 ES 腿保持 committed_unindexed；写失败 503 事务性回滚）；dense 腿锁快照（增量仅词法可见如实注记）；遥测 `IKB_EVAL_TELEMETRY`（JSONL 按日滚动、query/scope 只落哈希、不作质量声称）；12 项新测试，**pytest 131 passed**（阶段记录 §20）|
 | M10.1（2026-11-30） | **增量持久化 + dense 重建补口**：台账 `RAG_CORE_DYN_LEDGER`（commit 恰好一行 → 启动同 chunker 确定性重放，行数=修订序；坏行如实跳过；重放/启动零 ES 写流量）+ `IKB_DENSE_AUTO_REBUILD`（commit 时 embedding 扩展 dense 腿+原子续写缓存，重启全序一致重载实测闭环；多实例共享缓存仅单实例可开）；dense 装载允许精确前缀对齐（确定性子集，越界仍拒载）；9 项新测试，**pytest 140 passed**（阶段记录 §20.4）|
+| M10.2（2026-11-30） | **启动对账自愈 + append 幂等**：台账重放后对 ES 幂等覆盖重写（修复误删/漂移增量缺口；失败 boot 不死如实注记）；dense append 只追加不存在 id（重复 commit 不产生重复缓存条目，重启全序对齐不被破坏）；2 项新测试，**pytest 142 passed**（阶段记录 §20.6）|
 | 本次（M8） | docs：PR 前整备（验证矩阵/环境限制定性/红线扫描/PR 说明成稿，`acceptance/m8-pr-prep.md`）+ eslint 扫描面修正（artifacts/.tmp-driver 不再入 lint） |
 
 ## 3. 验证基线与远端（152）可验证状态

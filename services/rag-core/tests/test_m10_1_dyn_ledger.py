@@ -149,8 +149,8 @@ def test_commit_appends_one_ledger_row(env, monkeypatch: pytest.MonkeyPatch,
     assert rec["index_revision"] == d["index_revision"]
 
 
-def test_replay_restores_lineage_and_zero_es_traffic(env, monkeypatch: pytest.MonkeyPatch,
-                                                     tmp_path: Path) -> None:
+def test_replay_restores_lineage_and_reconciles_es(env, monkeypatch: pytest.MonkeyPatch,
+                                                   tmp_path: Path) -> None:
     es_env(monkeypatch)
     monkeypatch.setenv("IKB_INGEST_COMMIT", "1")
     monkeypatch.setenv("RAG_CORE_DYN_LEDGER", str(tmp_path / "ledger"))
@@ -158,12 +158,12 @@ def test_replay_restores_lineage_and_zero_es_traffic(env, monkeypatch: pytest.Mo
     TestClient(app1).post("/v1/ingestion/jobs", headers={"X-Internal-Auth": TOKEN},
                           json=_commit_body())
 
-    # 重启（新 app 同 env）：血缘/修订序由台账恢复；启动零 ES 写流量
+    # 重启（新 app 同 env）：血缘/修订序由台账恢复；启动对账 = 幂等覆盖重写（自愈）
     es2 = fake_es_transport()
     c2 = _client(create_app(es_transport=es2))
     h = c2.get("/v1/health", headers={"X-Internal-Auth": TOKEN}).json()
     note = next((n for n in h["notes"] if "增量台账" in n), "")
-    assert "1 行重放" in note and "血缘已恢复" in note
+    assert "1 行重放" in note and "血缘已恢复" in note and "ES 对账完成" in note
     s = c2.post("/v1/retrieval/search", headers={"X-Internal-Auth": TOKEN},
                 json=_search_body("bm25"))
     assert s.status_code == 200, s.text[:300]
@@ -171,8 +171,10 @@ def test_replay_restores_lineage_and_zero_es_traffic(env, monkeypatch: pytest.Mo
     doc1 = json.loads((tmp_path / "ledger" / "dyn-ledger.jsonl").read_text(
         encoding="utf-8").splitlines()[0])["document_id"]
     assert doc1 in hit_ids                       # 增量文档重启后仍检索可见
+    # 启动对账 = 恰好一次幂等 bulk（覆盖式重写增量 chunks，修复索引漂移）
+    assert len(es2.calls) == 1 and "_bulk" in es2.calls[0]["url"]
+    assert NEW_TEXT in es2.calls[0]["body"]
     assert s.json()["index_revision"].endswith("_i1")  # 修订序=台账行数
-    assert es2.calls == []                       # 启动/重放零 ES 流量（索引以持久化为准）
 
 
 def test_replay_then_new_commit_advances_revision_seq(env, monkeypatch: pytest.MonkeyPatch,
@@ -359,3 +361,51 @@ def test_ledger_unconfigured_keeps_m7_memory_semantics(
     assert any("增量台账未启用" in n for n in r.json()["notes"])
     h = c.get("/v1/health", headers={"X-Internal-Auth": TOKEN}).json()
     assert any("增量台账: 未启用" in n for n in h["notes"])
+
+
+# ---- M10.2：启动对账自愈 + append 幂等 ----------------------------------------------
+
+def test_reconcile_failed_at_boot_keeps_honest_note_and_lexical_fallback(
+        env, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    es_env(monkeypatch)
+    monkeypatch.setenv("IKB_INGEST_COMMIT", "1")
+    monkeypatch.setenv("RAG_CORE_DYN_LEDGER", str(tmp_path / "ledger"))
+    c1 = _client(create_app(es_transport=fake_es_transport()))
+    r = c1.post("/v1/ingestion/jobs", headers={"X-Internal-Auth": TOKEN}, json=_commit_body())
+    assert r.status_code == 201
+
+    def down_transport(method, url, headers, body, timeout):  # noqa: ANN001
+        raise RuntimeError("es down at boot")
+
+    c2 = _client(create_app(es_transport=down_transport))
+    h = c2.get("/v1/health", headers={"X-Internal-Auth": TOKEN}).json()
+    note = next(n for n in h["notes"] if "增量台账" in n)
+    assert "ES 对账失败" in note and "bm25 内存腿不受影响" in note  # boot 不死、如实
+    s = c2.post("/v1/retrieval/search", headers={"X-Internal-Auth": TOKEN},
+                json=_search_body("bm25"))
+    doc1 = json.loads((tmp_path / "ledger" / "dyn-ledger.jsonl").read_text(
+        encoding="utf-8").splitlines()[0])["document_id"]
+    assert doc1 in [x["document_id"] for x in s.json()["hits"]]
+
+
+def test_duplicate_commit_with_rebuild_no_duplicate_cache_ids(
+        env, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    es_env(monkeypatch)
+    _runtime_embed_env(monkeypatch)
+    monkeypatch.setenv("IKB_DENSE_VECTOR_CACHE", _dense_cache(tmp_path, _rebuilt_chunks()))
+    monkeypatch.setenv("IKB_INGEST_COMMIT", "1")
+    monkeypatch.setenv("IKB_DENSE_AUTO_REBUILD", "1")
+    monkeypatch.setenv("RAG_CORE_DYN_LEDGER", str(tmp_path / "ledger"))
+    c = _client(create_app(es_transport=fake_es_transport(),
+                           embed_transport=embed_transport_ok()))
+    revs = []
+    for _ in range(2):  # 同文重复 commit → append 幂等（重复 chunk 不入缓存）
+        r = c.post("/v1/ingestion/jobs", headers={"X-Internal-Auth": TOKEN},
+                   json=_commit_body())
+        assert r.status_code == 201
+        revs.append(r.json()["index_revision"])
+    assert revs[0].endswith("_i1") and revs[1].endswith("_i2")
+    ids = json.loads((tmp_path / "vec.npy.ids.json").read_text(encoding="utf-8"))
+    assert len(ids) == len(set(ids))             # 缓存条目无重复（fail-closed 前提不被破坏）
+    assert len(ids) == len(_rebuilt_chunks()) + 1  # 基线 + 恰好一个增量行
+
