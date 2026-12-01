@@ -30,6 +30,27 @@
 - 8891 绑 127.0.0.1：对其他租户最小暴露面；多用户真实访问走 TLS 入口（§4b）。
 - 8891 的 `__Host-` cookie 要求安全上下文——LAN http 直连拿不下登录 cookie。
 
+### 4a. ikb-pg 备份底线（2026-12-01 当日追加，业主拍板"先备份后权限"）
+
+ikb-pg 已含真实账号数据（better-auth 4 表 + 9 张 `ikb_*` 血缘表），补齐首个
+备份防线：
+
+- systemd `ikb-pg-backup.timer`：每日 04:20 + 随机延迟至 10min、
+  `Persistent=true`（错过的 run 重启后补跑）。宿主只新增一个 root oneshot
+  单元 + timer；执行体是 `/data/ikb/maintenance/ikb-pg-backup.sh`，
+  **宿主触面仍是 `docker exec` 级**（pg_dump 在 ikb-pg 容器内跑出国流）。
+- 口径：`pg_dump -Fc` 全库 custom 格式 → `/data/ikb/backups/ikb-pg/`
+  （root:700），保留最近 **14** 份；凭据走 root:600 env 文件 source，
+  日志/manifest 零明文密码。
+- **诚实验证**：每份备份落盘即刻跑 `pg_restore --list`（容器内 stdin），
+  必须出现全部表对象才算成功——首份备份 2.3MB、28 表对象条目（14 表×
+  建表+数据）verify OK；manifest.sha256 逐份记账（首份物存证
+  `b0623fcf865a79aa…`）。
+- **诚实边界**：单机备份（同盘另一目录），防误删/防损坏，不防整盘灾难；
+  异机备份与 ES/dense 缓存备份未含（ES 索引可由源文档重建，dense 缓存
+  亦可重算——重建成本已记录，无需等同备份）。备份失败留给 owner 主动
+  查 journal（尚未接告警通道，152 无内网 SMTP）。
+
 ### 4b. TLS 入口（ikb-tls，2026-12-01 当日追加，多用户真实访问路径）
 
 ```
@@ -122,6 +143,8 @@
 
 ```
 容器状态     sudo docker ps --filter name=ikb-app-b
+兜底备份     systemctl list-timers | grep ikb-pg-backup；/data/ikb/backups/ikb-pg/（保最近 14 份）
+             手动备份 sudo systemctl start ikb-pg-backup.service；日志 journalctl -u ikb-pg-backup -o cat
 TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150.152:9443/login
 换证书       openssl 重签 → 替换 /data/ikb/secrets/tls/ → docker restart ikb-tls
              （env 的 BETTER_AUTH_URL 若换 origin 需同步改写并重建容器）
