@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { ACCESS_ROLES, type AccessRole } from "@/lib/kb/access";
+import { getMyRbac } from "@/lib/auth/rbac.functions";
 import { DEFAULT_PERSONAL_PREFERENCES, useKb } from "@/lib/kb/store";
 import type { PersonalPreferences } from "@/lib/kb/types";
 import "./personal-settings-dialog.css";
@@ -447,6 +448,8 @@ export function PersonalSettingsDialog({
                 仅本机演示：视角按当前登录账号独立保存，不影响其他账号；角色与权限矩阵未与认证系统联动。
               </span>
             </div>
+
+            <RealRoleBar />
             <div className="ps-actions">
               <Dialog.Close className="ps-secondary" type="button">
                 取消
@@ -459,5 +462,69 @@ export function PersonalSettingsDialog({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/**
+ * REAL role bar — server-reported (getMyRbac) roles and granted knowledge
+ * bases for the signed-in account. This is the authoritative view the demo
+ * role switch above is NOT (honest boundary kept: the switch stays local demo
+ * data, this row is the permission system's own answer).
+ */
+function RealRoleBar() {
+  const [state, setState] = useState<
+    | { status: "loading" }
+    | { status: "err"; note: string }
+    | {
+        status: "on";
+        roles: { code: string; label: string }[];
+        kbs: { id: string; title: string }[];
+      }
+  >({ status: "loading" });
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const rbac = await getMyRbac();
+        if (!alive) return;
+        setState({ status: "on", roles: rbac.roles, kbs: rbac.kbs });
+      } catch (error) {
+        if (!alive) return;
+        setState({
+          status: "err",
+          note: error instanceof Error ? error.message : String(error),
+        });
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (state.status === "loading") {
+    return <div className="ps-dev-role ps-real-role">真实角色：读取中…</div>;
+  }
+  if (state.status === "err") {
+    // auth-off instances have no permission system — show the honest boundary.
+    return null;
+  }
+  return (
+    <div className="ps-dev-role ps-real-role">
+      <label>真实角色</label>
+      <span className="ps-real-chips">
+        {state.roles.length > 0
+          ? state.roles.map((r) => (
+              <strong key={r.code}>{r.label}</strong>
+            ))
+          : "普通用户（默认）"}
+      </span>
+      <span>
+        已授予知识库：
+        {state.kbs.length > 0
+          ? state.kbs.map((k) => k.title).join("、")
+          : "无（检索/写入将被服务端拒绝）"}
+        ；以上为 ikb-pg 权限系统的真实裁决，随授权即时生效。
+      </span>
+    </div>
   );
 }

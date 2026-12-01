@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { NeedPerm } from "@/components/app-shell";
+import { RealKbGrantsPanel } from "@/components/admin/real-rbac-panels";
 import { type AccessRole, type Perm } from "@/lib/kb/access";
 import { useKb } from "@/lib/kb/store";
 import "./roles-visual.css";
@@ -195,6 +196,7 @@ function RolesPage() {
         数据范围说明来自原型，当前检索只执行知识库 ACL
         和「受限知识」权限；未接入部门、个人或租户服务端鉴权。新增/编辑/删除/导出勾选仅为本页草稿，不是可执行授权。
       </p>
+      <RealKbGrantsPanel />
     </div>
   );
 }

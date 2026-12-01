@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { NeedPerm } from "@/components/app-shell";
 import { useKb } from "@/lib/kb/store";
+import { RealAccountsPanel } from "@/components/admin/real-rbac-panels";
 import "./users-visual.css";
 export const Route = createFileRoute("/_app/admin/users")({
   component: () => (
@@ -277,6 +278,7 @@ function UsersPage() {
           </Dialog.Portal>
         </Dialog.Root>
       </div>
+      <RealAccountsPanel />
     </Dialog.Root>
   );
 }
