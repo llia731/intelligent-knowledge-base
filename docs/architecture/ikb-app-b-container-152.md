@@ -251,4 +251,85 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | build context 整包 | `C756F80B71F7392C` |
 | 镜像 ikb-app-b:20261201.9（**现役**，RBAC 版终态：构建包 sha16 `2121DBA100CBD01A`，image id `0a1e35097e81a339`；`.3` 层史 `fb11979aa8947d7f`；`.4/.5/.6`=旧 .output 在役轮（失实已修正）、`.7` 首发=崩溃循环、`.7` 重发/`.8`=列名修复过渡轮） | — |
 | migrations/0001_auth.sql | `A0AB30D42414`（sha12） |
+| PCEVAL leg1 `PCEVAL-LEG1-20261201T061707Z.json` | `087A8B73C0EE3F55` |
+| PCEVAL leg2 `PCEVAL-LEG2-20261201T063320Z.json` | `A7958FA55B5DC155` |
+| PCEVAL leg3 故障轮 `PCEVAL-LEG3-20261201T081755Z.json`（零采信，作证保留） | `3E77AFF6CABB1560` |
+| PCEVAL leg3R 正式轮 `PCEVAL-LEG3R-20261201T114819Z.json` | `A9DA9107DEAB93C6` |
+| PCEVAL leg4 下发表 `…T150750Z-worksheet.md` | `68B08BAE5DB753CA` |
+| PCEVAL leg4 key `…T150750Z-key.json`（不下发） | `0D3DC80E4B99A646` |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
+
+## 10. 包C 质量评估（PCEVAL，2026-12-01 起）
+
+口径：在**在役链**上实测（ragcore@8900、在役 ES 索引、在役网关），评估不改产品
+（在役 env 一个字不动）。脚本族：
+
+- `artifacts/eval/pceval-leg1.py` 检索对照（bm25/dense/hybrid）
+- `artifacts/eval/pceval-leg2.py` 在役双模型生成（GLM-5.3 + qwen3-instruct）
+- `artifacts/eval/pceval-leg3.py` 跨家族 LLM 互评（裁判 JSON 全落盘）
+- `artifacts/eval/pceval-leg4.py` 业主独立抽查模板（表内不含裁判分，防锚定）
+
+执行方式：脚本 scp 上箱 `/tmp` 后 root 执行；凭据一律运行时 source
+root:600 env（`ikb_core.env`/`ikb_llm.env`），零回显、零落盘、零口令入脚本正文。
+
+### 10a. 裁判模型选型（实测：网关 19 模型清单 + 探针）
+
+| 角色 | 选型 | 实测依据 |
+|---|---|---|
+| 主裁判 | `deepseek-v4.1-flash` | 第三方独立家族（避开 Qwen/GLM 同族互评嫌疑）；探测 200 + 非空回复 |
+| 交叉裁判 | `qwen3-instruct` ↔ `GLM-5.3` | 跨家族互评，均属在役 `IKB_CHAT_MODELS` 目录 |
+| 被评对象 | 同在役双模型 | 评产品真实生成，非沙盒排练 |
+| 检索腿 | 不动（dense bge-m3 / rerank bge-reranker-v2-m3 / hybrid） | 只对照，不改配置 |
+
+落选如实注记：`llm_thinking`、`qwen3.8-next` 探测 http 200 但**回复内容为空**
+（思考型输出内容不在本字段或被 max_tokens 吞）——网关当前配置下不可直接当裁判，
+不硬凑；`qwen3.5/qwen3.5-122b` 备选交叉裁判；`agent_llm/coder/vlm_*/tts/asr`
+与本包无关不候选。
+
+### 10b. 腿1 检索对照结果（421 golden 中 416 可评，0 请求错误）
+
+产物 `/data/ikb/app/eval/PCEVAL-LEG1-20261201T061707Z.json`，sha16
+`087A8B73C0EE3F55`（152 本地与本仓 `artifacts/eval/` 双份，逐位同哈希）。
+
+| 指标 | bm25 | dense | hybrid |
+|---|---|---|---|
+| doc_hit@1 | 0.7620 | 0.8029 | **0.8197** |
+| doc_hit@5 | 0.9279 | 0.9447 | **0.9495** |
+| doc_hit@10 | 0.9399 | 0.9519 | **0.9519** |
+| mrr@10 | 0.8361 | 0.8636 | **0.8802** |
+| 延迟 mean/p50/p95 (ms) | 28.3/22.3/66.2 | 57.7/54.1/75.2 | 62.7/60.6/78.7 |
+
+配对（McNemar 精确二项）：hybrid vs bm25@hit1 = 40胜/16负 **p=0.00184（显著）**；
+hybrid vs dense@hit1 = 27胜/20负 p=0.382（不显著）；dense vs bm25@hit1 = 46胜/29负
+p=0.064（不显著）。hybrid 的增量主要来自对词法腿的补强，与 11-27 M6 选型结论一致。
+
+诚实边界：标签=pg `ikb_golden_query` 机器草稿（421 行全 `machine-draft`，非人工
+专家终审）；纯检索腿，无 LLM 参与；串行单轮实测、零回放零模拟；p 值仅为选型参考。
+
+### 10c. 腿2/3/4（生成 + 裁判 + 抽查）
+
+leg-2 完成（416 题×2 模型=832 行，零请求错误，全 `generated`；产物
+`PCEVAL-LEG2-20261201T063320Z.json` sha16 `A7958FA55B5DC155`）。延迟实测：
+GLM-5.3 mean≈12.5s，qwen3-instruct mean≈2.3s（差~5.4×，模型默认序取舍待质量分齐后定）。
+全量首轮腿2 因误存 `evidence`（实际字段 `evidence_map`）终止重跑——教训：先核对
+响应 schema 再写保存路径；腿3 裁判腿首两跑分别折在 `bytes.encode` 与
+`PROMPT.format` 花括号陷阱（已改哨兵两步替换+本地 10/10 边界测试，见
+`artifacts/eval/test-leg3-parse.py`）。
+
+**腿3 故障轮与正式轮**：首轮 `PCEVAL-LEG3-20261201T081755Z`（sha16
+`3E77AFF6CABB1560`）跑完后发现主裁 552/832、交叉 675/832 返回 200 但正文为空——
+根因=思考型推理吃满 `max_tokens=700`（A/B 实证：700→finish=length 正文空、
+4000→合法判定 JSON；`enable_thinking=false` 单裁 2.2s 零推理）。故障轮保留
+作证、零采信；正式轮 `PCEVAL-LEG3R-20261201T114819Z`（sha16 `A9DA9107DEAB93C6`）
+以均匀关思考口径重判 832×2：主裁 deepseek-v4.1-flash 416/416×2 全覆盖零解析
+失败；GLM 当交叉裁判 146/416 输出散文无 JSON（非截断非错误）留痕不补评——
+反向佐证主裁选型。主裁均值：忠实度 GLM-5.3 4.55 / qwen 4.79、完整度 4.18/4.53、
+证据支撑 0.927/0.968；可比池 n=268 双裁偏差小。分歧升级 2 例（q0014/q0024，
+均完整度 3 vs 5）。
+
+**腿4 抽查表**：`PCEVAL-LEG4-20261201T150750Z-worksheet.md` sha16
+`68B08BAE5DB753CA`（20 行=升级 4+分层步进 16；数值泄漏实测=0，防锚定成立）；
+裁判分映射 key.json sha16 `0D3DC80E4B99A646` 仅留档不下发。人工打分回传后
+人-机一致率入正式报告 §7（建议终态：**qwen3-instruct 默认序首位**，质量三项
+略优+延迟 5.4× 优势，待业主拍板后走受控变更）。详见
+`docs/acceptance/package-c-quality-eval-20261201.md`。
