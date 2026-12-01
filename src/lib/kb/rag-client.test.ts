@@ -51,6 +51,25 @@ describe("rag client (server-side seam)", () => {
     assert.match(sent.authorized_scope.signature, /^[0-9a-f]{64}$/);
   });
 
+  it("real-RBAC: scopeKbIds narrows the signed scope (owner-approved 2026-12-01)", async () => {
+    VALID_SCOPE_ENV();
+    const { impl, calls } = fakeFetch(200, { index_revision: "rev_x_i1", hits: [] });
+    const client = createRagClient({ config: CONFIG, fetchImpl: impl, scopeKbIds: ["kb_seed", "kb_foreign"] });
+    await client.post("/v1/retrieval/search", { query: "保证金" });
+    const sent = JSON.parse(String(calls[0].init.body));
+    // granted ∩ deployment allowlist (kb_foreign dropped), then signed
+    assert.deepEqual(sent.authorized_scope.kb_ids, ["kb_seed"]);
+    assert.match(sent.authorized_scope.signature, /^[0-9a-f]{64}$/);
+  });
+
+  it("real-RBAC: zero grants must DENY loudly, never fall back to the full deployment scope", () => {
+    VALID_SCOPE_ENV();
+    assert.throws(
+      () => createRagClient({ config: CONFIG, scopeKbIds: [] }),
+      (e: { code?: string }) => e?.code === "RAG_SCOPE_DENIED",
+    );
+  });
+
   it("maps 401/403/409/503 to stable error codes with upstream messages", async () => {
     VALID_SCOPE_ENV();
     const cases: [number, { error_code: string; message: string; retriable?: boolean }, string][] = [

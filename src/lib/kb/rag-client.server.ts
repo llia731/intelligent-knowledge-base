@@ -61,10 +61,31 @@ export function createRagClient(opts: {
   config?: RagClientConfig | null;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  /**
+   * Real-RBAC narrowing (owner-approved 2026-12-01): KB ids granted to the
+   * CALLING USER by the role grant rows. The signed scope then intersects
+   * against the deployment allowlist (fail-closed) inside buildSignedScope.
+   * The caller MUST deny the request itself when the user has zero grants —
+   * passing an empty array here is rejected defensively (no silent fall-back
+   * to the full deployment scope).
+   */
+  scopeKbIds?: string[];
 } = {}): RagClient {
   const config = opts.config !== undefined ? opts.config : ragClientConfig();
   const fetchImpl = opts.fetchImpl ?? fetch;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const scopeKbIds = opts.scopeKbIds;
+  const scopePolicy =
+    scopeKbIds !== undefined
+      ? (scopeKbIds.length > 0
+          ? { kbIds: scopeKbIds }
+          : (() => {
+              throw new RagClientError(
+                "RAG_SCOPE_DENIED",
+                "当前账号未被授予任何知识库访问权限（真权限系统按角色授权）",
+              );
+            })())
+      : {};
 
   async function request<T>(
     method: "GET" | "POST",
@@ -79,7 +100,7 @@ export function createRagClient(opts: {
     }
     let scope: SignedScope;
     try {
-      scope = buildSignedScope();
+      scope = buildSignedScope(scopePolicy);
     } catch {
       throw new RagClientError(
         "RAG_SCOPE_SIGNER_UNCONFIGURED",

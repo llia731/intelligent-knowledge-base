@@ -169,13 +169,22 @@ export const searchKnowledge = createServerFn({ method: "POST" })
     }
     return { query, topK, strategy };
   })
-  .handler(async ({ data }): Promise<RagSearchResult> => {
+  .handler(async ({ data, context }): Promise<RagSearchResult> => {
     const { createRagClient, RagClientError } = await import("./rag-client.server");
+    const { userRbac } = await import("../auth/rbac.server.ts");
+    const rbac = await userRbac(context.userId);
+    if (rbac.kbIds.length === 0) {
+      return {
+        ok: false,
+        code: "RAG_SCOPE_DENIED",
+        message: "当前账号尚未被授予知识库访问权限（按角色授权，请联系管理员）",
+      };
+    }
     const kbId = await primaryKbId();
     if (!kbId) {
       return { ok: false, code: "RAG_SCOPE_DENIED", message: "服务端未配置可检索知识库（IKB_RAG_SCOPE_KB_IDS）" };
     }
-    const client = createRagClient();
+    const client = createRagClient({ scopeKbIds: rbac.kbIds });
     try {
       const resp = await client.post<{
         index_revision: string;
@@ -232,13 +241,22 @@ export const askRagQuestion = createServerFn({ method: "POST" })
     }
     return { query, topK };
   })
-  .handler(async ({ data }): Promise<RagAnswerResult> => {
+  .handler(async ({ data, context }): Promise<RagAnswerResult> => {
     const { createRagClient, RagClientError } = await import("./rag-client.server");
+    const { userRbac } = await import("../auth/rbac.server.ts");
+    const rbac = await userRbac(context.userId);
+    if (rbac.kbIds.length === 0) {
+      return {
+        ok: false,
+        code: "RAG_SCOPE_DENIED",
+        message: "当前账号尚未被授予知识库访问权限（按角色授权，请联系管理员）",
+      };
+    }
     const kbId = await primaryKbId();
     if (!kbId) {
       return { ok: false, code: "RAG_SCOPE_DENIED", message: "服务端未配置可检索知识库（IKB_RAG_SCOPE_KB_IDS）" };
     }
-    const client = createRagClient();
+    const client = createRagClient({ scopeKbIds: rbac.kbIds });
     try {
       const resp = await client.post<{
         index_revision: string;
@@ -293,14 +311,36 @@ export const commitKnowledgeDoc = createServerFn({ method: "POST" })
     }
     return { title, text, mime, sensitivity };
   })
-  .handler(async ({ data }): Promise<RagCommitResult> => {
+  .handler(async ({ data, context }): Promise<RagCommitResult> => {
     // commit 走写试点实例（RAG_CORE_COMMIT_BASE_URL，缺省与检索同址）：
     // 单写者纪律（§20.8 竞态定论）——台账/dense 重建只配在一个实例上。
     const { env } = await import("../env.server.ts");
     const { ragClientConfig, createRagClient, RagClientError } = await import("./rag-client.server");
+    // 真权限系统的写语义收紧（业主 2026-12-01 授权实施）：知识写入只授予
+    // content_reviewer / system_admin 两角色（普通用户=检索/浏览）。
+    const { userRbac } = await import("../auth/rbac.server.ts");
+    const rbac = await userRbac(context.userId);
+    if (rbac.kbIds.length === 0) {
+      return {
+        ok: false,
+        code: "RAG_SCOPE_DENIED",
+        message: "当前账号尚未被授予知识库访问权限（按角色授权，请联系管理员）",
+      };
+    }
+    const canCommit = rbac.roles.some((r) =>
+      r.code === "content_reviewer" || r.code === "system_admin",
+    );
+    if (!canCommit) {
+      return {
+        ok: false,
+        code: "RAG_SCOPE_DENIED",
+        message: "当前角色（普通用户）无知识写入权限，需内容审核员或系统管理员",
+      };
+    }
     const base = ragClientConfig();
     const commitBase = env("RAG_CORE_COMMIT_BASE_URL");
     const client = createRagClient({
+      scopeKbIds: rbac.kbIds,
       config:
         commitBase && base
           ? { baseUrl: commitBase.replace(/\/+$/, ""), token: base.token }

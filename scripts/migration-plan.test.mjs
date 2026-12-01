@@ -61,13 +61,19 @@ test("the auth schema is in the globbed directory once sign-in is on", () => {
   // DB): the Better Auth schema is copied up from migrations/auth/ so BOTH
   // appliers pick it up (the PGLite bootstrap glob and scripts/migrate.mjs).
   // The copy must stay verbatim — the next test catches a divergent edit.
+  // 2026-12-01 (owner-approved real-RBAC round): the globbed plan also carries
+  // migrations/0002_rbac.sql — roles/kb registry/grant tables; structure only,
+  // deployment-specific rows (admin anchor, kb registry, grants) are a
+  // controlled initialization step, never part of the migration file.
   const migrationsDir = join(projectRoot(), "migrations");
   assert.ok(readdirSync(migrationsDir).includes(AUTH_MIGRATION));
   assert.ok(readdirSync(join(migrationsDir, "auth")).includes(AUTH_MIGRATION));
   // `auth/` itself is a directory (non-.sql) and is never part of the plan.
-  assert.deepEqual(pendingMigrations(readdirSync(migrationsDir), []), [
-    { name: AUTH_MIGRATION, path: AUTH_MIGRATION },
-  ]);
+  const plan = pendingMigrations(readdirSync(migrationsDir), []);
+  assert.deepEqual(
+    plan.map((entry) => entry.name),
+    [AUTH_MIGRATION, "0002_rbac.sql"],
+  );
 });
 
 test("this workspace's auth schema copy is byte-identical to its source", () => {
