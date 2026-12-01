@@ -42,9 +42,9 @@
 - build context：`/data/ikb/app/ikb-app-ctc`（Dockerfile + 构建包 +
   mig-scripts + migrations + 最小 pg 树 node_modules[14 包] + sshd conf +
   authorized_keys）；整包 sha16 `C756F80B71F7392C`。
-- 镜像 `ikb-app-b:20261201.2`（base：`docker.xuanyuan.run/library/node:24-bookworm-slim`
+- 镜像 `ikb-app-b:20261201.2/.3`（base：`docker.xuanyuan.run/library/node:24-bookworm-slim`
   ——镜像源实测可达；apt 装 openssh-server；`useradd -p '*' ikb` 解锁账户
-  供公钥登录）。
+  供公钥登录；.3=同 Dockerfile 的固化重建，fresh 容器即带解锁账号）。
 - entrypoint：`sshd` + `exec env PORT/HOST node server/index.mjs`；
   **迁移不在 entrypoint**——单独受控执行（§3）。
 
@@ -126,9 +126,9 @@
 
 | 产物 | sha16 |
 |---|---|
-| relay bundle ac01e3c..4173c21 | `45E90A573CE8C28A` |
+| relay bundle ac01e3c..c51c896（7 commits） | `F32152F69FCA541A` |
 | authb 构建包 tar | `7F68DC096056D7A2` |
 | build context 整包 | `C756F80B71F7392C` |
-| 镜像 ikb-app-b:20261201.2 image id | `30f09dbc664dc3e1` |
+| 镜像 ikb-app-b:20261201.3（现役，`useradd -p '*'` 固化；.2 为中途版） | `fb11979aa8947d7f` |
 | migrations/0001_auth.sql | `A0AB30D42414`（sha12） |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
