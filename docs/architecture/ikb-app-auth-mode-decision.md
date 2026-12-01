@@ -158,6 +158,32 @@ TS 内嵌测试腿依赖 Node ≥22.12 的 `--experimental-strip-types`，本机
 默认`普通用户`、侧栏头像字母来自真实账号名、切换`内容审核员`仅本账号生效、
 第二账号独立为默认槽、首账号回访恢复已选视角。
 
+### 2026-12-01 B 模式容器化部署上 152（业主指示"尽量在 Docker 里用"）
+
+**形态**：152 Docker（29.6.1，机器既有惯例）内单容器 `ikb-app-b:20261201.2`
+——容器 sshd :2289（专用密钥 ikb152_docker_ed25519 → `ikb152-ikbapp`，key-only）
++ ikb-app :8891（绑 127.0.0.1，访问走 ssh 隧道）；`--network host` 直达在役
+ragcore 8900/ikb-pg 15432；无 privileged，2g/2CPU，`unless-stopped`。在役
+8890 auth-off 演示实例原样保留为回滚锚点。
+
+**口径**：构建=vite 直调 + `NITRO_PRESET=node-server`（合规路径，绕过
+`npm run build` 连跑迁移；auth-on 内联），宿主机零 repo 散落（build context
+`/data/ikb/app/ikb-app-ctc` 是唯一宿主工作面）；受控迁移容器内
+`migrate.mjs` 单独执行——ikb-pg **9 张血缘表 → 14 表**（恰尔多出 better-auth
+四表 + `_migrations` 记账），幂等复验 `up to date`；env 装配器从在役
+`ikb_app.env` 派生容器 env（**显式剔除 `VITE_AUTH_ENABLED`**——运行时实读
+开关，绝不能继承在役的 `false`；`BETTER_AUTH_SECRET` 幂等随机生成）。
+
+**验收**：真实浏览器 16 检查全 PASS（经 ssh 隧道，含负例三件与 RBAC 分槽
+五件）；post-E2E ikb-pg `user/session/account=2/2/2` 行计数实证；容器重启
+自愈复验；在役 ragcore@8900/8901、8890 持续 active。完整运维文档=
+`docs/architecture/ikb-app-b-container-152.md`（形态/构建/env/验收/诚实
+边界/速查/事故与教训/指纹索引）。
+
+**诚实边界**：`__Host-` cookie 要求安全上下文——LAN http 直连 8891 拿不下
+登录 cookie，真实访问路径=ssh 隧道（后续正式共享须 TLS 升格，如实记录）；
+容器隔离范围与残留面（文件系统事故半径等）见该文档 §6 对照表。
+
 ### 2026-11-30（同日晚）dense/hybrid 缓存刷新执行（决策2 由业主指示改为执行）
 
 在役 152 维护窗口完成：serving dense 缓存 4071→4073（2 台账增量回填，

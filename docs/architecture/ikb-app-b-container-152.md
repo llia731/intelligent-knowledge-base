@@ -1,0 +1,134 @@
+# ikb-app B 模式容器化部署（152，2026-12-01）
+
+业主指示：项目操作尽量进容器、直连容器内 ssh 服务，避免影响 152 上其他用户
+与项目环境（152 为多人共用机器）。本文记录首个容器化部署的完整口径，作为
+后续运维与重建的事实来源。
+
+## 1. 形态
+
+```
+              操作者 PC / 代理
+                  │ ssh（专用密钥 ikb152_docker_ed25519 → 新配置项 ikb152-ikbapp）
+                  ▼ :2289 容器 sshd（key-only、无密码、禁 root）
+┌─ 152 宿主 Docker ─────────────────────────────────┐
+│  容器 ikb-app-b （image ikb-app-b:20261201.2）      │
+│    sshd :2289（宿主 LAN 可达，仅密钥）              │
+│    ikb-app :8891（NODE 进程绑 127.0.0.1——宿主 LAN  │
+│    不可直连，访问一律经 ssh 隧道）                  │
+│    user ikb (1001)；no privileged；2g 内存/2 CPU   │
+│    restart=unless-stopped；--network host          │
+└────────────┬───────────────────────────────────┘
+             │ 127.0.0.1 直连（host network）
+   ragcore:8900/8901 · ES:19200 · ikb-pg:15432 · ikb-app:8890(auth-off)
+   （全部在役资产原样；8890 演示实例=回滚锚点，未动）
+```
+
+- **host network 取舍**：ragcore/ikb-pg 全在宿主环回上；host network 让容器
+  内 `RAG_CORE_BASE_URL=http://127.0.0.1:8900`、`DATABASE_URL=…15432` 与
+  在役 8890 同口径直连，无任何桥接/端口翻译层。边界代价=容器内进程与宿主
+  共享网络命名空间（见 §6 隔离边界）。
+- 8891 绑 127.0.0.1：对其他租户最小暴露面；浏览器访问走
+  `ssh -N -L 8891:127.0.0.1:8891 ikb152-ikbapp`。
+
+## 2. 构建（宿主机零 repo 残留）
+
+- relay bundle（sha16 `45E90A573CE8C28A`，`ac01e3c..4173c21` 共 5 commits）
+  上箱收件至 `~/ikb-transfer/git-relay/repo`（`relay/m11a` 快进）。
+- 构建**不经 152 npm registry**：合规本地构建产物直供——
+  `NITRO_PRESET=node-server node node_modules/vite/bin/vite.js build`
+  （vite 直调，绕过 `npm run build` 尾部连跑的 db:migrate；`VITE_AUTH_ENABLED`
+  未设 → auth-on 内联）。产物 sha16 `7F68DC096056D7A2`
+  （ikb-app-authb-build-20261201.tar.gz）。
+- build context：`/data/ikb/app/ikb-app-ctc`（Dockerfile + 构建包 +
+  mig-scripts + migrations + 最小 pg 树 node_modules[14 包] + sshd conf +
+  authorized_keys）；整包 sha16 `C756F80B71F7392C`。
+- 镜像 `ikb-app-b:20261201.2`（base：`docker.xuanyuan.run/library/node:24-bookworm-slim`
+  ——镜像源实测可达；apt 装 openssh-server；`useradd -p '*' ikb` 解锁账户
+  供公钥登录）。
+- entrypoint：`sshd` + `exec env PORT/HOST node server/index.mjs`；
+  **迁移不在 entrypoint**——单独受控执行（§3）。
+
+## 3. 受控迁移（验收线全过）
+
+- 容器内：`docker exec ikb-app-b node /srv/mig/scripts/migrate.mjs`
+- 前后 `\dt` 差分：9 张 `ikb_*` 血缘表 → **14 表**
+  （恰好多出 better-auth `account/session/user/verification` + `_migrations`
+  记账表；无任何删除）。
+- 幂等复验：重跑输出 `up to date`（基础键=basename 记账）。
+- `_migrations` 表由此首次落地于 ikb-pg。
+
+## 4. 运行时 env（`/data/ikb/secrets/ikb_app_b.env`，root:600）
+
+由装配器（`assemble-env-b.py`，幂等、永不回显值）从在役 `ikb_app.env` 派生：
+
+- **继承**：RAG_CORE_INTERNAL_TOKEN / RAG_CORE_HMAC_SECRET /
+  INTERNAL_LLM_API_KEY / IKB_MODEL_BASE_URL / IKB_EMBED_MODELS /
+  IKB_CHAT_* / IKB_RAG_SCOPE_KB_IDS / RAG_CORE_BASE_URL / IKB_RERANK_*
+- **覆盖/新增**：`PORT=8891`、`HOST=127.0.0.1`（绑环回）、
+  `DATABASE_URL`（由 ikb_pg.env 的 IKB_PG_* 拼装、密码 URL 编码）、
+  `BETTER_AUTH_SECRET`（openssl 取随机 hex32，装配器幂等重启保鲜）、
+  `BETTER_AUTH_URL=http://localhost:8891`
+- **显式剔除**：`VITE_AUTH_ENABLED`（在役 auth-off env 对运行时开关
+  `gate-identity.server.ts` 有实读——B 容器构建产物已是 auth-on，绝不能
+  继承 `false`；这是 env 装配里唯一的语义性雷区）。
+
+## 5. 验收记录（真实浏览器 + 真实服务）
+
+- 通道：`ssh -N -L 8891:127.0.0.1:8891 ikb152-ikbapp`（专用容器通道）。
+- E2E：`artifacts/m12-auth-e2e.mjs`（`IKB_APP_BASE=http://localhost:8891`）
+  **16 检查全 PASS**：SignInGate 守卫、/login 表单、无联邦假按钮、
+  sign-up 落库、get-session 同源回读、负例三件（清 cookie 守卫、错密码
+  诚实失败 `Invalid email or password`、登出 null）、重登、RBAC 分槽
+  五件（新账号默认普通用户、头像真名、切角色仅本账号、第二账号独立、
+  回访恢复）。
+- 数据面：post-E2E ikb-pg `user=2 / session=2 / account=2`（真实行计数）。
+- 迁移幂等 + 容器restart 自愈（GET /、GET /login、sshd 2289 全部回归）。
+- 在役兄弟无扰动：ragcore@8900/8901、ikb-app.service(8890) 持续 active。
+
+## 6. 诚实边界：容器隔离了什么、没隔离什么
+
+| 隔离了 ✅ | 未隔离 ⚠️ |
+|---|---|
+| 文件系统事故半径=容器内（/dev/null 类故障不再波及宿主） | Docker daemon 与宿主内核共享（daemon 故障波及所有容器，平台固有） |
+| 容器内"root"（装包/脚本）≠ 宿主 root | host network=网络命名空间共享（绑定端口宿主可见） |
+| 起停/删除=宿主零残留（repo 不散落宿主） | 与在役服务的交互仍真实发生（只读调用；ikb-pg 只含已授权的 better-auth 迁移） |
+| `__Host-` cookie 硬约束（Secure）；LAN http 直连拿不下 cookie | 访问路径=ssh 隧道/未来 TLS；在役 8890 的 LAN http 形态不在本轮改动范围 |
+
+## 7. 运维速查
+
+```
+容器状态     sudo docker ps --filter name=ikb-app-b
+日志常见面   sudo docker logs ikb-app-b --tail 50
+重启         sudo docker restart ikb-app-b           # unless-stopped 自愈
+迁移（幂等） sudo docker exec ikb-app-b node /srv/mig/scripts/migrate.mjs
+表清单       docker exec -e PGPASSWORD=… ikb-pg psql… -c '\dt'
+容器频道     ssh ikb152-ikbapp                        # 根目录 /srv/ikb-app, /srv/mig
+重建镜像     上下文=/data/ikb/app/ikb-app-ctc → docker build -t ikb-app-b:<tag> …
+回滚         docker rm -f ikb-app-b（8890 演示实例未动，说话即回原态）
+             ikb-pg 的 better-auth 表回退须单独立项（无带迁移的回滚脚本，
+             不在无授权下自动做）
+```
+
+## 8. 事故与教训（本轮全部当场修复）
+
+- Dockerfile `COPY dir/` 语义坑：内容拷贝导致的 `node_modules/node_modules`
+  嵌套——迁移器 `pg` 解析失败（被 fail-closed 接住，表清单零变化）。
+- `Subsystem sftp` 重复定义 → sshd fatal 不起（sftp-server 已由基础镜像
+  sshd_config 提供，drop-in 不得重复）。
+- `useradd` 默认 shadow 锁 → sshd 拒登录（`User ikb not allowed because
+  account is locked`）——`usermod -p '*'` 解锁，Dockerfile 已固化
+  `useradd -p '*'`。
+- sudo timestamp 在非交互 ssh 会话不可依赖 → 会话脚本一律每次供密码
+  （管道式 `printf | sudo -S`），严守"每次都自含、零缓存假设"。
+- 本会话纪律维持：全脚本零设备节点重定向。
+
+## 9. 指纹索引
+
+| 产物 | sha16 |
+|---|---|
+| relay bundle ac01e3c..4173c21 | `45E90A573CE8C28A` |
+| authb 构建包 tar | `7F68DC096056D7A2` |
+| build context 整包 | `C756F80B71F7392C` |
+| 镜像 ikb-app-b:20261201.2 image id | `30f09dbc664dc3e1` |
+| migrations/0001_auth.sql | `A0AB30D42414`（sha12） |
+| 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
