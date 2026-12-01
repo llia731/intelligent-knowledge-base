@@ -77,10 +77,13 @@ ikb-pg 已含真实账号数据（better-auth 4 表 + 9 张 `ikb_*` 血缘表）
   容器内**真实检索烟雾**：容器→ragcore 8900→ES，http 200 / 3 hits /
   top-1 15.8204 / 100ms / `rev_bimgis-zhidu-2026-11_i3`（ именно 在役索引）；
   16 项浏览器 E2E 在 `.5` 镜像上回归全 PASS。
-- **诚实边界**：①管理员授权操作 v1=受控 SQL（业主报邮箱→锚定；改授权=
-  按需执行），管理页面是后续工作包；②`ikb_kb_registry` 的 title 暂=kb id
-  占位（真实名待管理页）；③个人中心的 demo 角色切换仍是本地演示数据
-  （界面已标注），真实角色由 `getMyRbac` 服务端返回、已具备读取接口。
+- **诚实边界**：①管理员授权操作 v1=受控 SQL（已完成首例：业主注册账号
+  `liaoluoheng-shixi@schdri.com` 已于 2026-12-01 锚定为 system_admin——
+  INSERT 0 1 实证、`ikb_user_role` 全表恰 1 行 system_admin、密码零过手；
+  后续改授权仍走受控 SQL），管理页面是后续工作包；②`ikb_kb_registry` 的
+  title 暂=kb id 占位（真实名待管理页）；③个人中心的 demo 角色切换仍是
+  本地演示数据（界面已标注），真实角色由 `getMyRbac` 服务端返回、已具备
+  读取接口。
 
 ### 4c. TLS 入口（ikb-tls，2026-12-01 当日追加，多用户真实访问路径）
 
