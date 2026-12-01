@@ -1351,3 +1351,21 @@ sudo 口令曾被硬编码进维护脚本正文——本轮按密钥边界最小
 本轮之前的历史轮散件中该口令曾以明文存在于上述路径——均未被 Git 跟踪
 （`git ls-files` 验证）；本轮起的会话脚本统一改为 stdin 预缓存供口令，
 脚本正文零口令。Rails：不改变任何认证/权限语义，纯文件卫生。
+
+**152 环境清扫（同日续，业主指示"整理清洁打扫 152 环境"）**：先只读全量
+盘点后分级执行，预检锚点存在才动手；全程再次零设备节点重定向（中间自查
+发现一次 `>/dev/null` 误用即废弃重写）。删除（均为已验证冗余/残件）：
+失败运行残件 `dense-cache-backfill-bak-20261130T171901`（17M，有效锚点
+171929 保留在案）、空 `m10_*_work` 目录、被后续轮次取代的 m10_1 代码备份、
+`/tmp` 竞态测试期日志与 stage 源码副本（8902/8903 测试实例无存活监听）、
+历轮健康快照 json、node24 安装包、home 杂件、"初始交付 bundle"
+`ikb-bundle-cea2c91.bundle`（**932MB**——删前验证 relay clone 确含
+`cea2c91` 对象，本地 Windows 仓库亦持同一历史，三重冗余）；迁移（非删除）：
+`/tmp/ikb-output.tar.gz`（auth-off 在役构建包=回滚锚点，/tmp 重启即失）
+→ `/data/ikb/app/ikb-app-authoff-build-20261130.tar.gz`。**明确保留**：
+171929 缓存备份、`maintenance-dense-backfill-20261130`、dyn-ledger×2、
+telemetry×2、`/data/ikb/app/eval/` 在役资产、`git-relay` 与
+`ikb-transfer` 工作脚本、两个 drop-in 及其 `.bak`。终态复扫 `/tmp` 我方
+残件 0、ragcore@8900/8901 active、health 端点 fail-closed 鉴权正常。教训
+在案：sudo 全局执行时 `~` 展开为 `/root`——脚本须用户态跑用户文件、
+sudo 仅限 root 属主项且一律绝对路径。
