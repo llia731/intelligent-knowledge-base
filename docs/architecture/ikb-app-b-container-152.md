@@ -27,11 +27,10 @@
   内 `RAG_CORE_BASE_URL=http://127.0.0.1:8900`、`DATABASE_URL=…15432` 与
   在役 8890 同口径直连，无任何桥接/端口翻译层。边界代价=容器内进程与宿主
   共享网络命名空间（见 §6 隔离边界）。
-- 8891 绑 127.0.0.1：对其他租户最小暴露面；多用户真实访问走 TLS 入口（§4b）。
+- 8891 绑 127.0.0.1：对其他租户最小暴露面；多用户真实访问走 TLS 入口（§4c）。
 - 8891 的 `__Host-` cookie 要求安全上下文——LAN http 直连拿不下登录 cookie。
 
 ### 4a. ikb-pg 备份底线（2026-12-01 当日追加，业主拍板"先备份后权限"）
-
 ikb-pg 已含真实账号数据（better-auth 4 表 + 9 张 `ikb_*` 血缘表），补齐首个
 备份防线：
 
@@ -51,7 +50,40 @@ ikb-pg 已含真实账号数据（better-auth 4 表 + 9 张 `ikb_*` 血缘表）
   亦可重算——重建成本已记录，无需等同备份）。备份失败留给 owner 主动
   查 journal（尚未接告警通道，152 无内网 SMTP）。
 
-### 4b. TLS 入口（ikb-tls，2026-12-01 当日追加，多用户真实访问路径）
+### 4b. 真权限系统核心上线（migrations/0002，2026-12-01 业主授权实施）
+
+业主三项拍板：首个 system_admin=业主注册邮箱（锚定待业主注册后执行）、
+粒度=**按角色授权知识库**、先备份（§4a）后权限。已上线（镜像
+`ikb-app-b:20261201.5`）：
+
+- **迁移**：`migrations/0002_rbac.sql`（只建结构+角色目录三行：system_admin/
+  content_reviewer/civilian_user）——`_migrations` 台账 `0001+0002`，
+  `\dt` 14→18（恰尔多出 ikb_role/ikb_user_role/ikb_kb_registry/ikb_role_kb，
+  9 张血缘表原封）。
+- **受控初始化**（容器内 `rbac-init.mjs`，幂等）：注册在役 env 允许列表 KB
+  （= `kb_seed`，与 ES/dense 在役索引一致）进 `ikb_kb_registry`；为
+  civilian_user/content_reviewer 各授该 KB（**行为保持快照**：今天任何
+  登录用户可检索的，就是这两行授权；现在变成了显式可审计可撤销的授权行）。
+  system_admin 锚定待业主把注册邮箱报来后单独执行（0 行=诚实待定状态，
+  init 输出如实打印）。
+- **服务端裁决**（不再有"换装系统"当真门禁用）：检索/问答/写入三处按
+  `authMiddleware` 的 userId 实时读权限（20s 有界缓存）；scope 签发点
+  `buildSignedScope({kbIds})` 收窄=角色授权 ∩ 部署允许列表（部署允许列表
+  仍是信任边界，授权行不能反向张开它）；**零授权=拒绝**（fail-closed，
+  无静默回退）；**写入语义收紧**：commit 仅 content_reviewer/system_admin
+  （普通用户=检索/浏览——原型矩阵口径，诚实记录为行为变化）。
+- **验证**：loader 单测 7/7（DI 缝）、client 收窄+零授权拒绝单测、mjs
+  腿回到基线 196/198（2 例已知 Windows symlink 历案）、tsc/eslint 干净；
+  容器内**真实检索烟雾**：容器→ragcore 8900→ES，http 200 / 3 hits /
+  top-1 15.8204 / 100ms / `rev_bimgis-zhidu-2026-11_i3`（ именно 在役索引）；
+  16 项浏览器 E2E 在 `.5` 镜像上回归全 PASS。
+- **诚实边界**：①管理员授权操作 v1=受控 SQL（业主报邮箱→锚定；改授权=
+  按需执行），管理页面是后续工作包；②`ikb_kb_registry` 的 title 暂=kb id
+  占位（真实名待管理页）；③个人中心的 demo 角色切换仍是本地演示数据
+  （界面已标注），真实角色由 `getMyRbac` 服务端返回、已具备读取接口。
+
+### 4c. TLS 入口（ikb-tls，2026-12-01 当日追加，多用户真实访问路径）
+
 
 ```
 浏览器 → https://10.150.150.152:9443 → [容器 ikb-tls nginx:alpine] → http://127.0.0.1:8891
@@ -179,6 +211,6 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | relay bundle ac01e3c..c51c896（7 commits） | `F32152F69FCA541A` |
 | authb 构建包 tar | `7F68DC096056D7A2` |
 | build context 整包 | `C756F80B71F7392C` |
-| 镜像 ikb-app-b:20261201.3（现役，`useradd -p '*'` 固化；.2 为中途版） | `fb11979aa8947d7f` |
+| 镜像 ikb-app-b:20261201.3（已由 .4/.5 替进——`.5`=现役，RBAC 版：构建包 sha16 `FF507009FA13C672`，image id `5de6fe84e075cc06`） | `fb11979aa8947d7f`（.3 层史） |
 | migrations/0001_auth.sql | `A0AB30D42414`（sha12） |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
