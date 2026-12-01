@@ -7,9 +7,15 @@ import { RealAccountsPanel } from "@/components/admin/real-rbac-panels";
 import "./users-visual.css";
 export const Route = createFileRoute("/_app/admin/users")({
   component: () => (
-    <NeedPerm perm="用户管理">
-      <UsersPage />
-    </NeedPerm>
+    <>
+      <NeedPerm perm="用户管理">
+        <UsersPage />
+      </NeedPerm>
+      {/* Real panel sits OUTSIDE the demo permission gate: the server-side
+          verdict (ikb_user_role) — including its honest refusal for demo-role
+          gaps — is authoritative and must be visible to every signed-in user. */}
+      <RealAccountsPanel />
+    </>
   ),
 });
 function statusOf(user: { enabled: boolean; lastLogin: string }) {
@@ -278,7 +284,6 @@ function UsersPage() {
           </Dialog.Portal>
         </Dialog.Root>
       </div>
-      <RealAccountsPanel />
     </Dialog.Root>
   );
 }

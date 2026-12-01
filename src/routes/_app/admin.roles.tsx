@@ -8,9 +8,16 @@ import "./roles-visual.css";
 
 export const Route = createFileRoute("/_app/admin/roles")({
   component: () => (
-    <NeedPerm perm="角色权限">
-      <RolesPage />
-    </NeedPerm>
+    <>
+      <NeedPerm perm="角色权限">
+        <RolesPage />
+      </NeedPerm>
+      {/* Real grant manager sits OUTSIDE the demo permission gate: the
+          server-side verdict (ikb_role_kb / ikb_audit_log) — including its
+          honest refusal for demo-role gaps — is authoritative and must be
+          visible to every signed-in user. */}
+      <RealKbGrantsPanel />
+    </>
   ),
 });
 
@@ -196,7 +203,6 @@ function RolesPage() {
         数据范围说明来自原型，当前检索只执行知识库 ACL
         和「受限知识」权限；未接入部门、个人或租户服务端鉴权。新增/编辑/删除/导出勾选仅为本页草稿，不是可执行授权。
       </p>
-      <RealKbGrantsPanel />
     </div>
   );
 }

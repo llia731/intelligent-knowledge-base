@@ -41,7 +41,7 @@ const ROLE_SQL =
   'where ur."userId" = $1 order by ur."roleCode"';
 
 const KB_SQL_TEMPLATE = (placeholders: string) =>
-  "select distinct rk.kb_id as id, reg.title as title " +
+  'select distinct rk."kbId" as id, reg."title" as title ' +
   'from ikb_role_kb rk join ikb_kb_registry reg on reg."kbId" = rk."kbId" ' +
   "where reg.\"enabled\" = true and rk.\"roleCode\" in (" +
   placeholders +
@@ -99,16 +99,25 @@ export function createRbacLoader(query: RbacQuery) {
 }
 
 let singleton: ReturnType<typeof createRbacLoader> | null = null;
+let poolSingleton: import("pg").Pool | null = null;
 
-/** The production loader (DATABASE_URL + pg Pool), created lazily. */
-export async function userRbac(userId: string): Promise<UserRbac> {
-  if (!singleton) {
+/** Shared DATABASE_URL pool (RBAC loader + admin functions); created lazily. */
+export async function rbacPool(): Promise<import("pg").Pool> {
+  if (!poolSingleton) {
     const { Pool } = await import("pg");
     const url = env("DATABASE_URL");
     if (!url) {
       throw new Error("RBAC 没有数据库连接（DATABASE_URL 未配置）");
     }
-    const pool = new Pool({ connectionString: url, max: 2 });
+    poolSingleton = new Pool({ connectionString: url, max: 2 });
+  }
+  return poolSingleton;
+}
+
+/** The production loader (DATABASE_URL + pg Pool), created lazily. */
+export async function userRbac(userId: string): Promise<UserRbac> {
+  if (!singleton) {
+    const pool = await rbacPool();
     const query: RbacQuery = (sql, params) => pool.query(sql, params);
     singleton = createRbacLoader(query);
   }

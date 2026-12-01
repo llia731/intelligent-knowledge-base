@@ -52,9 +52,19 @@ ikb-pg 已含真实账号数据（better-auth 4 表 + 9 张 `ikb_*` 血缘表）
 
 ### 4b. 真权限系统核心上线（migrations/0002，2026-12-01 业主授权实施）
 
-业主三项拍板：首个 system_admin=业主注册邮箱（锚定待业主注册后执行）、
-粒度=**按角色授权知识库**、先备份（§4a）后权限。已上线（镜像
-`ikb-app-b:20261201.5`）：
+业主三项拍板：首个 system_admin=业主注册邮箱、粒度=**按角色授权知识库**、
+先备份（§4a）后权限。**真正在役=镜像 `ikb-app-b:20261201.9`**（构建包
+`2121DBA100CBD01A`，image id `0a1e35097e81a339`）：
+
+> **失实修正（诚实纪律）**：`.4/.5/.6` 三轮容器在役期间，构建上下文中新旧
+> 两个构建包并存，而 Dockerfile COPY 的是**旧包名**
+> `ikb-app-authb-build-20261201.tar.gz`（09:36, 1532213B）——此前
+> "RBAC 已在 .5 上线" 的记录**无效**：那三轮跑的一直是 RBAC 之前的旧
+> .output（迁移/初始化倒是真落库了，因为走的是 mig-scripts 分离目录）。
+> 2026-12-01 上午在真实浏览器 E2E 中暴露（个人中心无真实角色栏→逐层取证
+> →容器内 grep 无 UI 字符串→上下文双包实锤）。RBAC 作为在役能力的起点
+> 以 `.9` 为准；此前引用 `.5`（及 `.6`、崩溃循环的 `.7` 首发版）的验证
+> 只覆盖旧构建行为，检索链烟雾则与 RBAC 无关、依然成立。
 
 - **迁移**：`migrations/0002_rbac.sql`（只建结构+角色目录三行：system_admin/
   content_reviewer/civilian_user）——`_migrations` 台账 `0001+0002`，
@@ -62,28 +72,44 @@ ikb-pg 已含真实账号数据（better-auth 4 表 + 9 张 `ikb_*` 血缘表）
   9 张血缘表原封）。
 - **受控初始化**（容器内 `rbac-init.mjs`，幂等）：注册在役 env 允许列表 KB
   （= `kb_seed`，与 ES/dense 在役索引一致）进 `ikb_kb_registry`；为
-  civilian_user/content_reviewer 各授该 KB（**行为保持快照**：今天任何
-  登录用户可检索的，就是这两行授权；现在变成了显式可审计可撤销的授权行）。
-  system_admin 锚定待业主把注册邮箱报来后单独执行（0 行=诚实待定状态，
-  init 输出如实打印）。
-- **服务端裁决**（不再有"换装系统"当真门禁用）：检索/问答/写入三处按
-  `authMiddleware` 的 userId 实时读权限（20s 有界缓存）；scope 签发点
-  `buildSignedScope({kbIds})` 收窄=角色授权 ∩ 部署允许列表（部署允许列表
-  仍是信任边界，授权行不能反向张开它）；**零授权=拒绝**（fail-closed，
-  无静默回退）；**写入语义收紧**：commit 仅 content_reviewer/system_admin
-  （普通用户=检索/浏览——原型矩阵口径，诚实记录为行为变化）。
-- **验证**：loader 单测 7/7（DI 缝）、client 收窄+零授权拒绝单测、mjs
-  腿回到基线 196/198（2 例已知 Windows symlink 历案）、tsc/eslint 干净；
-  容器内**真实检索烟雾**：容器→ragcore 8900→ES，http 200 / 3 hits /
-  top-1 15.8204 / 100ms / `rev_bimgis-zhidu-2026-11_i3`（ именно 在役索引）；
-  16 项浏览器 E2E 在 `.5` 镜像上回归全 PASS。
-- **诚实边界**：①管理员授权操作 v1=受控 SQL（已完成首例：业主注册账号
-  `liaoluoheng-shixi@schdri.com` 已于 2026-12-01 锚定为 system_admin——
-  INSERT 0 1 实证、`ikb_user_role` 全表恰 1 行 system_admin、密码零过手；
-  后续改授权仍走受控 SQL），管理页面是后续工作包；②`ikb_kb_registry` 的
-  title 暂=kb id 占位（真实名待管理页）；③个人中心的 demo 角色切换仍是
-  本地演示数据（界面已标注），真实角色由 `getMyRbac` 服务端返回、已具备
-  读取接口。
+  civilian_user/content_reviewer 各授该 KB（**行为保持快照**……现在变成了
+  显式可审计可撤销的授权行）。**system_admin 锚定已完成**：业主注册账号
+  `liaoluoheng-shixi@schdri.com`（受控 SQL 幂等插入，INSERT 0 1 实证，
+  全表恰 1 行 system_admin 且归属业主，密码零过手）。
+- **服务端裁决**：检索/问答/写入三处按 `authMiddleware` 的 userId 实时读
+  权限（20s 有界缓存）；scope 签发点收窄=角色授权 ∩ 部署允许列表（部署
+  允许列表仍是信任边界，授权行不能反向张开它）；**零授权=拒绝**
+  （fail-closed，无静默回退）；**写入语义收紧**：commit 仅
+  content_reviewer/system_admin。
+- **真实界面（包B收尾）**：①个人中心新增"真实角色"栏——服务端
+  `getMyRbac` 返回的角色+已授予知识库（auth-off 环境诚实不渲染）；演示
+  角色切换保留并保持"仅本机演示"标注；真实 system_admin 账号若未手动选过
+  演示视角，默认视角升为系统管理员（手动选择始终优先）。②角色权限页新增
+  "真实授权"面板（在演示权限门之外挂载——服务端裁决对每个登录者可见，
+  非管理员看到的是诚实的服务端拒绝文案）：勾选即真实写 `ikb_role_kb` 并记
+  `ikb_audit_log`。③用户管理页新增"真实账号"面板：better-auth 库真实
+  账号+授予/回收角色（密码永不经由界面）。
+- **验证**：loader 单测 7/7（DI 缝）、tsc/eslint 干净；RBAC 浏览器 E2E
+  （`artifacts/m12-rbac-e2e.mjs`，走 `https://…:9443` 真机）5/5：
+  scratch 管理员真实角色栏/真实账号面板（业主邮箱可见）/角色页真实授权
+  面板（登记表 kb_seed 可见）/非管理员真实角色栏（普通用户+kb_seed）/
+  非管理员诚实服务端拒绝；**真实授权写路径**探针（可逆：回收→再授予）
+  两侧 PASS 且 `ikb_audit_log` 出现 revoke_kb/grant_kb 行、终态回到受控
+  初始化快照；16 项认证 E2E 在 `.9` 上回归全 PASS；容器内真实检索烟雾
+  http 200 / 3 hits / top-1 15.8204 / `rev_bimgis-…-i3`。
+- **事故与教训（2026-12-01，已在 §8 详记）**：①构建包 tar 必须保持
+  `-C .output .` 扁平布局（entrypoint 按 `/srv/ikb-app/server/index.mjs`
+  取入口），嵌套包让首个 `.7` 崩溃循环；②上下文里同名并存的两代构建包
+  会让 Dockerfile COPY 到旧包——新构建包要么换名+改 Dockerfile，要么直接
+  删旧包，别让两层"都存在"。
+- **服务终态（复核 2026-12-01）**：`ikb_user_role` 恰 1 行 system_admin
+  （=业主）；`ikb_role_kb`：civilian_user=1、content_reviewer=1；
+  `ikb_kb_registry`=kb_seed；RBAC E2E 的 scratch 管理员授予以受控回收收尾
+  （生产只有业主一位管理员）；`ikb_audit_log` 本次写入 9 行真实授权操作。
+- **诚实边界**：①`ikb_kb_registry` title 暂=kb id 占位（真实名待管理页）；
+  ②个人中心演示角色切换仍是本地演示数据（界面已标注；真实裁决不因演示
+  切换改变）；③RBAC E2E 产生的测试账号（*ikbtest.local）按既有惯例留在
+  better-auth 用户表，不用于任何真实授权。
 
 ### 4c. TLS 入口（ikb-tls，2026-12-01 当日追加，多用户真实访问路径）
 
@@ -206,6 +232,15 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 - sudo timestamp 在非交互 ssh 会话不可依赖 → 会话脚本一律每次供密码
   （管道式 `printf | sudo -S`），严守"每次都自含、零缓存假设"。
 - 本会话纪律维持：全脚本零设备节点重定向。
+- **（2026-12-01 RBAC 轮）构建包双包并存 + COPY 旧包名**：上下文中
+  `.tar.gz` 新旧两包并存，Dockerfile 仍 COPY 旧名 → `.4/.5/.6` 三轮镜像
+  实际在役旧 .output，"RBAC 上线"失实（浏览器 E2E 暴露→容器 grep→上下文
+  实锤）。修法：Dockerfile 改 COPY `-rbac` 包名 + 删除上下文中旧包。
+  教训：同名覆盖/换名引用必须单选其一，两层"都存在"=必然拿错。
+- **（同轮首版 `.7`）构建包 tar 布局**：entrypoint 依
+  `/srv/ikb-app/server/index.mjs` 取入口，历史包是 `-C .output .` 扁平
+  布局；轮换时打成 `.output/` 嵌套布局 → 容器崩溃循环。修法：保持扁平。
+  教训：轮换产物前先核对 entrypoint 的取件路径，别推断。
 
 ## 9. 指纹索引
 
@@ -214,6 +249,6 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | relay bundle ac01e3c..c51c896（7 commits） | `F32152F69FCA541A` |
 | authb 构建包 tar | `7F68DC096056D7A2` |
 | build context 整包 | `C756F80B71F7392C` |
-| 镜像 ikb-app-b:20261201.3（已由 .4/.5 替进——`.5`=现役，RBAC 版：构建包 sha16 `FF507009FA13C672`，image id `5de6fe84e075cc06`） | `fb11979aa8947d7f`（.3 层史） |
+| 镜像 ikb-app-b:20261201.9（**现役**，RBAC 版终态：构建包 sha16 `2121DBA100CBD01A`，image id `0a1e35097e81a339`；`.3` 层史 `fb11979aa8947d7f`；`.4/.5/.6`=旧 .output 在役轮（失实已修正）、`.7` 首发=崩溃循环、`.7` 重发/`.8`=列名修复过渡轮） | — |
 | migrations/0001_auth.sql | `A0AB30D42414`（sha12） |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
