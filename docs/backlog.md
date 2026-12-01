@@ -9,18 +9,26 @@
       `3E77AFF6CABB1560` 留痕零采信；正式轮 LEG3R `A9DA9107DEAB93C6` 双份同哈希）
 - [x] 评估报告补 §4/§5 数字 + 运维文档 §10c + 指纹索引（2026-12-01 完成；
       主裁全覆盖 0 解析失败，GLM 交叉裁 146 次解析失败如实定性不补评）
-- [ ] 阶段 commit（同期并入：README 状态句修正、产品主旨/治理条款、工具化演进记录、
-      用例集设计稿、运维文档追记）+ relay 推送
-- [ ] relay 推送成功后启动 PR（决策 5；正文稿已备）
-- [ ] 抽查表 20 条交付业主（表内无裁判分；裁判分映射事后对齐）
+- [x] 阶段 commit（7 文件：README 状态句、产品主旨/治理条款、工具化演进记录、
+      用例集设计稿、PO 台账、运维文档、正式报告）+ relay 推送（2026-12-01，
+      commit `f3a5abc`，push `4672543..f3a5abc` 快进成功）
+- [x] relay 推送成功后启动 PR（2026-12-01 完成：
+      **[#19](https://github.com/llia731/intelligent-knowledge-base/pull/19)**，
+      正文含全部验证凭据与诚实边界）
+- [x] 抽查表 20 条交付业主（表内无裁判分实证=数值泄漏 0；文件
+      `artifacts/eval/PCEVAL-LEG4-20261201T150750Z-worksheet.md` sha16
+      `68B08BAE5DB753CA`，152 源区可取）
 
 ## B. 业主侧动作（依赖 A 完成或由你决定时点）
 
 - [ ] 20 条独立打分回传（评分口径与裁判一致；不受裁判分影响）——**(业主)**
 - [ ] 安排 codex 独立评审本阶段报告与原始判定件——**(业主)**
 - [ ] （可选）外部 GLM 裁判腿：若要，自行将 key 放 152 root:600 env，我经手锁零回显——**(业主授权后)**
-- [ ] （建议）内网网关 key 轮换评估：本阶段该 key 曾进会话，建议择期换新并只更新
-      `/data/ikb/secrets/ikb_llm.env`——**(业主)**
+- [ ] （**必做**）内网网关 key 与 GitHub PAT 轮换：2026-12-01 会话内网关 key 与
+      GitHub token 各有一次明文出现（key=业主粘贴；token=API 报错 repr 一次性带出，
+      已零复述、输出已污染不可回滚）——两者均建议尽快轮换：网关 key 只更新
+      `/data/ikb/secrets/ikb_llm.env`；token 更新 `/data/ikb/secrets/gh_push.env`
+      并顺手为值去 `\r`——**(业主)**
 - [ ] 预拍板：工具化评测阈值（L1/L2 路由正确率 ≥95% 灰度；L3 误答零容忍）——
       设计稿 `docs/architecture/tool-routing-eval-case-design.md` 等候批示——**(业主)**
 
