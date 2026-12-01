@@ -27,8 +27,32 @@
   内 `RAG_CORE_BASE_URL=http://127.0.0.1:8900`、`DATABASE_URL=…15432` 与
   在役 8890 同口径直连，无任何桥接/端口翻译层。边界代价=容器内进程与宿主
   共享网络命名空间（见 §6 隔离边界）。
-- 8891 绑 127.0.0.1：对其他租户最小暴露面；浏览器访问走
-  `ssh -N -L 8891:127.0.0.1:8891 ikb152-ikbapp`。
+- 8891 绑 127.0.0.1：对其他租户最小暴露面；多用户真实访问走 TLS 入口（§4b）。
+- 8891 的 `__Host-` cookie 要求安全上下文——LAN http 直连拿不下登录 cookie。
+
+### 4b. TLS 入口（ikb-tls，2026-12-01 当日追加，多用户真实访问路径）
+
+```
+浏览器 → https://10.150.150.152:9443 → [容器 ikb-tls nginx:alpine] → http://127.0.0.1:8891
+```
+
+- 容器 `ikb-tls`：`nginx:alpine`（宿主既有镜像，digest
+  `nginx@sha256:fb4658584bd9…`），`--network host`，128m，`unless-stopped`；
+  证书/conf 均为宿主只读挂载、零写回。
+- 证书：自签名 `CN=ikb-app-b.intranet`，SAN=`IP:10.150.150.152,DNS:localhost`
+  （152 无 FQDN，IP SAN 是诚实独一解）；3650 天；位于 root:600
+  `/data/ikb/secrets/tls/`。**诚实边界**：自签名=浏览器一次性"不安全"提示
+  （继续访问即可，连接是真 TLS）；换正式证书需域名+签发链，单独立项。
+- `BETTER_AUTH_URL` 已改指 `https://10.150.150.152:9443`（`ikb_app_b.env`
+  由专用改写器仅动该行、零回显；env 烘焙在容器创建时，故容器重建生效）。
+  trustedOrigins 随之锁定该单一 origin——**8911 隧道 localhost 路径因此
+  失效**（better-auth 对 credentialed POST 校验 Origin，这是预期收紧）。
+- 端口面：`9443=0.0.0.0`（多用户入口）、`8891` 仍 `127.0.0.1`（只有反代能
+  触达）、`2289=0.0.0.0`（专用密钥 sshd）。
+- **验收**：真实 Chromium E2E 16 检查经 `https://10.150.150.152:9443` 全
+  PASS（负例三件+RBAC 分槽五件含在内）；post-E2E ikb-pg `user=4/session=4`
+  真实行计数；`/api/auth/*` 同源会话经反代回来正常。E2E 脚本新增
+  `IKB_INSECURE_TLS=1` 开关（仅跳过自签名证书提醒页，不弱化任何检查断言）。
 
 ## 2. 构建（宿主机零 repo 残留）
 
@@ -98,6 +122,9 @@
 
 ```
 容器状态     sudo docker ps --filter name=ikb-app-b
+TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150.152:9443/login
+换证书       openssl 重签 → 替换 /data/ikb/secrets/tls/ → docker restart ikb-tls
+             （env 的 BETTER_AUTH_URL 若换 origin 需同步改写并重建容器）
 日志常见面   sudo docker logs ikb-app-b --tail 50
 重启         sudo docker restart ikb-app-b           # unless-stopped 自愈
 迁移（幂等） sudo docker exec ikb-app-b node /srv/mig/scripts/migrate.mjs
