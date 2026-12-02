@@ -129,6 +129,16 @@
 | `49ecff42b5269482` | human40-worksheet-20261202.html | 40 题人审工作台（本地零网络；内嵌 30 份被引文档全文；localStorage 草稿+JSON/MD 导出；Edge headless 渲染+交互冒烟 PASS；首版 persistSave 缺陷同日修复已披露） |
 | `43c3f0cc8522e84c` | human40-review-ingest.py | 回灌脚本（三道闸全实测：覆盖闸/TEST-FIXTURE 合成闸/差分核；dry-run 机制自测全过；--apply 写 golden-v1.1 human_* 层，真实回灌首执时验证） |
 
+## 5b. 外部核验包（`artifacts/audit/`，2026-12-02 业主指令新增）
+
+| sha256 前 16 | 文件 | 内容 |
+|---|---|---|
+| `32250b36b4d3c5c0` | （scripts 侧）`scripts/external-audit-pack-builder.py` | 核验包生成器（可复算；含出包泄漏门禁与清单录入） |
+| `0305baec3e0bc86b` | （audit 侧）`external-audit-pack-20261202.zip` | 外部 LLM 核验材料包（38 件 + 使命书 + manifest，215KB；解包三方比对 PASS） |
+
+排他说明：外部核验包不替代 40 题人审（外部 AI 复核 vs 人工语义层终审，互补不互替）；
+回灌流程按 findings 逐条实录比对，属 LEG4 口径的外部复核层。
+
 机器草稿基准：`artifacts/corpus/bimgis-zhidu-2026-11/queries/golden-v0.yaml`
 sha256 `f971d4be2d0bb649…`（原件未改动）；语料快照 `snapshot.json` sha256 `2bb7997b6eb6e3d9…`；
 89 份期望文档全部在快照内。
