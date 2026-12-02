@@ -105,6 +105,8 @@
 | `84ddd9060128146d` / `9cf298d6708f5835` / `d12851eb9917e27d` | M6HL2-STRUCT-…081123Z / M6HL3-LLMPILOT-…081411Z / M6HL3-LLMFULL-…081942Z | **M6H 图谱 L2 规则 / LLM 试点 / LLM 全量**（L2 span 溯源；全量 205 片 0 错、JSON 97.1%、关系 1290 条 span 溯源 94.4%，§17.2） |
 | `0a95a1b3e6d5076d` | M6H-GRAPH-20261127T082029Z.json | **三层合并图谱**（646 唯一边，层间印证 32；L3 边全部 needs_review） |
 | `1CAD59C3847E3CD7` | RUN-20261130T034131Z-a568ae86b4563863.json | **本地检索评测基线（M11 接线前置）**：固定快照演示语料 seed-2026-11（6 chunks，sha16 `75778a25`，数据性质如实"非生产数据"）；16 查询 recall@5/10=mrr@10=ndcg@10=1.0、p@5=0.2、fp@5_no_answer=0.0（演示语料全知全集，数字不作生产声称） |
+| `E293B54E8669DC88` / `CA241F6C76B8F73B` | RUN-20261202T100117Z / T100126Z（config_hash 与上行同 `a568ae86b4563863`） | **G3 口径修订后首轮实跑**（2026-12-02，commit `21953f5`）：fp@5_no_answer=1.0、no_answer_queries=1、no_answer_top5_occupancy=0.8——旧口径该字段恒 0（假零实锤），报告内含口径修订注记（历史报告该字段不可与新版直接比较）；其余指标与上基线同 |
+| `01f04aa86ccf31f2` | g2-citation-support-20261202/G2-CITE-SUPPORT-20261202.json（脚本 analyze.py `D521E9DA15B49D90`、摘要 SUMMARY.md `C9A1BFB1E67B7F05`） | **G2 机检原型（外审回灌 G2 收口，backlog §G）**：LEG2 832 行离线数值支撑 doc 级下界 + 三分型（文档ID/chunk后缀回声/真残差）+ 出处点名率。结论：真残差 GLM 42/17 行（支撑率 0.9964）、qwen 4/1 行（0.9993）——无大面积编造；GLM-5.3 呈现缺陷独立记（413/416 元话语泄漏 + 114 行 ID 回声）；两模型出处点名 0；18 行残差与 chunk 级支撑列为后续人工/在役项 |
 | — | tasks/m6h-l2-structure.py（sha `85e54dfacf04f1cc`） / m6h-combine-graph.py（sha `5ae95e82cdaa483f`） | L2 规则抽取 / 三层合并脚本（可复算） |
 | — | tasks/remote/m6h-l3-llm-extract.py（sha `38d171717bb52d3a`） / m6h-l3-full.py（sha `b1a1d1c08d22f747`） | L3 试点 / 全量抽取脚本（152 网关 chat，凭据 env 零打印） |
 | — | tasks/remote/m6f-qa-redblue-eval.py（sha `a9ebed4920c95ee7`） | 152 现场三臂评测脚本（8901 QA 端点，凭据经 env 零打印） |
