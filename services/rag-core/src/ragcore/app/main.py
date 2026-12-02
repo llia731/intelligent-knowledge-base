@@ -6,6 +6,10 @@ fail-closed 约定：
 - 语料快照缺失/校验失败 → 服务可启动，但健康 'degraded' 且检索 503 KB_NOT_READY。
 - dense/hybrid 依赖的后端未注册 → 503 EMBEDDING_UNAVAILABLE（retriable，如实）。
 - 生成网关（内网）配置缺失/不可达/模型交集为空 → 503 GENERATOR_UNAVAILABLE。
+- 生成并发预算（C1，opt-in IKB_GEN_MAX_CONCURRENCY=正整数）：满额 → 503
+  GENERATOR_BUSY（retriable=true，可稍后重试；快速如实拒绝，不排队不假等待）；
+  未配置 → 不限并发（行为与历史版本一致）。生成调用经线程池执行（事件循环在
+  长生成期间保持响应，health/检索不再被头阻塞）。
 - QA 重排腿（IKB_RERANK_ENABLED=1 opt-in）：候选池依赖腿缺失/重排网关异常 → 503
   RERANK_UNAVAILABLE（fail-closed，不退词法冒充开通）；默认关闭时 QA 行为与 M5 验收一致。
 - ingestion 任务面：mode=plan 纯计算（门禁+分块计划，不写索引/存储）；mode=commit 需
@@ -31,6 +35,7 @@ import numpy as np
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from ragcore.adapters.search.base import BackendUnsupported
 from ragcore.adapters.search.dense import InprocVectorBackend
@@ -39,6 +44,7 @@ from ragcore.adapters.search.inproc_bm25 import Bm25Config, InprocBM25Backend
 from ragcore.adapters.search.rrf_fusion import rrf_fuse_chunks
 from ragcore.eval import corpus as corpus_mod
 from ragcore.eval.telemetry import TELEMETRY_ENV, TelemetrySink, sha16
+from ragcore.generative.budget import GeneratorBusy, GenerationBudget
 from ragcore.generative.gateway_client import (
     QA_SYSTEM_PROMPT,
     EmbeddingClient,
@@ -87,8 +93,8 @@ DENSE_REBUILD_ENV = "IKB_DENSE_AUTO_REBUILD"    # dense 腿增量重建 opt-in�
 DYN_LEDGER_ENV = "RAG_CORE_DYN_LEDGER"          # 增量装订台账目录 opt-in（M10.1）
 
 ACTIVE_REVISION_PREFIX = "rev_"
-RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "KB_NOT_READY",
-             "RERANK_UNAVAILABLE"}
+RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "GENERATOR_BUSY",
+             "KB_NOT_READY", "RERANK_UNAVAILABLE"}
 RERANK_POOL_PER_LEG = 60                        # §14.2：候选池 = 词法腿60 ∪ dense腿60
 UNAUTHORIZED = 401
 FORBIDDEN = 403
@@ -144,6 +150,9 @@ def create_app(snapshot_path: Optional[Path] = None,
         "dyn": {"chunks": {}, "docs": {}},
         # IndexRevision 推进序号：0=快照基线修订；每次成功的索引写入递增
         "revision_seq": 0,
+        # 生成并发预算（C1，opt-in IKB_GEN_MAX_CONCURRENCY）：create_app 期捕获，
+        # 与重排/commit/rebuild 同"启动期开关"语义（改 env 需重启实例如实生效）
+        "gen_budget": GenerationBudget.from_env(),
         # 运行遥测（M10 工作包3）：IKB_EVAL_TELEMETRY=<目录> opt-in，best-effort
         "telemetry": TelemetrySink(os.environ.get(TELEMETRY_DIR_ENV)),
     }
@@ -494,6 +503,7 @@ def create_app(snapshot_path: Optional[Path] = None,
             strategies += ["dense", "hybrid"]
         es = state["es_backend"]
         tele = state["telemetry"]
+        bud = state["gen_budget"].status()
         notes = [*([state["load_error"]] if state["load_error"] else []),
                  *(["generator configured; live health未实测（不标称 up）"] if gen_status == "down" else []),
                  *([f"dense leg: {state['dense']['status']}（{state['dense']['reason']}）"]
@@ -535,7 +545,13 @@ def create_app(snapshot_path: Optional[Path] = None,
                  *([f"运行遥测: {tele.status}（{tele.describe()['base_dir']}；JSONL 按日滚动；"
                     f"query/scope 仅落哈希不落原文；在线数据不作质量声称）"]
                    if tele.status == "ready" else
-                   ([f"运行遥测: error（{tele.reason}）"] if tele.status == "error" else []))]
+                    ([f"运行遥测: error（{tele.reason}）"] if tele.status == "error" else [])),
+                  *([f"生成并发预算: max={bud['max']}（opt-in IKB_GEN_MAX_CONCURRENCY；"
+                     f"实例级闸只限生成 chat；满额=快速 503 GENERATOR_BUSY 可重试；"
+                     f"active={bud['active']} rejected_total={bud['rejected_total']}）"]
+                    if bud["enabled"] else
+                    ([f"生成并发预算: error（{bud['error']}）——当前不限并发（如实）"]
+                     if bud["error"] else []))]
         body = HealthResponse(
             status="degraded" if (snap is None or state["load_error"]) else "ok",
             corpus_snapshot=(snap.corpus_version if snap else "none"),
@@ -807,7 +823,16 @@ def create_app(snapshot_path: Optional[Path] = None,
         prompt = build_evidence_prompt(payload.query, evidence)
         g_start = time.perf_counter()
         try:
-            reply = gw_client.chat(chosen_model, QA_SYSTEM_PROMPT, prompt)
+            # C1：生成调用经线程池执行（事件循环保持响应），并发预算包裹（opt-in）
+            with state["gen_budget"].slot():
+                reply = await run_in_threadpool(
+                    gw_client.chat, chosen_model, QA_SYSTEM_PROMPT, prompt)
+        except GeneratorBusy as exc:
+            return _error(
+                UNAVAILABLE, "GENERATOR_BUSY",
+                f"生成并发已达预算上限（快速如实拒绝，不排队；可稍后重试）：{exc}",
+                detail={"model_id": chosen_model,
+                        "budget": state["gen_budget"].status()})
         except GatewayUnavailable as exc:
             return _error(UNAVAILABLE, "GENERATOR_UNAVAILABLE",
                           f"生成腿调用失败（fail-closed）：{exc}",
