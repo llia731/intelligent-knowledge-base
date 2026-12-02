@@ -52,6 +52,33 @@ def resolve_relevant_chunks(chunks, expected_docs: list[str], snippet: str | Non
     ]
 
 
+def no_answer_fp_metrics(
+    results: list[QueryResult], per_query: list[dict[str, object]]
+) -> tuple[float | None, float | None, int]:
+    """无答案题误报口径（2026-12-02 修订，外部审查 G3）。
+
+    旧口径在 no_answer 题上数 ``relevant_ranks``——无答案题相关集合为空，
+    恒得 0（假零：top-5 全是无关块也显示零）。新口径：top-5 有任一命中
+    即计 1 的逐题误报率，另录 top-5 平均占用率作参考。
+    返回 (fp@5 | None, 平均占用率 | None, no_answer 题数)。
+    """
+    no_answer = [r for r in results if r.recall_denominator == 0]
+    if not no_answer:
+        return None, None, 0
+    na_top10 = {p["id"]: p["top10"] for p in per_query}
+    flags = []
+    occupancy = []
+    for r in no_answer:
+        hits5 = min(5, len(na_top10.get(r.query_id, [])))
+        flags.append(1 if hits5 else 0)
+        occupancy.append(hits5 / 5.0)
+    return (
+        round(sum(flags) / len(no_answer), 4),
+        round(sum(occupancy) / len(occupancy), 4),
+        len(no_answer),
+    )
+
+
 def p95(samples: list[float]) -> float:
     ranked = sorted(samples)
     idx = max(0, int(0.95 * len(ranked) + 0.999999) - 1)
@@ -117,12 +144,7 @@ def main() -> int:
 
     answered = [r for r in results if r.recall_denominator > 0]
     agg = aggregate(answered)
-    no_answer = [r for r in results if r.recall_denominator == 0]
-    fp5 = None
-    if no_answer:
-        fp5 = round(
-            sum(len([r for r in r0.relevant_ranks if r <= 5]) / 5 for r0 in no_answer) / len(no_answer), 4
-        )
+    fp5, no_answer_top5_occupancy, no_answer_n = no_answer_fp_metrics(results, per_query)
 
     cfg = Bm25Config()
     cfg_hash = config_hash(args.strategy, cfg, snapshot.sha256, args.top_k)
@@ -147,7 +169,17 @@ def main() -> int:
         },
         "configuration": {"strategy": args.strategy, "top_k": args.top_k, "chunk_version": CHUNK_VERSION, **cfg.describe()},
         "configuration_hash": cfg_hash,
-        "metrics": {**agg, "fp@5_no_answer": fp5},
+        "metrics": {
+            **agg,
+            "fp@5_no_answer": fp5,
+            "no_answer_queries": no_answer_n,
+            "no_answer_top5_occupancy": no_answer_top5_occupancy,
+            "fp_metric_note": (
+                "2026-12-02 口径修订：旧版 fp@5_no_answer 恒 0（无答案题 relevant_ranks "
+                "恒空导致假零，外部审查点名）；新版=无答案题 top-5 有任一命中即计 1。"
+                "修订前的历史报告该字段一律按旧口径读，不可与新版直接比较。"
+            ),
+        },
         "latency_ms_p95": round(p95(latencies), 3),
         "latency_ms_mean": round(sum(latencies) / len(latencies), 3),
         "per_query": per_query,
