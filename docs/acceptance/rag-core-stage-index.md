@@ -133,11 +133,12 @@
 
 | sha256 前 16 | 文件 | 内容 |
 |---|---|---|
-| `32250b36b4d3c5c0` | （scripts 侧）`scripts/external-audit-pack-builder.py` | 核验包生成器（可复算；含出包泄漏门禁与清单录入） |
-| `0305baec3e0bc86b` | （audit 侧）`external-audit-pack-20261202.zip` | 外部 LLM 核验材料包（38 件 + 使命书 + manifest，215KB；解包三方比对 PASS） |
+| `b21f3e22e78031a0` | （scripts 侧）`scripts/external-audit-pack-builder.py` | 核验包生成器（可复算；双包模式；含出包泄漏门禁与 manifest） |
+| `db5e585efa6d7fee` | external-audit-pack-20261202.zip | honesty 包：**台账诚实性核验**（38 件 + 使命书四探针 P1-P4 + findings schema；215KB；mandate 标题更名致重打 `0305baec…→db5e585e…`，文件集不变） |
+| `c4be76476f9d7bdc` | external-audit-pack-tech-20261202.zip | tech 包：**技术路线先进性与可行性核验**（44 件=同 38 件+6 件实测聚合分析；五探针 T1 选型评级/T2 评测方法论/T3 前瞻路线可行性/T4 工程债/T5 技术押注；components/bets 强制 schema） |
 
 排他说明：外部核验包不替代 40 题人审（外部 AI 复核 vs 人工语义层终审，互补不互替）；
-回灌流程按 findings 逐条实录比对，属 LEG4 口径的外部复核层。
+回灌按 findings/组件评级逐条实录比对，属 LEG4 口径的外部复核层。
 
 机器草稿基准：`artifacts/corpus/bimgis-zhidu-2026-11/queries/golden-v0.yaml`
 sha256 `f971d4be2d0bb649…`（原件未改动）；语料快照 `snapshot.json` sha256 `2bb7997b6eb6e3d9…`；
