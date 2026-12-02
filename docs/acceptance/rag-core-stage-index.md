@@ -138,6 +138,9 @@
 | `c4be76476f9d7bdc` | external-audit-pack-tech-20261202.zip | tech 包：**技术路线先进性与可行性核验**（44 件=同 38 件+6 件实测聚合分析；五探针 T1 选型评级/T2 评测方法论/T3 前瞻路线可行性/T4 工程债/T5 技术押注；components/bets 强制 schema） |
 | `e7cb05f0e9e78f2c` | （audit 侧）`external-review-github-brief-20261202.md` | **GitHub 直审版提示词**（业主定：外部 LLM 直接审查 GitHub 仓库，不投喂文件包；三层路径框定——`services/rag-core` 全源码必读、`docs/deploy` 有意排除；要求报告头写明实际读到的 commit 号；五个问题 + 输出 JSON schema + 报告开头复述三条；文末附路线图摘要兜底；业主侧备忘不外贴）。2026-12-02 业主批"避免 AIGC 感与词汇堆砌"→ 全文按平实语体重写，问题与结构不变；指纹 `f49635df13905183`→`e7cb05f0e9e78f2c` |
 
+| `2f1258114ca12b8e` | （audit 侧）`external-review-RECEIVED-20261202.md` | **外部审查原文留档**（业主 2026-12-02 从外部 LLM 会话原样粘贴回传；外部读锚 `a70cd16`；本方核验：15 处行号引用逐行命中、12 个关键数字与实录一致，无更正项；结论"现有路线可行沿用/P4 有条件/P5 暂缓生产"与 roadmap 同向，作外部佐证；逐条处置见 backlog G 段） |
+| `389fed295ba835b3` | （docs 侧）`insightpro-trial-proposal-20261202.md` | InsightPro 条款卡片小试提请案（外部审查新增建议的立项前评估页：目标/最小小试口径/五项对照判据/成本边界/待批三点） |
+
 排他说明：外部核验包不替代 40 题人审（外部 AI 复核 vs 人工语义层终审，互补不互替）；
 回灌按 findings/组件评级逐条实录比对，属 LEG4 口径的外部复核层。
 
