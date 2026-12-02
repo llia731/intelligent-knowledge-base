@@ -24,8 +24,11 @@
       （门禁规矩/排队UX/TLS/时效注记/文档整合，sha16 `3B7A513782224E39`）→
       箱上凭据 stdin 注入推送，`4ff4df4..c7411c5` 快进，GitHub API 实核远端
       HEAD=`c7411c5df3` 与本地一致
-- [ ] `scripts/secret-leak-scan.py` Windows 健壮性：GBK 控制台下子进程 reader
-      线程崩溃（已公开更正，未修前各端一律 `-X utf8`）——(我)
+- [x] `scripts/secret-leak-scan.py` Windows 健壮性修（2026-12-02 完成）：diff 捕获改
+      字节流 + 显式 `utf-8(errors=replace)` 解码，子进程 reader 线程不再受控制台
+      locale 摆布。验证三重：默认模式 clean 0 hits（原 GBK 崩溃场景）、`-X utf8`
+      回归 clean 不劣化、canary 负例命中且仅报 file:line+pattern（不回显值，
+      exit 1 拒推）——门闸语义未变，仅环境健壮性修复——(我)
 
 ## B. 业主侧动作（依赖 A 完成或由你决定时点）
 

@@ -25,9 +25,15 @@ PATTERNS = [
 
 
 def files_from_diff():
-    diff = subprocess.run(
+    # Captured as RAW BYTES and decoded explicitly: a console-locale decoder
+    # (Windows GBK) would raise UnicodeDecodeError inside the subprocess reader
+    # thread and abort the gate mid-run. bytes -> utf-8(errors=replace) keeps the
+    # gate alive on any diff content; decoding never affects what is printed
+    # (only file:line + pattern kind are reported, never matched values).
+    proc = subprocess.run(
         ["git", "diff", "main...HEAD", "--unified=0"],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, check=True)
+    diff = proc.stdout.decode("utf-8", errors="replace")
     return [("git-diff(main..HEAD)", diff)]
 
 

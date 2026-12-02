@@ -296,7 +296,7 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl（2026-12-02 起内�
 | relay bundle（增量 `4ff4df49..c7411c5` 共 5 commits：推送门禁规矩/排队UX/TLS/时效注记/文档整合；**业主 2026-12-02 明示确认后**推送，为先过泄漏扫描（clean, 0 hits）的首次门禁流；GitHub API 实核远端 HEAD=`c7411c5df3` 与本地一致；箱上推送凭据 env 文件经 root awk 元核：值尾带 `\r`（CRLF 写入），本轮**不动凭据文件**，仅在内存剥 CR 后推送成功——建议 root 侧择机改存 LF 版） | `3B7A513782224E39` |
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
-| 2026-12-02 工装缺陷公开更正：`scripts/secret-leak-scan.py` 在 Windows GBK 控制台经 PowerShell 调用时子进程 reader 线程 UnicodeDecodeError 崩溃（首次跑**不算通过**）；`python -X utf8` 重跑 clean 0 hits 后才充当门禁结论。脚本对非 UTF-8 环境的健壮性待修（列 backlog，未修前各端一律 `-X utf8` 调用） | — |
+| 2026-12-02 工装缺陷公开更正：`scripts/secret-leak-scan.py` 在 Windows GBK 控制台经 PowerShell 调用时子进程 reader 线程 UnicodeDecodeError 崩溃（首次跑**不算通过**）；`-X utf8` 重跑 clean 0 hits 后才充当门禁结论。**同日修复**：diff 捕获改字节流+显式 `utf-8(errors=replace)`（脚本不依赖控制台 locale）；三重验证=默认模式 clean / `-X utf8` 回归 clean / 伪造 PAT canary 命中且零值回显 exit 1。commit `077a3d3` 之后批次 | — |
 | PR `feat/rag-pipeline-m1`→`main`（relay 推送成功后启动） | [#19](https://github.com/llia731/intelligent-knowledge-base/pull/19) |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
 
