@@ -1,5 +1,9 @@
 # V1.0 开发交接
 
+> **2026-12-02 时效注记**：本文为 2026-11-10 时点的 V1.0 交接归档，"当前合并状态以
+> PR #17 为准"为**当时**状态；现役开发入口为 `feat/rag-pipeline-m1`
+> （[PR #19](https://github.com/llia731/intelligent-knowledge-base/pull/19)）。以下内容不改。
+
 以下带日期的整理与验收记录保留当时的分支及 PR 状态。统一开发入口见下方“接手方式”；当前合并状态以 [PR #17](https://github.com/llia731/intelligent-knowledge-base/pull/17) 为准，历史分支无需作为克隆入口保留。
 
 2026-11-10（Asia/Shanghai）。开始前重新fetch确认基线`988597ff9269b08934bf67bb14baba597105a392`、分支`chore/repository-cleanup-integration`及干净工作树。本轮完成工程文档、历史证据外部交付和设计依据整理，不重构业务；现有PR #17继续Draft/Open、目标main。

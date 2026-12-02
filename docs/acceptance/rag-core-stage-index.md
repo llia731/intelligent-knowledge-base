@@ -8,6 +8,13 @@
 > PR、未合并**）。测试基线：pytest **107 passed**（本地系统 Python 3.12，`PYTHONPATH=src`，
 > 受测 `3f977a4`）。本索引登记阶段产物的位置与校验方式；`artifacts/`（gitignored 任务产物）
 > 中文件取用前先核对指纹，修改即失效，需重新登记。
+>
+> **2026-12-02 时效注记**：本索引**冻结于 M7（`3f977a4`）时点**，上行"PR 暂不推送、未开
+> PR、未合并"为当时状态；现役分支 `feat/rag-pipeline-m1` 已开
+> [PR #19](https://github.com/llia731/intelligent-knowledge-base/pull/19) 并经 relay 分批
+> 推送（2026-12-02 远端=本地 `4ff4df49`，其后有未推本地 commit）。M8 之后的阶段实录与
+> 在役部署档案见 `docs/architecture/gateway-concurrency-budget.md`（§6-§9）与
+> `docs/architecture/ikb-app-b-container-152.md`（§9-§11）。本文件其余内容不改。
 
 ## 1. 文档地图（按任务进入）
 

@@ -2,6 +2,10 @@
 
 > 状态：研发契约文件（2026-11-26 起）。上游接口草案见
 > [rag-service-contract-v0.2](rag-service-contract-v0.2.md)；总体契约 v0.1 仍然有效。
+> **2026-12-02 时效注记**：本文里程碑规划为当时口径（规划至 M5/M6）；**进度与验收状态
+> 以 [阶段成果索引](../acceptance/rag-core-stage-index.md) 及其后各阶段/部署实录为准**
+>（实测已推进至 M12 与 152 在役部署，见 `gateway-concurrency-budget.md`、
+> `ikb-app-b-container-152.md`）。
 > 本文回答"系统由哪些模块组成、按什么里程碑交付、每个模块验收标准是什么"。
 
 ## 0. 定位与边界
