@@ -257,9 +257,9 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | PCEVAL leg3R 正式轮 `PCEVAL-LEG3R-20261201T114819Z.json` | `A9DA9107DEAB93C6` |
 | PCEVAL leg4 下发表 `…T150750Z-worksheet.md` | `68B08BAE5DB753CA` |
 | PCEVAL leg4 key `…T150750Z-key.json`（不下发） | `0D3DC80E4B99A646` |
-| PCEVAL leg4 回传归档 `PCEVAL-LEG4-20261202-owner-returned.json`（逐字取回，定性=AI辅助初评待复核） | `03E6646ED676658A` |
-| PCEVAL leg4 回传对照表 `PCEVAL-LEG4-20261202-owner-returned.md`（业主分×主裁×交叉联排） | `607B02D319350908` |
-| PCEVAL leg4 一致率分析 `PCEVAL-LEG4-20261202-agreement-analysis.json`（机械联接统计） | `970B6F67934B46E1` |
+| PCEVAL leg4 回传归档 `PCEVAL-LEG4-20261202-owner-returned.json`（逐字留回；**业主拍板认定=业主独立打分表（2026-12-02）；来源=外部 LLM 评测**） | `BE937E5160E12E0D` |
+| PCEVAL leg4 回传对照表 `PCEVAL-LEG4-20261202-owner-returned.md`（业主分×主裁×交叉联排） | `02DD42B0EB02C2C7` |
+| PCEVAL leg4 一致率分析 `PCEVAL-LEG4-20261202-agreement-analysis.json`（机械联接统计，§7 定稿依据） | `E5D1357C3365DB75` |
 | relay bundle（增量 `a42d6dc..77cb332`：leg4 回传归档+一致率入 §7；push `a42d6dc..77cb332` 快进） | `8050626A37FB414B` |
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
@@ -336,7 +336,10 @@ GLM-5.3 mean≈12.5s，qwen3-instruct mean≈2.3s（差~5.4×，模型默认序�
 
 **腿4 抽查表**：`PCEVAL-LEG4-20261201T150750Z-worksheet.md` sha16
 `68B08BAE5DB753CA`（20 行=升级 4+分层步进 16；数值泄漏实测=0，防锚定成立）；
-裁判分映射 key.json sha16 `0D3DC80E4B99A646` 仅留档不下发。人工打分回传后
-人-机一致率入正式报告 §7（建议终态：**qwen3-instruct 默认序首位**，质量三项
-略优+延迟 5.4× 优势，待业主拍板后走受控变更）。详见
-`docs/acceptance/package-c-quality-eval-20261201.md`。
+裁判分映射 key.json sha16 `0D3DC80E4B99A646` 仅留档不下发。**2026-12-02 打分
+回传 20/20 并完成一致率联算**：回传批为外部 LLM 评测产出（业主侧拟稿），
+**业主同日拍板认定其为业主独立打分表**（认定责任在业主侧，来源事实保留入档）；
+与主裁一致率 ±1=90%/85%（分层清洗批 87.5%/93.75%）；升级 4 条随主裁 2/随交叉 2。
+§7 依此定稿。建议终态：**qwen3-instruct 默认序首位**（回传批忠实度方向与主裁
+一致 4.2>3.9；完整度 4.6≈4.5 打平，幅度小不改判），待业主对**生产部署变更**
+放行后走受控窗口。详见 `docs/acceptance/package-c-quality-eval-20261201.md`。
