@@ -287,6 +287,7 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | PCEVAL leg5 合并决策包 `PCEVAL-LEG5-MERGED-20261202.json`（n=138 口径核对后合并） | `DB99EEE684B21692` |
 | LEG5 切机补验 `LEG5-CUTOVER-RESUME-20261202T022901Z-verify.json`（默认路由+降位冒烟，决策 changed_ok） | `D98A2B709DF5BD83` |
 | LEG5 切机二次冒烟 `LEG5-CUTOVER-SMOKE2-20261202.json`（q0024 换题路由实证） | `B2B95EF1781F9B51` |
+| OPENCODE 模型选型基准 v2 `OPENCODE-BENCH-V2-20261202.json`（目录别名归并 + chat 微基准，工具链侧） | `8FFEE61B96693034` |
 | relay bundle（增量 `a42d6dc..77cb332`：leg4 回传归档+一致率入 §7；push `a42d6dc..77cb332` 快进） | `8050626A37FB414B` |
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
@@ -436,3 +437,25 @@ GLM-5.3` + restart（一行可逆）。** 归档：
 `LEG5-CUTOVER-RESUME-20261202T022901Z-verify.json`
 sha16 `D98A2B709DF5BD83`、`LEG5-CUTOVER-SMOKE2-20261202.json`
 sha16 `B2B95EF1781F9B51`。
+
+**OPENCODE 模型选型调研（2026-12-02，开发工具链侧——opencode 代理模型，
+与生产 QA 链无关，勿混淆）**：`OPENCODE-BENCH-V2-20261202.json`
+sha16 `8FFEE61B96693034`（152 源 `OPENCODE-BENCH-V2-20261202T030821Z`）。
+业主问"opencode 是否从 GLM-5.3 换网关其他模型"。发现与结论：
+①**目录别名归并**（证据级）：temp=0.2 同探针下 `coder`/`agent_llm`/
+`llm_instruct`/`llm_thinking`/`qwen3.5-122b`/`qwen3.8-next` 输出
+**逐字节一致**，`qwen3-instruct` 亦同（同型 3 探针复核一致）；模型
+自述身份均 qwen3.5 系（qwen3.5-plus/"Qwen"）→ 19 名字实际 ≈3 个
+chat 后端（qwen3.5 池 8 名 / deepseek 家族 / GLM-5.3）+非 chat 腿；
+②**chat 形态微基准（n=6，判分器修正后）**：指令贴合 qwen 池
+4/6、deepseek 4/6、GLM-5.3 2/6（GLM 输出元话语+撞 finish=length+
+toolcall 出散文不遵 JSON；其 clamp patch 实际正确但埋在散文里）；
+diff_window 全体 F（unified diff hunk 头行数算错，qwen 池全体 -1,4
+对 3 行文件）；③**边界如实**：chat 形态≠代理形态——本项目全程
+GLM-5.3 代理形态运行良好（工具调用与编辑纪律实证），chat 探针只有
+方向性参考；GLM"思考入正文"（reason_len=0 但英文推理散文出现在
+content）疑似服务模板问题；④判分器三连 bug（工具名比对错、clamp
+断言写错、先例 v1 diff 全 F）**全数入档修正**，重判离线完成；
+⑤建议：换与否则看 **opencode 实盘 A/B**（向既有 internal provider
+加 qwen3.5-122b 注册 = 同网关零新凭据，再跑一个受控 worktree 任务
+双模型对比），未经实盘不动 opencode 默认。
