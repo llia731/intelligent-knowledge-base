@@ -183,3 +183,25 @@
   tasks/remote/queueux-saturate.py`，token/secret 全程零回显。
 - 附注（如实）：rag-core 的 503 快拒不写 journal 逐条日志，权威台账是 health
   notes 的 `rejected_total` 计数器（本轮观察到 374，含 C2 压测累计）。
+
+## 9. TLS 正式化实录（2026-12-02，backlog C 段收官项）
+
+- **背景（如实）**：入口 `https://10.150.150.152:9443` 此前为自签证书，浏览器
+  需手动放行；业主为后续创建测试用户验收要求正式化。私有 IP 无法从公网 CA
+  取证（Let's Encrypt 等不发内网 IP），**内部 CA 是唯一正路**。
+- **实施（152，root 管辖）**：`/data/ikb/secrets/tls/pki/` 建内部 CA
+  （RSA 4096、CN=IKB Internal TLS Root CA 2026、10 年期，CA 密钥 root:600
+  **从不外发不入 Git/会话**）→ 签发服务器证书（CN=10.150.150.152，SAN
+  `IP:10.150.150.152, DNS:localhost`，730 天，**notAfter 2028-12-01**）→
+  **原地覆写**在役挂载文件 `ikb-app-b.crt/.key`（nginx 以 bind 定文件 inode，
+  `mv` 替换会令容器 stale——用 `cat >` 原地写规避）→ `nginx -t` 通过 + reload。
+- **验证**：箱上无 `-k` curl（`--cacert` 内部 CA）`login_http=200
+  ssl_verify=0`；浏览器端**无放行开关**真 E2E（Chromium 经 Windows 用户信任
+  库）注册→问答全链通过（截图 sha16 `31180DFFC1A4F33B`）。
+- **交付与边界**：测试用户按 `artifacts/eval/tls-20261202/
+  tester-trust-root-note.md` 逐机导入信任根（CA 证书 sha16 `8F65227D5C433EFD`，
+  校验后再导入；Windows 系统库/命令行、Firefox 独立库、撤销命令齐全）——
+  访问者侧信任是逐机人工步骤，不是服务端单点可完成的，此为内部 CA 路线的
+  固有边界。
+- **回滚**：恢复 `.tls-backup-20261202/`（原自签对，root:600）+ nginx reload；
+  CA 无需回滚（未入 Trust Store 的机器不受影响）。

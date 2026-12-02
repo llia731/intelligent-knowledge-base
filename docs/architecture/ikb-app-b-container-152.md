@@ -206,8 +206,12 @@ ikb-pg 已含真实账号数据（better-auth 4 表 + 9 张 `ikb_*` 血缘表）
 容器状态     sudo docker ps --filter name=ikb-app-b
 兜底备份     systemctl list-timers | grep ikb-pg-backup；/data/ikb/backups/ikb-pg/（保最近 14 份）
              手动备份 sudo systemctl start ikb-pg-backup.service；日志 journalctl -u ikb-pg-backup -o cat
-TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150.152:9443/login
-换证书       openssl 重签 → 替换 /data/ikb/secrets/tls/ → docker restart ikb-tls
+TLS 入口     sudo docker ps --filter name=ikb-tls；curl（2026-12-02 起内部 CA 正式
+             证书，无 -k 亦可：--cacert /data/ikb/secrets/tls/pki/ikb-internal-ca.crt
+             https://10.150.150.152:9443/login；信任根交付与逐机导入见
+             artifacts/eval/tls-20261202/；实录 gateway-concurrency-budget.md §9）
+换证书       openssl 重签（形式=原地覆写内容，勿 mv 换 inode——bind 定 inode）→
+             nginx -s reload；到期 2028-12-01，同一内部 CA 换发
              （env 的 BETTER_AUTH_URL 若换 origin 需同步改写并重建容器）
 日志常见面   sudo docker logs ikb-app-b --tail 50
 重启         sudo docker restart ikb-app-b           # unless-stopped 自愈

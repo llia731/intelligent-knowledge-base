@@ -71,7 +71,17 @@
       8901 当前**零业务消费者**（评测/演示端口）；在役链 9443(ikb-tls nginx ssl)→
       8891(/srv/ikb-app app-B)→8900。8901 的定位如实在档：evidence_only 形态的
       评测/演示端口，如需负载分担须改 app 侧上游路由（当前无此配置）
-- [ ] TLS 证书正式化（现为自签，浏览器需手动放行）
+- [x] TLS 证书正式化（现为自签，浏览器需手动放行）——2026-12-02 完成：
+      152 建内部 CA（4096 位，CA 密钥 root:600 存
+      `/data/ikb/secrets/tls/pki/`，从不外发），签发服务器证书
+      （CN=10.150.150.152，SAN 含 IP+localhost，**有效期至 2028-12-01**），
+      **原地覆写**挂载文件（nginx bind 定 inode，mv 替换会致容器 stale——已
+      规避）+ nginx reload；箱上无 `-k` curl 链验证 ssl_verify=0→200。
+      真浏览器无放行开关 E2E 通过（Chromium 经系统信任库直连，真实注册→
+      真问答+真证据，截图 `31180DFFC1A4F33B`）。**边界如实**：访问者侧信任
+      是逐机人工导入（交付 `artifacts/eval/tls-20261202/`
+      tester-trust-root-note.md + 信任根 `8F65227D5C433EFD`，含 Firefox
+      独立库与撤销说明）；回滚=恢复 `.tls-backup-20261202/`+reload
 
 ## D. 数据与模型决策（数据到位后开做）
 
