@@ -39,10 +39,22 @@
 
 ## C. 运营能力（依据：本阶段实测；责任人：我，需你排期）
 
-- [~] 网关并发预算与解阻塞（2026-12-02 已实现 + pytest 153/153；设计决策与部署
-      预演见 `docs/architecture/gateway-concurrency-budget.md`）——**152 在役部署
-      待业主窗口确认**（opt-in 语义，未配置=行为不变，回滚=删 env+restart）
-- [ ] 真实并发压测（10/20 路问答+检索，出容量结论）——前置：预算件入役
+- [x] 网关并发预算与解阻塞（2026-12-02 已实现 + pytest 153/153；设计决策与部署
+      预演见 `docs/architecture/gateway-concurrency-budget.md`）——**12-02 业主窗口
+      放行已入役**：3 文件最小同步（main.py/budget.py/es_lex.py，远端在役核账=
+      旧版祖先无脱队热修）+ env 单行 `IKB_GEN_MAX_CONCURRENCY=2`（8900 llm 实例，
+      8901 不挂该 env 文件）+ 双实例重启 + health 注记在位 + 真机冒烟
+      `C1-BUDGET-SMOKE-*.json`：3 路并发 QA = 2×200 generated（122b 默认路由）+
+      1×503 GENERATOR_BUSY 快速拒（0.98s）、rejected_total=1 正确累计、生成在途
+      health 4ms（头阻塞回归线通过）。回滚 = 删 env 行 + restart
+- [x] 真实并发压测（10/20 路问答+检索，出容量结论）——2026-12-02 完成于 C1 入役后：
+      词法检索 20 路 60/60 全过（p90 323ms，吞吐 ~61/s，检索非瓶颈）；生成在预算
+      max=2 下单实例有效容量=2 路同发/吞吐 0.27-0.43 answers/s，超并发全部快速
+      503 GENERATOR_BUSY(retriable)；调用方退避重试把 n10/n20 送达率 17→37% / 27%，
+      代价等待 p50 7→17s——排队 UX 前端件价值坐实。合成压测/演示语料/共享网关，
+      数字只对本窗口负责；脚本 error_code 解析缺陷两条公开更正（qa_retry 首轮作废
+      重跑）。实录与指纹见 `gateway-concurrency-budget.md` §7 与
+      `artifacts/eval/c2-stress-20261202/`
 - [ ] 排队用户体验（如实呈现"模型忙/前方 N 人"，不假装卡死）
 - [ ] 确认 ragcore 8900/8901 双实例的使用拓扑（负载分担 or 备份 role，实测口径入档）
 - [ ] TLS 证书正式化（现为自签，浏览器需手动放行）
