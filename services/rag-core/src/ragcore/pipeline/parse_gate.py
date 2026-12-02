@@ -31,6 +31,38 @@ _CRITICAL_LINE_KEYWORDS = (
 DEFAULT_MIN_NUMERIC_COVERAGE = 0.80
 DEFAULT_MAX_MISSING_CRITICAL_LINES = 0
 
+# 量值守恒探针（2026-12-02 外部审查 G6 修订）：检"数值形都在、倍率单位被丢"。
+# 例：文本层"500 万元"→ 主通道"500 元"，R1 数值覆盖率 100% 照样通过，量级实丢
+# 万倍。倍率等价式互认（0.5 亿 == 5000 万 == 5e7），避免改写误报。
+_MU_ALTERNATES = (("百万", 1e6), ("千万", 1e7), ("十万", 1e5))
+_MU_CHARS = {"‰": 1e-3, "%": 1e-2, "％": 1e-2, "万": 1e4, "亿": 1e8}
+_MULT_TEXT = {1e-3: "‰", 1e-2: "%", 1e4: "万", 1e5: "十万", 1e6: "百万", 1e7: "千万",
+              1e8: "亿", 1.0: ""}
+
+
+def _num_unit_pairs(text: str) -> list[tuple[str, float]]:
+    """(token, 量值) 对：token 后紧邻的倍率单位（万/十万/百万/千万/亿/％/‰）记入量值。
+
+    千分位逗号先折叠；LaTeX 噪声先剥离；无倍率单位时量值 = 数值本身。
+    用于量值守恒（R3）与出现次数下修（advisory）两类探针。
+    """
+    cleaned = _LATEX_NOISE_RE.sub("", re.sub(r"(?<=\d),(?=\d{3})", "", text or ""))
+    squeezed = re.sub(r"\s+", "", cleaned)
+    out: list[tuple[str, float]] = []
+    for m in re.finditer(r"\d+(?:\.\d+)?", squeezed):
+        tok = m.group(0)
+        window = squeezed[m.end():m.end() + 2]
+        mult = 1.0
+        for prefix, pv in _MU_ALTERNATES:
+            if window.startswith(prefix):
+                mult = pv
+                break
+        else:
+            if window[:1] in _MU_CHARS:
+                mult = _MU_CHARS[window[:1]]
+        out.append((tok, round(float(tok) * mult, 6)))
+    return out
+
 
 def _normalize(text: str) -> str:
     """去 LaTeX/数学包装与多余空白，保留数字、字母、汉字与常规标点。"""
@@ -68,6 +100,10 @@ class GateResult:
     missing_numerics: tuple[str, ...] = ()
     numeric_coverage: float = 1.0
     missing_critical_lines: tuple[str, ...] = ()
+    # G6 修订（2026-12-02）：关键行"同值×倍率"丢失（数值在、万/亿/％/‰ 倍率形被丢）
+    unit_losses: tuple[str, ...] = ()
+    # 非阻断探针：数值出现次数下修（计数守恒），如实记录供审计，不单独触发兜底
+    advisories: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         return {
@@ -77,6 +113,8 @@ class GateResult:
             "missing_numerics": list(self.missing_numerics),
             "numeric_coverage": self.numeric_coverage,
             "missing_critical_lines": list(self.missing_critical_lines),
+            "unit_losses": list(self.unit_losses),
+            "advisories": list(self.advisories),
         }
 
 
@@ -88,6 +126,11 @@ def evaluate(mineru_text: str, textlayer_text: str, *,
     规则（触发兜底任一即触发，指标全部随结果携带以便审计复算）：
     R1 数值覆盖率 < min_numeric_coverage；
     R2 任何一条"关键行"（含 R_CRITICAL_LINE_KEYWORDS）中的数值在主通道产物中缺失。
+    R3（2026-12-02 G6 修订）关键行"同值×倍率"丢失：数值形都在、倍率单位（万/十万/
+       百万/千万/亿/％/‰）形被丢且无等量值改写（如 0.5 亿 ↔ 5000 万互认）——量级风险。
+    advisory（非阻断）量值出现次数下修逐条记录，供审计不单独触发。
+    诚实边界：表内"同值错位"（两个数值在表格里互换位置）无布局信息不可确定性检出，
+    仍归人工抽检 / QA 探针；本规则不冒充已覆盖该情形。
     """
     src = (textlayer_text or "").strip()
     if not src:
@@ -111,6 +154,41 @@ def evaluate(mineru_text: str, textlayer_text: str, *,
         if line_tokens and lost:
             missing_lines.append(line[:120])
 
+    # R3（G6 修订）：关键行"同值×倍率"守恒——对关键行每个 (token, 量值) 对，
+    # 主通道全文中必须存在等量值的 (token', 量值')（倍率等价式互认）。
+    # 数值形都在但倍率单位被丢（500万元→500元）时 R1/R2 检不出，这里兜住量级。
+    primary_values = {v for _, v in _num_unit_pairs(mineru_text or "")}
+    unit_losses: list[str] = []
+    lines = src.split("\n")
+    for i, raw_line in enumerate(lines):
+        line = raw_line.strip()
+        if not line or not any(k in line for k in _CRITICAL_LINE_KEYWORDS):
+            continue
+        # 行缝合：关键行以数字/小数点截断、下一行以数字续（跨行撕裂的同一数值，
+        # 如 GB18580 案例的 0.\n124mg/m）时并入下一行再配对，否则把片段 "0" 误判。
+        eff = line
+        if i + 1 < len(lines) and re.search(r"(\d+|\d*\.)$", eff):
+            nxt = lines[i + 1].strip()
+            if nxt[:1].isdigit():
+                eff = eff + nxt
+        for tok, value in _num_unit_pairs(eff):
+            if value not in primary_values:
+                mult = value / float(tok) if float(tok) else 1.0
+                mult_text = _MULT_TEXT.get(mult, "?%r" % mult)
+                unit_losses.append(f"{line[:60]} | {tok}{mult_text}")
+
+    # advisory（非阻断）：数值 token 出现次数下修（计数守恒），如实记录不单独触发兜底。
+    src_counts: dict[str, int] = {}
+    for tok, _v in _num_unit_pairs(src):
+        src_counts[tok] = src_counts.get(tok, 0) + 1
+    pri_counts: dict[str, int] = {}
+    for tok, _v in _num_unit_pairs(mineru_text or ""):
+        pri_counts[tok] = pri_counts.get(tok, 0) + 1
+    advisories = tuple(
+        f"数值 {tok}：来源 {sc} 次 → 主通道 {pri_counts.get(tok, 0)} 次"
+        for tok, sc in sorted(src_counts.items()) if pri_counts.get(tok, 0) < sc
+    )[:12]
+
     reasons: list[str] = []
     if tokens and coverage < min_numeric_coverage:
         reasons.append(
@@ -120,16 +198,23 @@ def evaluate(mineru_text: str, textlayer_text: str, *,
         reasons.append(
             f"关键行数值缺失 {len(missing_lines)} 条（阈值 {max_missing_critical_lines}）："
             + "；".join(missing_lines[:3]))
+    if unit_losses:
+        reasons.append(
+            f"关键行同值×倍率丢失 {len(unit_losses)} 对（数值形在、倍率形被丢，量级风险）："
+            + "；".join(unit_losses[:3]))
 
     if reasons:
         return GateResult(
             decision="fallback_required", reasons=reasons,
             source_numeric_count=len(tokens), missing_numerics=missing_all,
             numeric_coverage=coverage,
-            missing_critical_lines=tuple(missing_lines))
+            missing_critical_lines=tuple(missing_lines),
+            unit_losses=tuple(unit_losses), advisories=advisories)
     return GateResult(
         decision="primary_ok",
         source_numeric_count=len(tokens),
         numeric_coverage=coverage,
         missing_numerics=missing_all,
-        missing_critical_lines=())
+        missing_critical_lines=(),
+        unit_losses=(),
+        advisories=advisories)

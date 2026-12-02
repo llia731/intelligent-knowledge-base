@@ -53,6 +53,57 @@ def test_identical_outputs_pass() -> None:
     assert result.numeric_coverage == 1.0
 
 
+# ---- G6 修订（2026-12-02）：同值×倍率守恒 + 计数下修 advisory ----------------------
+
+
+def test_unit_magnitude_loss_triggers_fallback() -> None:
+    """500 万元 → 500 元：数值形在（R1 不触发）、倍率形丢 → R3 阻断。"""
+    src = "履约保证金不得超过 500 万元，逾期按日加收。"
+    lost = "履约保证金不得超过 500 元，逾期按日加收。"
+    result = evaluate(lost, src)
+    assert result.decision == "fallback_required"
+    assert result.unit_losses, "必须记录同值×倍率丢失证据"
+    assert any("500万" in u or "500 万元" in u.replace(" ", "") for u in result.unit_losses)
+    assert any("倍率" in r for r in result.reasons)
+
+
+def test_equivalent_scaled_rewrite_differs_only_in_number_form() -> None:
+    """改写 500 万元 → 0.05 亿元：量值等价（5e6 == 5e6）→ R3 不再误报倍率丢失。
+
+    数字形本身变了（500 → 0.05）被既有 R1 覆盖率正确捕获 → fallback_required；
+    本用例验证的是 R3 不会对这类等量值改写追加假证据。
+    """
+    src = "履约保证金不得超过 500 万元，逾期按日加收。"
+    rewritten = "履约保证金不得超过 0.05 亿元。"
+    result = evaluate(rewritten, src)
+    assert result.unit_losses == (), result.as_dict()
+    assert result.decision == "fallback_required"  # 属 R1 数值形变化，非 R3
+    assert all("倍率" not in r for r in result.reasons)
+
+
+def test_occurrence_regression_recorded_as_advisory_only() -> None:
+    """数值出现次数下修：记 advisory 但不单独阻断（subject to 过阈值才兜底）。"""
+    src = "考核指标不得超过 500。合格线不得超过 500。抽查按 500 计算。"
+    src += "\n抽查记录特殊关键词限量触发行：500 元为准。"
+    lost = "考核指标不得超过 500。\n抽查记录特殊关键词限量触发行：500 元为准。"
+    result = evaluate(lost, src)
+    # 500 出现次数 4 → 2（前两处丢失）：advisory 必须如实记录
+    assert any("来源 4 次 → 主通道 2 次" in a for a in result.advisories), result.advisories
+    # 计数下修本身不承担阻断职责（数值 token 仍在 → R1 覆盖率 1.0；无关键行数值缺失，
+    # 无倍率丢失）：判定 primary_ok，但审计导出携带 advisory 供人工复核。
+    assert result.decision == "primary_ok"
+    assert result.unit_losses == ()
+
+
+def test_g6_empty_primary_blocks_via_both_rules() -> None:
+    """主通道整体数值全丢：R1/R2/R3 同时命中（回归敞口一致性）。"""
+    src = "限量值为 500 万元。"
+    lost = "限量值为 。"
+    result = evaluate(lost, src)
+    assert result.decision == "fallback_required"
+    assert result.unit_losses, "数值全丢时同值×倍率守恒也应报丢失（可复算依据齐全）"
+
+
 def test_gate_is_deterministic() -> None:
     """同输入两次评测结果一致（纯函数契约，审计可复算）。"""
     assert evaluate(MINERU_LOST, TEXTLAYER).as_dict() == evaluate(MINERU_LOST, TEXTLAYER).as_dict()
@@ -114,5 +165,5 @@ def test_as_dict_roundtrip_and_defaults() -> None:
     export = evaluate(MINERU_LOST, TEXTLAYER).as_dict()
     assert set(export) == {
         "decision", "reasons", "source_numeric_count", "missing_numerics",
-        "numeric_coverage", "missing_critical_lines"}
+        "numeric_coverage", "missing_critical_lines", "unit_losses", "advisories"}
     assert GateResult(decision="primary_ok").as_dict()["decision"] == "primary_ok"
