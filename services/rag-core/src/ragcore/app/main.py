@@ -664,24 +664,30 @@ def create_app(snapshot_path: Optional[Path] = None,
                     except Exception as exc:  # noqa: BLE001 — 腿降级如实注记（rrf fail-safe 语义）
                         fusion_note.append(f"lex_leg_degraded:{lname}:{type(exc).__name__}")
                 rank_lists = [lst for lst in (lex_raw, dense_raw) if lst]
-                if not rank_lists:
-                    return _error(UNAVAILABLE, "KB_NOT_READY", "hybrid 两腿均无结果")
-                if not lex_raw:
-                    fusion_note.append("lex_leg_unavailable:hybrid 退化为 dense 单腿序")
-                fused = rrf_fuse_chunks(rank_lists)
-                fused = fused[: payload.top_k]
-                found = join_hits(fused)
-                lex_rank = {cid: r for r, (cid, _s) in enumerate(lex_raw, start=1)}
-                dense_rank = {cid: (r, s) for r, (cid, s) in enumerate(dense_raw, start=1)}
-                comp_of = {}
-                for rank, (cid, score) in enumerate(fused, start=1):
-                    d_rank, d_cos = dense_rank.get(cid), None
-                    comp_of[cid] = {"rrf": {"score": round(score, 6), "rank": rank},
-                                     "legs": {
-                                         "lex": {"name": lex_name, "rank": lex_rank.get(cid)},
-                                         "dense": {} if d_rank is None else {
-                                             "rank": d_rank[0], "cosine": round(d_rank[1], 6),
-                                             "embed_model": embed_model}}}
+                if rank_lists:
+                    if not lex_raw:
+                        fusion_note.append("lex_leg_unavailable:hybrid 退化为 dense 单腿序")
+                    fused = rrf_fuse_chunks(rank_lists)
+                    fused = fused[: payload.top_k]
+                    found = join_hits(fused)
+                    lex_rank = {cid: r for r, (cid, _s) in enumerate(lex_raw, start=1)}
+                    dense_rank = {cid: (r, s) for r, (cid, s) in enumerate(dense_raw, start=1)}
+                    comp_of = {}
+                    for rank, (cid, score) in enumerate(fused, start=1):
+                        d_rank, d_cos = dense_rank.get(cid), None
+                        comp_of[cid] = {"rrf": {"score": round(score, 6), "rank": rank},
+                                         "legs": {
+                                             "lex": {"name": lex_name, "rank": lex_rank.get(cid)},
+                                             "dense": {} if d_rank is None else {
+                                                 "rank": d_rank[0], "cosine": round(d_rank[1], 6),
+                                                 "embed_model": embed_model}}}
+                else:
+                    # 两腿均正常返回空 → 受权范围内真没有资料，200 空结果（与 bm25/dense
+                    # 空结果同语义），不再误报 503 KB_NOT_READY（外部审查 G1 修订）。
+                    # 词法腿真故障仍由上面 try/except 记 lex_leg_degraded，随响应头透出。
+                    fusion_note.append("hybrid_both_legs_empty")
+                    found = []
+                    comp_of = {}
         latency_ms = int((time.perf_counter() - started) * 1000)
         hits = [
             Hit(
@@ -703,16 +709,18 @@ def create_app(snapshot_path: Optional[Path] = None,
         if fusion_note and stage == "hybrid":
             for comp in comp_of.values():
                 comp["legs"]["fusion_note"] = list(fusion_note)
-        return JSONResponse(
-            status_code=200,
-            content=SearchResponse(
-                index_revision=active_revision() or "",
-                strategy=payload.strategy.value,
-                filter_pushdown="post_filter" if post_filter else "native",
-                latency_ms=latency_ms,
-                hits=hits,
-            ).model_dump(),
-        )
+        resp = SearchResponse(
+            index_revision=active_revision() or "",
+            strategy=payload.strategy.value,
+            filter_pushdown="post_filter" if post_filter else "native",
+            latency_ms=latency_ms,
+            hits=hits,
+        ).model_dump()
+        content = JSONResponse(status_code=200, content=resp)
+        if stage == "hybrid" and not hits and fusion_note:
+            # 空结果时融合注记无处附着的命中小节，改由响应头如实透出（G1 修订配套）。
+            content.headers["X-Rag-Fusion-Note"] = ";".join(fusion_note)[:512]
+        return content
 
     @app.post("/v1/qa/answer")
     async def answer(request: Request) -> JSONResponse:

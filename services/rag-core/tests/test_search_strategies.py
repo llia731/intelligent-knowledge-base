@@ -229,6 +229,64 @@ def test_hybrid_strategy_rrf_and_leg_notes(dense_env):
         assert "rrf" in h["score_components"]
 
 
+def test_hybrid_both_legs_empty_200_with_note(tmp_path, monkeypatch):
+    """G1 修订（外部审查）：hybrid 两腿均无结果 ≠ 服务故障。
+
+    自定义全 internal 快照 + public 天花板：词法腿（gibberish 查询零命中）与
+    dense 腿（整库滤空）双双出空时，应返回 200 空结果（与 bm25/dense 空同语义）
+    + X-Rag-Fusion-Note 透出注记，不得再误报 503 KB_NOT_READY 混淆"无资料"与"坏了"。
+    """
+    _runtime_env(monkeypatch)
+    import hashlib
+
+    import numpy as np
+
+    docs = [
+        {"id": "doc_int_1", "title": "t1", "collection": "c1",
+         "sensitivity": "internal", "content": "考勤管理办法。请假须提前一天报备人事部门。"},
+        {"id": "doc_int_2", "title": "t2", "collection": "c2",
+         "sensitivity": "internal", "content": "会议室使用规范。临时调整须提前申请审批。"},
+    ]
+    chunks = [c for d in docs for c in chunk_document(d["id"], d["sensitivity"], d["content"])]
+    snap_dir = tmp_path / "snap"
+    snap_dir.mkdir()
+    body = {"corpus_version": "test-corpus", "docs": docs}
+    raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    (snap_dir / "corpus.json").write_bytes(raw)
+    (snap_dir / "manifest.json").write_text(json.dumps(
+        {"snapshot_sha256": hashlib.sha256(raw).hexdigest()}), encoding="utf-8")
+    cache = tmp_path / "vec.npy"
+    mat = np.zeros((len(chunks), 4), dtype=np.float32)
+    for i in range(len(chunks)):
+        mat[i] = [1.0, 0.0, 0.0, 0.0] if i == 0 else [0.0, 1.0, 0.0, 0.0]
+    np.save(cache, mat)
+    (tmp_path / "vec.npy.ids.json").write_text(
+        json.dumps([c.chunk_id for c in chunks]), encoding="utf-8")
+    monkeypatch.setenv("IKB_DENSE_VECTOR_CACHE", str(cache))
+
+    from ragcore.app.main import create_app
+    client = TestClient(create_app(snapshot_path=snap_dir / "corpus.json",
+                                   embed_transport=embed_transport_ok()))
+    gib = "zzqqxx虚拟词零命中"
+
+    # 两腿均空：一次性 200 空结果 + 注记头（不再 503 KB_NOT_READY）。
+    r = client.post("/v1/retrieval/search", headers=auth_headers(), json={
+        "query": gib, "top_k": 3, "strategy": "hybrid",
+        "authorized_scope": authed_scope(max_sensitivity="public"), "filters": {}})
+    assert r.status_code == 200, r.text
+    assert r.json()["hits"] == []
+    assert "hybrid_both_legs_empty" in r.headers.get("X-Rag-Fusion-Note", "")
+
+    # 对照：internal 天花板下 dense 腿有真数据（查询向量与首块同向）→ 有命中，
+    # 不带该注记（说明注记仅在两腿均空时出现，不是到处加的噪音）。
+    r2 = client.post("/v1/retrieval/search", headers=auth_headers(), json={
+        "query": gib, "top_k": 3, "strategy": "hybrid",
+        "authorized_scope": authed_scope(), "filters": {}})
+    assert r2.status_code == 200, r2.text
+    assert r2.json()["hits"], r2.text
+    assert "hybrid_both_legs_empty" not in r2.headers.get("X-Rag-Fusion-Note", "")
+
+
 def test_hybrid_without_dense_leg_503(monkeypatch):
     _runtime_env(monkeypatch)
     monkeypatch.delenv("IKB_DENSE_VECTOR_CACHE", raising=False)
