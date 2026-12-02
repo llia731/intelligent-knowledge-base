@@ -459,3 +459,24 @@ content）疑似服务模板问题；④判分器三连 bug（工具名比对错
 ⑤建议：换与否则看 **opencode 实盘 A/B**（向既有 internal provider
 加 qwen3.5-122b 注册 = 同网关零新凭据，再跑一个受控 worktree 任务
 双模型对比），未经实盘不动 opencode 默认。
+
+**OPENCODE 实盘 A/B（2026-12-02，业主批准注册实施）**：注册
+`qwen3.5-122b`/`coder`/`deepseek-v4.1-flash` 进既有 internal provider
+（同网关同凭据路径，零新密钥处理，config 热加载验证）。同受控任务
+（`pceval_rollup.py` CLI + pytest 测试，独立机械验收：pytest 复跑/
+CLI 实测数字与我独立计算比对/git status 范围检查）×四模型
+隔离 worktree（GLM-5.3 控制组）。**结果：四者全部通过验收，质量无
+可分辨差异**（数据均与 pooled 件互证一致；qwen 5 测试、coder 6、
+deepseek 5、GLM 8——GLM 测试最全且主动清理 __pycache__，schema
+不符四者均如实退出码 2 处理）——**chat 微基准对 GLM 的指令贴合
+负面信号在代理形态未复现**（坐实"chat≠代理"边界）。wall 差异：
+qwen/deepseek ~40-60s，GLM 观察 ~6.5min（mtime 口径；混杂因素：
+调度/探索风格，但与 chat 基准 10× 延迟方向一致）。别名后端相同
+⇒ coder 无独立价值；deepseek-v4.1-flash 兼主裁（产品链角色分立
+规矩，开发链不受限）。产物 `artifacts/eval/opencode-ab-20261202/`
+（sha16：qwen A026AAD9F17DAE5D/A111FE27161A132F、coder
+D79E1C98A76788E6/2A5BB975582D428C、dsflash 4977645907D21032/
+12EDE50CC999E619、glm 1D1A3438E156A61E/4C8E73186808CE69）。
+**建议（待业主拍板）**：opencode 默认可切 qwen3.5-122b
+（质量零回退证据、速度优势存在、GLM 保留注册随时可回），或维持
+GLM 默认（连续性优先）——一行 config 可逆。
