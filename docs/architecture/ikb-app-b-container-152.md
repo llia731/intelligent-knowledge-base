@@ -297,6 +297,7 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl（2026-12-02 起内�
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
 | 2026-12-02 工装缺陷公开更正：`scripts/secret-leak-scan.py` 在 Windows GBK 控制台经 PowerShell 调用时子进程 reader 线程 UnicodeDecodeError 崩溃（首次跑**不算通过**）；`-X utf8` 重跑 clean 0 hits 后才充当门禁结论。**同日修复**：diff 捕获改字节流+显式 `utf-8(errors=replace)`（脚本不依赖控制台 locale）；三重验证=默认模式 clean / `-X utf8` 回归 clean / 伪造 PAT canary 命中且零值回显 exit 1。commit `077a3d3` 之后批次 | — |
+| 2026-12-02 golden 数据集机械质量校验（能力真实性与标注稳定性问题验证）：6 项机械校验全过——S1 计数自洽（421 题 verdict 与头部声明一致）/ S2 引用完整性（expected_docs 全 ⊆ 快照 89 份，零缺失）/ S3 零重复文本零空题 / S4 no_answer 语义零冲突（2 题机器改判+5 合成题）/ S5 差分 12 题证据字段零缺失 / S6 血缘澄清（v1 头部声明的 `2bb7997b` 为**语料快照哈希**与 RUN-ESIK 一致，非 v0 文件哈希——如实披露措辞易误读）；golden-v1 文件 sha16 `27B534D19524DB4A` 与成果索引既有登记一致，v0 文件 sha16 `F971D4BE2D0BB649`（新登记）。语义层验证仍需 40 题人审（机械检不出"标错文档"） | 校验脚本+报告 `92DE8A80AA4F49F6` / `6D7BC6C7F2B5EFB1` |
 | PR `feat/rag-pipeline-m1`→`main`（relay 推送成功后启动） | [#19](https://github.com/llia731/intelligent-knowledge-base/pull/19) |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
 
