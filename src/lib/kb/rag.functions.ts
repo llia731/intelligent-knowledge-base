@@ -21,6 +21,7 @@ export type RagErrorCode =
   | "RAG_CONFLICT"
   | "RAG_INVALID"
   | "RAG_UNAVAILABLE"
+  | "RAG_GENERATOR_BUSY" // 503 GENERATOR_BUSY：预算满额快速拒绝（可重试；排队 UX 2026-12-02 分立）
   | "RAG_TIMEOUT"
   | "RAG_BAD_RESPONSE";
 

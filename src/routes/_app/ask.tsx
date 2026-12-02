@@ -158,6 +158,13 @@ function AskPage() {
             answer: result.answer ?? `拒绝作答（${result.answerStatus}）`,
             ms: Math.round(performance.now() - started),
           });
+        } else if (result.code === "RAG_GENERATOR_BUSY") {
+          // C-排队 UX（2026-12-02）：rag-core 设计为快速拒绝、不排队——前端如实呈现
+          // "模型忙/稍后可重试"，不编造"前方 N 人"队列位（服务器并无队列深度数据）。
+          patchMessage(chat.id, pendingId, {
+            pending: false,
+            content: `模型忙（请稍后重试）：${result.message}`,
+          });
         } else {
           patchMessage(chat.id, pendingId, {
             pending: false,

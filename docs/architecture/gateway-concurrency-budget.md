@@ -126,3 +126,60 @@
 - 首轮 qa_retry 相因同一缺陷无真正重试（err=null 触发提前 break）→ 该相
   首轮数字**作废**，以 R2（`error_code` 修正后重跑）为准；本轮 4 分钟内
   单独重跑，未烧多余网关配额。
+
+## 8. C-排队 UX 前端件实录（2026-12-02，C2 收官后）
+
+### 8.1 代码接缝（4 文件，本地 pytest/tsc 全绿）
+
+- `rag-client.server.ts`：503 按 upstream `error_code` 分立——`GENERATOR_BUSY` →
+  **`RAG_GENERATOR_BUSY`**（retriable 透传），与持续型 `RAG_UNAVAILABLE`（依赖
+  不可用）分立；不再把"模型忙可重试"混入"服务不可用"。
+- `rag.functions.ts`：错误码类型补 `RAG_GENERATOR_BUSY`；`ragHttpStatus` 原样
+  透传（catch 处 `if (error instanceof RagClientError) return ragHttpStatus(error)`）。
+- `ask.tsx`：RAG 分支 Rus 分立渲染——`模型忙（请稍后重试）：{上游 message}`；
+  **不编造队列深度**（服务器无队列数据，如实呈现快速拒绝+可重试，不假装"前方 N 人"）。
+- `rag-client.test.ts`：新增分立断言（GENERATOR_BUSY ≠ INGEST_COMMIT_DISABLED，
+  同为 503 但映射不同码）——7/7 过（node20 经 jiti 等价执行，仓库 strip-types
+  路径需 node≥22.6，本地 v20 用 jiti 直跑同文件，断言零改动；152 部署侧 node24
+  走原路径）；`tsc -p tsconfig.json` 0 错。
+
+### 8.2 在役部署实录（ikb-app-b:20261202.1）
+
+- 本地 vite 直调构建（NITRO_PRESET=node-server，auth-on 内联；**不带迁移**，
+  未触碰 DB）→ tar sha16 `283D1153544EC932` 上箱 → `ikb-app-ctc` 换新包名
+  （`ikb-app-authb-build-20261202-queueux.tar.gz`），Dockerfile COPY 行同步指
+  新包（避免 `.5/.9` 那类指旧包错位）→ 镜像 `ikb-app-b:20261202.1`
+  （`b2564392018e`）→ 容器重建（host 网络、env 原样 --env-file 携带、
+  restart=unless-stopped；旧容器配置存
+  `/data/ikb/app/ikb-app-ctc/.ikb-app-b-inspect-pre20261202.json`）。
+- **回滚**：`docker rm -f ikb-app-b && docker run … ikb-app-b:20261201.9`（原
+  env 由 inspect 快照恢复）。
+- 替换后核验：8891 监听在位、`https://10.150.150.152:9443/login` 200（74ms）、
+  容器日志干净；镜像内 grep 确认 SSR 两个 chunk + 客户端 ask chunk 均含新代码。
+
+### 8.3 真浏览器 E2E（`artifacts/c-queueux-e2e.mjs`，9443 自签放行）
+
+- **positive 相**（无占位）：scratch 注册 → /ask 显示服务端 RAG 链注记 → 真实
+  问答 1.5s 返回真生成答案 + 5 条真证据引用（`ask-positive-answered.png`）。
+- **busy 相**（占位中）：箱上 `queueux-saturate.py 100` 占满 2 槽（29 对全 200）
+  → 浏览器 ask **第 1 次尝试即中** 503 GENERATOR_BUSY → UI 如实显示
+  `模型忙（请稍后重试）：…生成并发已达预算上限（2）…`（`ask-busy-busy.png`），
+  且无编造队列文案（"前方第/排队人数"断言通过）。
+- **服务器台账**：8900 health notes `生成并发预算: max=2 … active=0
+  rejected_total=374`（自 C1 入役起累计；本轮 E2E 命中发生在此窗口内，novel
+  journal 无逐条 503 行，计数器为准）；占位端 `SATURATION-DONE pairs=29`。
+- 产物 sha16：busy 截图 `BD7837E38FBD6DE5`、E2E 结果 JSON
+  `D22C4160C55CAFF8`/`344E4766EB471A74`（busy/positive），E2E 脚本
+  `F31E1BD5A4253EEA`，占位脚本 `D368D674431A8A57`。
+
+### 8.4 诚实更正（E2E 工装缺陷两条，公开更正；首两轮结果作废不引用）
+
+- 首版 E2E 断言函数实参/形参错位（描述串进了 `ok` 位）→ 所有断言**恒真假
+  PASS**（正相控与 busy 相首跑的 PASS 均无效）；修正后 positive 相重跑真过
+  （截图+引用为证），busy 相 FAIL 后重跑命中。
+- 占位脚本两版缺陷：初版 curl 直接打 `/v1/qa/answer` 无 HMAC 签名 scope →
+  全部 422（零占用，非速拒证据）；且先以非 root 跑读不了 token 文件。修正为
+  Python 版（与 c2-stress.py 同一 scope 签名逻辑，root 执行）——`artifacts/
+  tasks/remote/queueux-saturate.py`，token/secret 全程零回显。
+- 附注（如实）：rag-core 的 503 快拒不写 journal 逐条日志，权威台账是 health
+  notes 的 `rejected_total` 计数器（本轮观察到 374，含 C2 压测累计）。

@@ -77,6 +77,8 @@ describe("rag client (server-side seam)", () => {
       [403, { error_code: "SCOPE_KB_MISMATCH", message: "kb 不在 scope" }, "RAG_SCOPE_DENIED"],
       [409, { error_code: "REVISION_CONFLICT", message: "修订冲突" }, "RAG_CONFLICT"],
       [503, { error_code: "INGEST_COMMIT_DISABLED", message: "commit 未启用", retriable: true }, "RAG_UNAVAILABLE"],
+      // 排队 UX：预算满额快速拒绝必须与持续型不可用分立（as-is 如实可重试语义）
+      [503, { error_code: "GENERATOR_BUSY", message: "生成并发已达预算上限（2）；可稍后重试", retriable: true }, "RAG_GENERATOR_BUSY"],
     ];
     for (const [status, body, expected] of cases) {
       const { impl } = fakeFetch(status, body);

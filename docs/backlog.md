@@ -55,8 +55,22 @@
       数字只对本窗口负责；脚本 error_code 解析缺陷两条公开更正（qa_retry 首轮作废
       重跑）。实录与指纹见 `gateway-concurrency-budget.md` §7 与
       `artifacts/eval/c2-stress-20261202/`
-- [ ] 排队用户体验（如实呈现"模型忙/前方 N 人"，不假装卡死）
-- [ ] 确认 ragcore 8900/8901 双实例的使用拓扑（负载分担 or 备份 role，实测口径入档）
+- [x] 排队用户体验（如实呈现"模型忙/前方 N 人"，不假装卡死）——2026-12-02 完成
+      并 9443 真浏览器验证：503 GENERATOR_BUSY 分立为 `RAG_GENERATOR_BUSY`
+      （retriable 透传），ask 页如实显示"模型忙（请稍后重试）"附上游真实详情
+      （预算上限 2），**不编造"前方 N 人"**（服务器无队列深度数据）。占满 2 槽
+      真机命中 attempt=1；无占位正相控真问答+真证据照常。E2E 工装两缺陷公开更
+      正（首两轮假 PASS 作废）。实录/截图/指纹见 `gateway-concurrency-budget.md`
+      §8 与 `artifacts/eval/queueux-20261202/`；部署 ikb-app-b:20261202.1，
+      回滚=旧镜像 20261201.9
+- [x] 确认 ragcore 8900/8901 双实例的使用拓扑（负载分担 or 备份 role，实测口径入档）
+      ——2026-12-02 三探针实测（docker ps/容器 conf、systemctl cat 单元、env 文件、
+      ss 监听、health）：**角色分立，非负载分担、也非热备**：8900=RAG_CORE_ANSWER_MODE=llm
+      （问答），8901=evidence_only（仅检索/证据，无生成腿，不能接管问答角色）；
+      业务流量全部固定走 8900（app 两套 env 的 RAG_CORE_BASE_URL 均指 127.0.0.1:8900），
+      8901 当前**零业务消费者**（评测/演示端口）；在役链 9443(ikb-tls nginx ssl)→
+      8891(/srv/ikb-app app-B)→8900。8901 的定位如实在档：evidence_only 形态的
+      评测/演示端口，如需负载分担须改 app 侧上游路由（当前无此配置）
 - [ ] TLS 证书正式化（现为自签，浏览器需手动放行）
 
 ## D. 数据与模型决策（数据到位后开做）

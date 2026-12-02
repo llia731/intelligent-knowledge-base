@@ -19,6 +19,7 @@ export type RagErrorCode =
   | "RAG_CONFLICT" // 409：修订冲突
   | "RAG_INVALID" // 422：请求体不满足 rag-core 校验
   | "RAG_UNAVAILABLE" // 503：依赖不可用（commit 未启用/生成器不可用/索引写失败）
+  | "RAG_GENERATOR_BUSY" // 503 error_code=GENERATOR_BUSY：预算满额快速拒绝（可重试；与持续型不可用分立，C-排队 UX 2026-12-02）
   | "RAG_TIMEOUT"
   | "RAG_BAD_RESPONSE"; // 非 JSON/结构异常
 
@@ -137,7 +138,13 @@ export function createRagClient(opts: {
         422: "RAG_INVALID",
         503: "RAG_UNAVAILABLE",
       };
-      throw new RagClientError(map[res.status] ?? "RAG_BAD_RESPONSE", message, {
+      // 排队 UX（2026-12-02）：GENERATOR_BUSY=预算满额快速拒绝（retriable=true），
+      // 与持续型 503"依赖不可用"分立——如实给前端"模型忙可重试"，不假装排队。
+      const code: RagErrorCode =
+        res.status === 503 && err.error_code === "GENERATOR_BUSY"
+          ? "RAG_GENERATOR_BUSY"
+          : map[res.status] ?? "RAG_BAD_RESPONSE";
+      throw new RagClientError(code, message, {
         status: res.status,
         retriable: err.retriable,
       });
