@@ -141,6 +141,8 @@
 | `2f1258114ca12b8e` | （audit 侧）`external-review-RECEIVED-20261202.md` | **外部审查原文留档**（业主 2026-12-02 从外部 LLM 会话原样粘贴回传；外部读锚 `a70cd16`；本方核验：15 处行号引用逐行命中、12 个关键数字与实录一致，无更正项；结论"现有路线可行沿用/P4 有条件/P5 暂缓生产"与 roadmap 同向，作外部佐证；逐条处置见 backlog G 段） |
 | `389fed295ba835b3` | （docs 侧）`insightpro-trial-proposal-20261202.md` | InsightPro 条款卡片小试提请案（外部审查新增建议的立项前评估页：目标/最小小试口径/五项对照判据/成本边界/待批三点） |
 | `a906052bb1fb3316` | （scripts 侧）`external40-adjudication-pack-builder.py` | 40 题外部裁决材料包生成器（可复算；逐件泄漏门禁；与快照/打分包均不含生成） |
+| `131c8ddfc69b4c1d` | （golden-review 侧）`external40-answers-GPT6-20261202.json` | **external-2 层裁决回传（原样落盘）**：GPT-6 Codex 全裁 40 题，provenance 三条复述齐+30/89 覆盖边界自报；分布 keep20/questionable8/relocate3/expand2/no_answer7；经回灌脚本三闸干跑全过 |
+| `fe90f349bb2a8d60` | （out 侧）`out-external2-GPT6-20261202/human40-ingest-report.json` | external-2 差分报告：差分 10 题（5 处裁决变更+5 处同值修正文档列表）+重跑对照清单 10 题；本次未跑 --apply（external-2 不写 human 层）；我方抽查实核 3 题逐字命中/q0117 行号偏差如实记录 |
 | `5b139a3fe6e25c4d` | `external40-adjudication-20261202.zip` | **外部 LLM 全裁 40 题材料包**（2026-12-02 业主拍板"外部全裁、external-2 层、人审另排"后产出；34 文件=任务书[五值域 keep/questionable/relocate/expand/no_answer+输出模板+三条复述] + README + snapshot-meta + 40 题打分包 `97bbe86fc8c728e3` + 30 份被引快照全文[带 title/collection/sensitivity 抬头] + manifest 逐件 sha16；452KB；自检三方指纹 PASS、值域与回灌脚本对齐 PASS。首版重打披露：任务书一句缠句修正，`05325AA412990B3F`→`5B139A3FE6E25C4D`，差异仅任务书文字） |
 
 排他说明：外部核验包不替代 40 题人审（外部 AI 复核 vs 人工语义层终审，互补不互替）；

@@ -103,15 +103,19 @@
       qwen3-instruct）+ 业主拍板换序 → 允许列表序
       `qwen3.5-122b,qwen3-instruct,GLM-5.3` 受控执行完成（152 文档
       §10 CUTOVER 记录）；GLM-5.3 降兜底位未退役
-- [ ] golden 标签升级：**2026-12-02 业主改道——外部 LLM 全裁 40 题先行（external-2
+- [ ] golden 标签升级：**2026-12-02 业主改道——外部 LLM 全裁 40 题已完成（external-2
       层），人审另排**。执行面此前已备好（批案 v2 比选定稿 40 题 = AI 差分 12 ∪
       拒答域 7 ∪ 多文档 4 ∪ 实测弱 25 去重；打分包 `human40-review-pack-
       20261202.json` `97BBE86FC8C728E3`）；外部裁决材料包
-      `external40-adjudication-20261202.zip` `05325AA412990B3F`（打分包+30 份被引
-      快照全文+任务书五值域/输出模板/三条复述；35 件 manifest 逐件三方指纹
-      PASS）待业主上传外部模型；产出回灌走既有脚本三闸（覆盖/值域/合成闸），
-      归档 golden **external-2 层、不升 human-confirmed**；差分报告+重跑对照我侧
-      执行。human-confirmed 保留待业主排期（工作台 `49ECFF42B5269482` 一键即开）
+      `external40-adjudication-20261202.zip` `5B139A3FE6E25C4D`（打分包+30 份被引
+      快照全文+任务书五值域/输出模板/三条复述；manifest 逐件三方指纹
+      PASS）业主已上传外部模型并回传裁决。**外部产出（GPT-6 Codex）已回灌**：
+      三闸干跑全过（`out-external2-GPT6-20261202/human40-ingest-report.json`
+      `FE90F349BB2A8D60`），分布 keep20/questionable8/relocate3/expand2/
+      no_answer7、差分 10 题、抽查实核 3 题（q0008 条款逐字命中；q0118 零命中
+      支持 no_answer；q0117 结论成立但行号偏差已记录）；**未跑 --apply，golden
+      仍是 external-2 层、不升 human-confirmed**。剩余：10 题受影响重跑对照
+      （需在役管线，152 侧任务）；人工终审保留待业主排期（工作台即开）
 - [ ] L4 多跳题收集：业务真实出现才入库，不捏造（硬闸）
 
 ## E. 产品缺口（长期候选，均为原产品文档"正式业务缺口"既有项，非新立项）
