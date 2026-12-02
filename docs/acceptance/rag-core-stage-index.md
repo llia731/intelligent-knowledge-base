@@ -124,6 +124,10 @@
 | `8ec58883df02c3ee` / `712043f26d6b3702` | EVIDENCE-TRACE.json / EVIDENCE-AUDIT.json | 证据溯源：83/83 IN-SCOPE、0 条编造；328 条逐字 + 83 条转述型审计 |
 | `917eca5d87d2f07e` | verdicts_merged.json | 421 条合并判定明细（batch_01..08 原始判定 + 修正） |
 | `7f6afeef742e6581` | SEED-GOLDEN-REVIEW.md | seed golden-v1（17 条）独立复核：17/17 正确（fixtures 未动） |
+| `92de8a80aa4f49f6` / `6d7bc6c7f2b5efb1` | GOLDEN-MECHANICAL-VERIFY-20261202.json / golden-mechanical-verify-20261202.py | 机械层质量校验（2026-12-02）：S1-S6 六项全过、可复算；S6 澄清 v1 头部哈希口径（语料快照哈希，非 v0 文件哈希） |
+| `97bbe86fc8c728e3` | human40-review-pack-20261202.json（生成器 build-human40-pack.py `1e2e351ef7cad781`） | 40 题人审打分包（案 v2 比选定稿：A 拒答域 7 ∪ B 差分 12 ∪ C 多文档 4 ∪ 实测弱 25 去重；逐题=标注事实+LEG3R 主裁实测+幻觉旗标） |
+| `49ecff42b5269482` | human40-worksheet-20261202.html | 40 题人审工作台（本地零网络；内嵌 30 份被引文档全文；localStorage 草稿+JSON/MD 导出；Edge headless 渲染+交互冒烟 PASS；首版 persistSave 缺陷同日修复已披露） |
+| `43c3f0cc8522e84c` | human40-review-ingest.py | 回灌脚本（三道闸全实测：覆盖闸/TEST-FIXTURE 合成闸/差分核；dry-run 机制自测全过；--apply 写 golden-v1.1 human_* 层，真实回灌首执时验证） |
 
 机器草稿基准：`artifacts/corpus/bimgis-zhidu-2026-11/queries/golden-v0.yaml`
 sha256 `f971d4be2d0bb649…`（原件未改动）；语料快照 `snapshot.json` sha256 `2bb7997b6eb6e3d9…`；
