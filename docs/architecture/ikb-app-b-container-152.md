@@ -241,6 +241,14 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
   `/srv/ikb-app/server/index.mjs` 取入口，历史包是 `-C .output .` 扁平
   布局；轮换时打成 `.output/` 嵌套布局 → 容器崩溃循环。修法：保持扁平。
   教训：轮换产物前先核对 entrypoint 的取件路径，别推断。
+- **（2026-12-02 LEG5 轮）ssh 会话长任务回收**：eval 长任务以
+  `nohup … &` 挂后台，ssh 客户端命令注入包装失手导致进程仍挂在会话
+  服务树内——会话结束进程被静默回收（无 OOM、无 traceback、零产物、
+  零日志尾部，journalctl -k 确认无 kill 记录）。修法与惯例：
+  **长任务一律 `systemd-run --unit=<tag>` 瞬态单元托管（exit 状态进
+  journal，与 ssh 会话解耦）**，禁用裸 nohup/ssh 内联后台；看门脚本
+  也同样先 scp 成文件再 `bash` 执行（PowerShell 内联 `$(...)` 会被
+  本地提前展开，此教训同 session 复犯两次，一并入档）。
 
 ## 9. 指纹索引
 
@@ -260,6 +268,7 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | PCEVAL leg4 回传归档 `PCEVAL-LEG4-20261202-owner-returned.json`（逐字留回；**业主拍板认定=业主独立打分表（2026-12-02）；来源=外部 LLM 评测**） | `BE937E5160E12E0D` |
 | PCEVAL leg4 回传对照表 `PCEVAL-LEG4-20261202-owner-returned.md`（业主分×主裁×交叉联排） | `02DD42B0EB02C2C7` |
 | PCEVAL leg4 一致率分析 `PCEVAL-LEG4-20261202-agreement-analysis.json`（机械联接统计，§7 定稿依据） | `E5D1357C3365DB75` |
+| PCEVAL leg5 试点 `PCEVAL-LEG5-PILOT-20261202T021445Z.json`（新模型候选对照，n=38，§10） | `9FC8CFB52E90BB19` |
 | relay bundle（增量 `a42d6dc..77cb332`：leg4 回传归档+一致率入 §7；push `a42d6dc..77cb332` 快进） | `8050626A37FB414B` |
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
@@ -343,3 +352,18 @@ GLM-5.3 mean≈12.5s，qwen3-instruct mean≈2.3s（差~5.4×，模型默认序�
 §7 依此定稿。建议终态：**qwen3-instruct 默认序首位**（回传批忠实度方向与主裁
 一致 4.2>3.9；完整度 4.6≈4.5 打平，幅度小不改判），待业主对**生产部署变更**
 放行后走受控窗口。详见 `docs/acceptance/package-c-quality-eval-20261201.md`。
+
+**LEG5 候选试点（2026-12-02）**：`PCEVAL-LEG5-PILOT-20261202T021445Z.json`
+sha16 `9FC8CFB52E90BB19`。业主提名 `qwen3.5-122b` 后首查目录=19 模型；
+前置探测：122b 裸 user 形态思考吃满 token（LEG3 同款）且
+`enable_thinking=false` 不生效——正式 chat 形态（system+user+
+chat_template_kwargs）则 38/38 reason_len=0（**不外推，两形态分别记录**）。
+试点：38 查询（分层步进+锚点；LEG2 双模型证据 6 条不一致如实登记，重放
+统一用 GLM 行证据）、三候选同证据同参数（4000/0.2）重放、主裁
+deepseek-v4.1-flash：**qwen3.5-122b faith 4.763 / compl 4.553 / evsup
+0.959 / 1.96s / 零故障**，逐题胜 7 平 28 负 3 于现役 qwen3-instruct
+（4.658/4.500/0.941/1.97s 同查）；qwen3.8-next 介于两者。信号为正、
+幅度 0.05-0.1 属试点噪声量级。结论口径：试点 n=38 只对该样本负责；
+换序属生产 env 变更**待业主放行**（建议：n=100 确认轮 → 受控窗口
+改允许列表序）。首轮跑批被 ssh 会话静默回收 → systemd-run 托管重跑
+（§8 教训条）。
