@@ -249,6 +249,20 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
   journal，与 ssh 会话解耦）**，禁用裸 nohup/ssh 内联后台；看门脚本
   也同样先 scp 成文件再 `bash` 执行（PowerShell 内联 `$(...)` 会被
   本地提前展开，此教训同 session 复犯两次，一并入档）。
+  **（更正 2026-12-02 切机轮）**：切机轮发现试点双产物
+  （`021252Z`/`021445Z` 同题题集 38/38、同协议双跑）——首轮 nohup
+  **实际跑完并落盘**，"静默回收零产物"初诊有误（误诊源于：产物在
+  运行结束才落盘而中途核实、加之看门 pgrep 模式失配使其提前返回）。
+  初诊条按事实保留、此处更正；**systemd-run 托管惯例维持不变**
+  （启动确认、journal 全程、退出状态可考，双证据优于裸后台）。
+- **（同日切机轮）服务就绪门**：`systemctl is-active` 回 active 早于
+  应用真正 bind 端口——ragcore@8900 重启后脚本在 health 步直连
+  127.0.0.1:8900 得 Connection refused 崩溃（未捕获异常）。修法：
+  就绪判定一律 **TCP connect 轮询直到连上**（`is-active` 只作前置
+  条件），变更类脚本所有探活步必须套 try/except 落盘报告。
+- **（同日，代码）Python `and` 链真值语义**：`A and B and C and x.strip()`
+  在全真时返回末操作数（答案字符串）而非布尔——判定成立但日志打印
+  令人误解；布尔判定一律 `bool(...)` 包裹。
 
 ## 9. 指纹索引
 
@@ -271,6 +285,8 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | PCEVAL leg5 试点 `PCEVAL-LEG5-PILOT-20261202T021445Z.json`（新模型候选对照，n=38，§10） | `9FC8CFB52E90BB19` |
 | PCEVAL leg5 确认轮 `PCEVAL-LEG5-CONFIRM-20261202T022901Z.json`（n=100，排除试点样本，§10） | `004B41E3562303B1` |
 | PCEVAL leg5 合并决策包 `PCEVAL-LEG5-MERGED-20261202.json`（n=138 口径核对后合并） | `DB99EEE684B21692` |
+| LEG5 切机补验 `LEG5-CUTOVER-RESUME-20261202T022901Z-verify.json`（默认路由+降位冒烟，决策 changed_ok） | `D98A2B709DF5BD83` |
+| LEG5 切机二次冒烟 `LEG5-CUTOVER-SMOKE2-20261202.json`（q0024 换题路由实证） | `B2B95EF1781F9B51` |
 | relay bundle（增量 `a42d6dc..77cb332`：leg4 回传归档+一致率入 §7；push `a42d6dc..77cb332` 快进） | `8050626A37FB414B` |
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
@@ -367,8 +383,10 @@ deepseek-v4.1-flash：**qwen3.5-122b faith 4.763 / compl 4.553 / evsup
 （4.658/4.500/0.941/1.97s 同查）；qwen3.8-next 介于两者。信号为正、
 幅度 0.05-0.1 属试点噪声量级。结论口径：试点 n=38 只对该样本负责；
 换序属生产 env 变更**待业主放行**（建议：n=100 确认轮 → 受控窗口
-改允许列表序）。首轮跑批被 ssh 会话静默回收 → systemd-run 托管重跑
-（§8 教训条）。
+改允许列表序）。首轮 nohup 跑批与 systemd-run 托管重跑**双产物并存**
+（`021252Z`/`021445Z` 同题集 38/38 同协议，决策包以托管轮 `021445Z`
+为准；首轮 own 分 faith 4.868/compl 4.605，方向一致幅度同级；初诊
+"静默回收零产物"更正见 §8）。
 
 **LEG5 确认轮（2026-12-02，业主批准 n=100）**：
 `PCEVAL-LEG5-CONFIRM-20261202T022901Z.json` sha16 `004B41E3562303B1`
@@ -391,3 +409,30 @@ d_faith：-1×5、0×122、+1×11（均值 +0.043，中位 0）。
 零故障、延迟同档——数据支持换序但优势幅度小；换序=生产 env 变更，
 **须业主放行**，建议允许列表序 `qwen3.5-122b,qwen3-instruct,GLM-5.3`
 + 受控窗口冒烟（含思考形态负例：裸 user 探测用例防参数回归）。
+
+**LEG5 CUTOVER（2026-12-02，业主明示"切换默认序到 qwen3.5-122b"放行）**
+：受控执行 `pceval-leg5-cutover.py`：预检门（在役密钥自检：LEG2 生产
+验证的内联 sign_scope，与 `ragcore.security.scope` canonical 序列化
+逐字同型 + verify 自检——箱上 system python3 无 ragcore 模块（仅
+`/data/ikb/app/venv` 有），消除解释器假设）→ 生产形态探针（1024 +
+在役 `IKB_CHAT_EXTRA_PARAMS={"chat_template_kwargs":{"enable_thinking":
+false}}` 合并 → finish=stop content=227 reason_len=0 PASS；裸 1024
+诊断=reason_len=342 但 content 仍在——预算内思考未吞正文，在役 extra
+注入下 reason_len=0）→ env `IKB_CHAT_MODELS` 单行改写
+`qwen3-instruct,GLM-5.3` → `qwen3.5-122b,qwen3-instruct,GLM-5.3`
+→ restart ragcore@8900 → 冒烟。过程两段：
+①主脚本在 health 步因"systemctl active≠端口就绪"Connection refused
+崩溃（§8 就绪门教训，env 已改+重启完成+冒烟未做）；
+②补验 `pceval-leg5-cutover-verify.py`（TCP 就绪轮询 0.0s 即通）：
+health status=ok（generator=down=配置未 live 标称，app 层设计内诚实
+口径非故障）、冒烟1 默认路由（无 model_id）→ **model_id=qwen3.5-122b
+answer_status=generated 0.74s**、冒烟2 显式 qwen3-instruct →
+generated 1.08s（降位可用）；二次冒烟 `pceval-leg5-smoke2.py` 换题
+q0024 默认路由 → **qwen3.5-122b generated 3.6s 带证据 8 条
+route_ok_second_query**，8900/8901 均 active（8901=evidence_only
+不生成，进程内旧序待自然拾取，行为无影响，如实记录）。
+**决策：`changed_ok`。回滚路径固化：`IKB_CHAT_MODELS=qwen3-instruct,
+GLM-5.3` + restart（一行可逆）。** 归档：
+`LEG5-CUTOVER-RESUME-20261202T022901Z-verify.json`
+sha16 `D98A2B709DF5BD83`、`LEG5-CUTOVER-SMOKE2-20261202.json`
+sha16 `B2B95EF1781F9B51`。
