@@ -260,6 +260,8 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | PCEVAL leg4 回传归档 `PCEVAL-LEG4-20261202-owner-returned.json`（逐字取回，定性=AI辅助初评待复核） | `03E6646ED676658A` |
 | PCEVAL leg4 回传对照表 `PCEVAL-LEG4-20261202-owner-returned.md`（业主分×主裁×交叉联排） | `607B02D319350908` |
 | PCEVAL leg4 一致率分析 `PCEVAL-LEG4-20261202-agreement-analysis.json`（机械联接统计） | `970B6F67934B46E1` |
+| relay bundle（增量 `a42d6dc..77cb332`：leg4 回传归档+一致率入 §7；push `a42d6dc..77cb332` 快进） | `8050626A37FB414B` |
+| relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
 | PR `feat/rag-pipeline-m1`→`main`（relay 推送成功后启动） | [#19](https://github.com/llia731/intelligent-knowledge-base/pull/19) |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
