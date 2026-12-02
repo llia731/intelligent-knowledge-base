@@ -269,6 +269,8 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl -k https://10.150.150
 | PCEVAL leg4 回传对照表 `PCEVAL-LEG4-20261202-owner-returned.md`（业主分×主裁×交叉联排） | `02DD42B0EB02C2C7` |
 | PCEVAL leg4 一致率分析 `PCEVAL-LEG4-20261202-agreement-analysis.json`（机械联接统计，§7 定稿依据） | `E5D1357C3365DB75` |
 | PCEVAL leg5 试点 `PCEVAL-LEG5-PILOT-20261202T021445Z.json`（新模型候选对照，n=38，§10） | `9FC8CFB52E90BB19` |
+| PCEVAL leg5 确认轮 `PCEVAL-LEG5-CONFIRM-20261202T022901Z.json`（n=100，排除试点样本，§10） | `004B41E3562303B1` |
+| PCEVAL leg5 合并决策包 `PCEVAL-LEG5-MERGED-20261202.json`（n=138 口径核对后合并） | `DB99EEE684B21692` |
 | relay bundle（增量 `a42d6dc..77cb332`：leg4 回传归档+一致率入 §7；push `a42d6dc..77cb332` 快进） | `8050626A37FB414B` |
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
@@ -367,3 +369,25 @@ deepseek-v4.1-flash：**qwen3.5-122b faith 4.763 / compl 4.553 / evsup
 换序属生产 env 变更**待业主放行**（建议：n=100 确认轮 → 受控窗口
 改允许列表序）。首轮跑批被 ssh 会话静默回收 → systemd-run 托管重跑
 （§8 教训条）。
+
+**LEG5 确认轮（2026-12-02，业主批准 n=100）**：
+`PCEVAL-LEG5-CONFIRM-20261202T022901Z.json` sha16 `004B41E3562303B1`
+（100 条全新查询，排除试点样本与锚点，同口径；systemd-run 托管 900s，
+300 generation+300 判断全部成功零故障）。**合并决策包
+`PCEVAL-LEG5-MERGED-20261202.json` sha16 `DB99EEE684B21692`（n=138，
+同口径两轮机械合并，口径核对通过方合并）**：
+
+| | qwen3.5-122b | qwen3.8-next | qwen3-instruct（现役） |
+|---|---|---|---|
+| 忠实度 | **4.812** | 4.790 | 4.768 |
+| 完整度 | **4.616** | 4.594 | 4.580 |
+| 证据支撑 | **0.968** | 0.964 | 0.961 |
+| 延迟 s | 1.892 | **1.785** | 1.858 |
+| 故障 | 0/138 | 0/138 | 0/138 |
+
+逐题（122b vs 现役）：胜 14 / 平 117 / 负 7；差值分布
+d_faith：-1×5、0×122、+1×11（均值 +0.043，中位 0）。
+**结论口径（如实）**：122b 非劣且三指标小幅一致占优、2:1 净胜比、
+零故障、延迟同档——数据支持换序但优势幅度小；换序=生产 env 变更，
+**须业主放行**，建议允许列表序 `qwen3.5-122b,qwen3-instruct,GLM-5.3`
++ 受控窗口冒烟（含思考形态负例：裸 user 探测用例防参数回归）。
