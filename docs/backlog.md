@@ -18,6 +18,14 @@
 - [x] 抽查表 20 条交付业主（表内无裁判分实证=数值泄漏 0；文件
       `artifacts/eval/PCEVAL-LEG4-20261201T150750Z-worksheet.md` sha16
       `68B08BAE5DB753CA`，152 源区可取）
+- [x] C 段收尾批次 relay 推送（2026-12-02 完成，**业主当次明示确认**后执行，为
+      推送门禁规矩首例）：泄漏扫描 clean（0 hits，Windows 控制台须
+      `python -X utf8` 调用）→ 增量 bundle `4ff4df49..c7411c5` 共 5 commits
+      （门禁规矩/排队UX/TLS/时效注记/文档整合，sha16 `3B7A513782224E39`）→
+      箱上凭据 stdin 注入推送，`4ff4df4..c7411c5` 快进，GitHub API 实核远端
+      HEAD=`c7411c5df3` 与本地一致
+- [ ] `scripts/secret-leak-scan.py` Windows 健壮性：GBK 控制台下子进程 reader
+      线程崩溃（已公开更正，未修前各端一律 `-X utf8`）——(我)
 
 ## B. 业主侧动作（依赖 A 完成或由你决定时点）
 

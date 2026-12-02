@@ -293,8 +293,10 @@ TLS 入口     sudo docker ps --filter name=ikb-tls；curl（2026-12-02 起内�
 | LEG5 切机二次冒烟 `LEG5-CUTOVER-SMOKE2-20261202.json`（q0024 换题路由实证） | `B2B95EF1781F9B51` |
 | OPENCODE 模型选型基准 v2 `OPENCODE-BENCH-V2-20261202.json`（目录别名归并 + chat 微基准，工具链侧） | `8FFEE61B96693034` |
 | relay bundle（增量 `a42d6dc..77cb332`：leg4 回传归档+一致率入 §7；push `a42d6dc..77cb332` 快进） | `8050626A37FB414B` |
+| relay bundle（增量 `4ff4df49..c7411c5` 共 5 commits：推送门禁规矩/排队UX/TLS/时效注记/文档整合；**业主 2026-12-02 明示确认后**推送，为先过泄漏扫描（clean, 0 hits）的首次门禁流；GitHub API 实核远端 HEAD=`c7411c5df3` 与本地一致；箱上推送凭据 env 文件经 root awk 元核：值尾带 `\r`（CRLF 写入），本轮**不动凭据文件**，仅在内存剥 CR 后推送成功——建议 root 侧择机改存 LF 版） | `3B7A513782224E39` |
 | relay bundle（增量 `2789da2..a42d6dc`：C1 并发预算+解阻塞；push `2789da2..a42d6dc` 快进） | `943F652E31B1341F` |
 | relay bundle（全量，933MB 含原型资产；提交 `f3a5abc`，push `4672543..f3a5abc` 快进；**下轮起改增量 bundle**） | `2C6DEBAB81B87283` |
+| 2026-12-02 工装缺陷公开更正：`scripts/secret-leak-scan.py` 在 Windows GBK 控制台经 PowerShell 调用时子进程 reader 线程 UnicodeDecodeError 崩溃（首次跑**不算通过**）；`python -X utf8` 重跑 clean 0 hits 后才充当门禁结论。脚本对非 UTF-8 环境的健壮性待修（列 backlog，未修前各端一律 `-X utf8` 调用） | — |
 | PR `feat/rag-pipeline-m1`→`main`（relay 推送成功后启动） | [#19](https://github.com/llia731/intelligent-knowledge-base/pull/19) |
 | 容器 ssh 公钥指纹 | `0r4DrerGfevKCdDMQAsxUtfWur3GdX5Mo9hR+yEukTA` |
 
