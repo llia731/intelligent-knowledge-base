@@ -136,6 +136,7 @@
 | `b21f3e22e78031a0` | （scripts 侧）`scripts/external-audit-pack-builder.py` | 核验包生成器（可复算；双包模式；含出包泄漏门禁与 manifest） |
 | `db5e585efa6d7fee` | external-audit-pack-20261202.zip | honesty 包：**台账诚实性核验**（38 件 + 使命书四探针 P1-P4 + findings schema；215KB；mandate 标题更名致重打 `0305baec…→db5e585e…`，文件集不变） |
 | `c4be76476f9d7bdc` | external-audit-pack-tech-20261202.zip | tech 包：**技术路线先进性与可行性核验**（44 件=同 38 件+6 件实测聚合分析；五探针 T1 选型评级/T2 评测方法论/T3 前瞻路线可行性/T4 工程债/T5 技术押注；components/bets 强制 schema） |
+| `f49635df13905183` | （audit 侧）`external-review-github-brief-20261202.md` | **GitHub 直审版提示词**（业主定：外部 LLM 直接审查 GitHub 仓库，不投喂文件包；A/B/排除三层路径框定——`services/rag-core` 全源码必读、`docs/deploy` 有意排除；锚定 commit 防漂移；五探针 T1-T5 + 输出 schema + 诚实边界三条；内附路线图摘要兜底旧锚读不到 roadmap 的情形；业主侧备忘四条不外贴） |
 
 排他说明：外部核验包不替代 40 题人审（外部 AI 复核 vs 人工语义层终审，互补不互替）；
 回灌按 findings/组件评级逐条实录比对，属 LEG4 口径的外部复核层。
