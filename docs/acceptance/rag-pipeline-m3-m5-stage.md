@@ -776,7 +776,7 @@ systemd 双实例重启。核验（全部真实执行）：
 - **全仓验证矩阵**（受测本次冻结点）：rag-core pytest **119 passed**；typecheck 通过；lint 修正扫描面（eslint ignores 增 `.tmp-driver/**`/`artifacts/**`，消除 35k+ gitignored 产物噪音）后 **0 errors / 34 warnings**（34 条全为既有前端历史警告，本分支未动 `src/`）；
 - **三条环境限制逐条定性（非本分支引入，如实记录）**：npm test 的 2 例 symlink 用例 Windows EPERM；TS 测试 5 文件需 Node≥22.6（本地 v20.16）；`with-app-env.mjs` spawn('vite') 为 POSIX 假设致 Windows 下 dev/build 跳过——标准环境（Linux/Node24）复跑列入 PR 合并前置；
 - **红线全绿**：`git ls-files artifacts`=0、无 .env/.venv/secret/tmp-driver 被跟踪、分支 diff 密钥样式扫描零命中（密钥全程 sudo→env 零入 Git）；
-- PR 说明成稿与分支盘点：`docs/acceptance/m8-pr-prep.md`（§7 62 文件 +6971 行范围、§三可粘贴 PR 稿、§五合并前置）；本轮未推送/未开 PR（待用户决断）。
+- PR 说明成稿与分支盘点：`docs/acceptance/process-records-2026-11.md`（§7 62 文件 +6971 行范围、§三可粘贴 PR 稿、§五合并前置）；本轮未推送/未开 PR（待用户决断）。
 
 ### 19.1 推送执行记录（2026-11-30，152 中继）
 
@@ -1038,7 +1038,7 @@ systemd env 实查确认生效。**建议轮换 152 SSH 密码**（与既有 PAT
 **决策三：M11 接缝方案定稿**——拓扑/scope 签发比选（方案 A ikb-app 后端中介 vs
 方案 B rag-core 直暴露）：**选 A**（零 rag-core 改动、密钥不进浏览器、scope 实时
 窄签发、CORS 归零、审计挂点天然）；B 被排除理由与实施蓝图见
-[决策单](../architecture/m11-frontend-wiring-decision.md)。实施工作包顺序已列。
+[决策单](../architecture/ikb-app-auth-mode-decision.md)。实施工作包顺序已列。
 
 ### 20.9 M11 前端接缝工作包（2026-11-30 同日续作，方案 A 落地 + 三页真机闭环）
 

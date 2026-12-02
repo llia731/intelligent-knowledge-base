@@ -48,4 +48,4 @@ npm run lint
 - [文档导航](docs/README.md)：产品范围、架构、接口草案、部署及验收依据。
 - [架构说明](docs/architecture/overview.md)：页面、组件、知识业务、认证、数据库与服务端模块定位。
 - [最终界面验收索引](docs/acceptance/v1.0/README.md)：14页对照、历史受测版本及证据归档说明。
-- [本轮开发交接](docs/acceptance/handoff.md)：最新整理范围、实际验证与对应提交。
+- [本轮开发交接](docs/acceptance/process-records-2026-11.md)：最新整理范围、实际验证与对应提交。

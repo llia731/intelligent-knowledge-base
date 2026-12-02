@@ -35,7 +35,7 @@
       `/data/ikb/secrets/ikb_llm.env`；token 更新 `/data/ikb/secrets/gh_push.env`
       并顺手为值去 `\r`——**(业主)**
 - [ ] 预拍板：工具化评测阈值（L1/L2 路由正确率 ≥95% 灰度；L3 误答零容忍）——
-      设计稿 `docs/architecture/tool-routing-eval-case-design.md` 等候批示——**(业主)**
+      设计稿 `docs/architecture/rag-tool-notes.md` 等候批示——**(业主)**
 
 ## C. 运营能力（依据：本阶段实测；责任人：我，需你排期）
 

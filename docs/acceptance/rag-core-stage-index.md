@@ -27,7 +27,7 @@
 | [../architecture/rag-service-contract-v0.2.md](../architecture/rag-service-contract-v0.2.md) | 接口细化契约 |
 | [../architecture/ikb-app-auth-mode-decision.md](../architecture/ikb-app-auth-mode-decision.md) | ikb-app 鉴权模式与真库业主决策备忘（三形态互斥、建议 B、授权后执行清单） |
 | [../../services/rag-core/README.md](../../services/rag-core/README.md) | 服务 README：代码地图、运行命令、环境变量、诚实边界 |
-| [v1.0/README.md](v1.0/README.md) / [handoff.md](handoff.md) | 前端 V1.0 验收与仓库交接（独立工作线，与本索引不混用） |
+| [v1.0/README.md](v1.0/README.md) / [process-records-2026-11.md](process-records-2026-11.md) | 前端 V1.0 验收与仓库交接（独立工作线，与本索引不混用） |
 
 ## 2. 代码交付（commit 链；推送状态见 §8 首条——远端停在 M8 快照，M9→M11 增量为 152 中继待推）
 
@@ -58,7 +58,7 @@
 | M10.2（2026-11-30） | **启动对账自愈 + append 幂等**：台账重放后对 ES 幂等覆盖重写（修复误删/漂移增量缺口；失败 boot 不死如实注记）；dense append 只追加不存在 id（重复 commit 不产生重复缓存条目，重启全序对齐不被破坏）；2 项新测试，**pytest 142 passed**（阶段记录 §20.6）|
 | M11（2026-11-30） | **前端接缝三件套（方案 A）+ 三页真机闭环**：scope 实时窄签发（跨语言 known-answer 向量）+ 服务端 HTTP 客户端（错误码映射）+ 五 server 入口（authMiddleware 全过）；kb_id 去硬编码（配置驱动 fail-closed）；检索/问答/上传真机验证（真实修订、8 命中、真实生成 + 5 证据 citation）；**曝光并整改在役缺陷 #1**——serving ES `ikb_chunks_v1` strict 映射漂移（commit 503 事务性回滚 0 污染实证）→ 扩展映射 3 字段整改（零迁移零写入，strict 保持）；**单写者拓扑迁移 8901→8900**（跨实例增量不可见结构边界实证：join_hits 丢无血缘命中）→ **upload→commit→检索可见全链真机闭环 2/2 + 修订推进 `_i2` + 内容幂等实物验证**；es_lex item error 诊断入 503；rag 测试 12 + 判别性 1 → **pytest 143 passed**（阶段记录 §20.9/§20.10）|
 | M11 部署（2026-11-30） | **在役 ikb-app 部署验证实例 152:8890**：node-server 自托管构建（`NITRO_PRESET` env 驱动，默认 vercel 不变）+ Node 24 linux + systemd + 服务端拼装 env（真值不经网络）；auth-off 演示实例口径如实（内网无 auth broker，改鉴权须业主授权；应用数据=内存 PGLite 演示态）；auth-off 运行时缺 `VITE_AUTH_ENABLED` → server fn 401 的部署实测踩坑以 env 对齐修复（零代码改动）；**三页真机复验全绿**（全链 2/2 修订 `_i3`+幂等 4073 不变、问答 ANSWER_WITH_EVIDENCE、五页接缝 5/5）；ikb-pg 15432（9 表）确认为 rag-core 血缘真库、真会话+真库模式待业主拍板（阶段记录 §20.11）|
-| 本次（M8） | docs：PR 前整备（验证矩阵/环境限制定性/红线扫描/PR 说明成稿，`acceptance/m8-pr-prep.md`）+ eslint 扫描面修正（artifacts/.tmp-driver 不再入 lint） |
+| 本次（M8） | docs：PR 前整备（验证矩阵/环境限制定性/红线扫描/PR 说明成稿，`acceptance/process-records-2026-11.md`）+ eslint 扫描面修正（artifacts/.tmp-driver 不再入 lint） |
 
 ## 3. 验证基线与远端（152）可验证状态
 
@@ -213,7 +213,7 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
    （别名分裂/误拓名清单见 §17.3）；③ L3 边语义人工终审（agent 抽验 15 条已记录，
    非人工专家终审）；LLM 全图抽取的"慢"疑虑实测推翻，**语义核验人力才是瓶颈**。
 6b. ~~**ingestion HTTP 任务面**~~ **已交付（2026-11-27，§18，M7 边界=计划级）**：契约 v0.1 四端点中的最后两端点落地——`POST/GET /v1/ingestion/jobs`（文本直提 → parse_gate + chunker 计划，纯计算；commit 需 `IKB_INGEST_COMMIT=1`、仅登记内存态血缘、IndexRevision 不生成/检索不可见），本地 12 项负例+152 实机 18/18 冒烟；**索引可见性已打通（2026-11-30，M10 §20：commit → ES 写入 → IndexRevision 推进 → 词法检索命中，事务性 + 幂等负例锚定；M10.1 §20.4：重启恢复=台账重放（行数=修订序）、dense 增量重建 opt-in 实装（原子续写缓存，重启全序一致重载）——"增量仅词法可见"降为未启用重建时的默认注记）**；**仍开放（运行态/运维侧）**：台账与重建两开关在役启用决断（启用时多实例缓存单写者约束须执行）、MinerU/原文件存储接入（§7-2 并案）、任务记录持久化、152 在役 commit 开通决断；
-6d. ~~**PR 前整备**~~ **已完成（2026-11-27，`docs/acceptance/m8-pr-prep.md`）**：全仓验证矩阵（pytest 119/typecheck/lint 0 errors）、三条环境限制定性、红线扫描全绿、PR 说明成稿；**已推送（2026-11-30，152 中继，远端 HEAD=`d498579` 与本地一致）**；开 PR 待用户/Codex（入口与正文见 m8-pr-prep §6.5/§三）；合并前置=CI（Linux/Node24）复跑 TS 测试腿/build:dev/check:auth 三项；
+6d. ~~**PR 前整备**~~ **已完成（2026-11-27，`docs/acceptance/process-records-2026-11.md`）**：全仓验证矩阵（pytest 119/typecheck/lint 0 errors）、三条环境限制定性、红线扫描全绿、PR 说明成稿；**已推送（2026-11-30，152 中继，远端 HEAD=`d498579` 与本地一致）**；开 PR 待用户/Codex（入口与正文见 m8-pr-prep §6.5/§三）；合并前置=CI（Linux/Node24）复跑 TS 测试腿/build:dev/check:auth 三项；
 6c. ~~**契约文档对齐现实**~~ **已完成（2026-11-27，§18.1）**：`rag-service-contract-v0.1.md` 增补实现状态注记（§〇：search/qa/health 已实机交付、ingestion 计划级、debug 未实现），不再滞后现实；
 7. **解析门禁生产校准**：门禁规则 R1/R2 阈值按更多文类校准；文本层提取并入采集侧工具链。
 8. ~~**五项业主决策**~~ **已拍板（2026-11-30，决策对话，全采纳推荐项，备忘
