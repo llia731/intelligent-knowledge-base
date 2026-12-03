@@ -29,7 +29,7 @@
 | [../../services/rag-core/README.md](../../services/rag-core/README.md) | 服务 README：代码地图、运行命令、环境变量、诚实边界 |
 | [v1.0/README.md](v1.0/README.md) / [process-records-2026-11.md](process-records-2026-11.md) | 前端 V1.0 验收与仓库交接（独立工作线，与本索引不混用） |
 
-## 2. 代码交付（commit 链；推送状态见 §8 首条——远端停在 M8 快照，M9→M11 增量为 152 中继待推）
+## 2. 代码交付（commit 链；推送状态见 §8 首条——2026-12-03 推送 #4 落地，远端 HEAD=`41487e7101651bfc369e8cea1588c40fb834e5c3`）
 
 | commit | 内容 |
 |---|---|
@@ -71,6 +71,7 @@
 | 152 数据库 | 0002/0003 Apply；`ikb_chunk_v2` 7470 行（revision `idx_0fcbd91421a1`，embedding_model=`none-lexical-only` 如实）；v1 计数 4071/3869 未动 | 迁移记录见阶段文档 §6 |
 | 152 ES | `ikb_chunks_v1`（词法腿运行态在用）+ `ikb_chunks_v2`=7470 演示腿；pg_jieba 未建成如实 | 同上 / 阶段文档 §14.3 |
 | 152 服务实例 | **systemd** `ragcore@8900`（llm）/`@8901`（evidence_only），127.0.0.1 only；dense/hybrid 运行态已开通（`IKB_DENSE_VECTOR_CACHE`+`IKB_ES_URL`）；**rerank 重排腿已开通**（用户授权"继续推进"，`IKB_RERANK_ENABLED=1` + `IKB_RERANK_MODELS=bge-reranker-v2-m3`，health `reranker=down` 如实、QA `rr_note` 全命中，§16.1；回退 = 删行 + restart）；M6e smoke 全绿见阶段文档 §14.5，M6f 三臂评测见 §15 | systemd 单元 + smoke 记录 §14.5 / §16.1 |
+| 152 12-03 部署 #4 | **GLM 呈现修复三文件在役落位**（presentation 新建/gateway_client/main，全量 sha 逐位双核；备份 `/data/ikb/backups/ragcore-deploy4-20261203T120739`）+ golden v1.2 交付 `/data/ikb/app/eval/`（sha `CC94D2240AB53E47` 逐位一致）；重启后双实例 active、`/v1/health` 双 200（8900 dense up 4073 chunks + ES 对账完成；**8901 dense 腿 fail-closed**：cache 顺序校验拒载——与本次三文件无关的既有运行态形态，词法/rerank 腿正常，在役 QA 批次不受影响已实证）；**呈现层在役效果核验 10/10 PASS** | PRESENT-VERIFY-20261203.json（§4）+ 152 航次日志 |
 | 152 密钥 | `/data/ikb/secrets/ikb_core.env`、`ikb_llm.env`（600，服务端生成，值从不打印；`IKB_CHAT_MODELS=qwen3-instruct,GLM-5.3`、`IKB_EMBED_MODELS=bge-m3`、`IKB_CHAT_EXTRA_PARAMS` 关思考治理、`IKB_RERANK_MODELS=bge-reranker-v2-m3`） | §8 密钥边界 |
 
 ## 4. 评测产物指纹（`artifacts/eval/`，gitignored）
@@ -109,6 +110,7 @@
 | `01f04aa86ccf31f2` | g2-citation-support-20261202/G2-CITE-SUPPORT-20261202.json（脚本 analyze.py `D521E9DA15B49D90`、摘要 SUMMARY.md `C9A1BFB1E67B7F05`） | **G2 机检原型（外审回灌 G2 收口，backlog §G）**：LEG2 832 行离线数值支撑 doc 级下界 + 三分型（文档ID/chunk后缀回声/真残差）+ 出处点名率。结论：真残差 GLM 42/17 行（支撑率 0.9964）、qwen 4/1 行（0.9993）——无大面积编造；GLM-5.3 呈现缺陷独立记（413/416 元话语泄漏 + 114 行 ID 回声）；两模型出处点名 0；18 行残差与 chunk 级支撑列为后续人工/在役项。**2026-12-03 残差点验收口**（见下行） |
 | `e606739aaa9c1620` | g2-citation-support-20261202/G2-RESIDUAL-REVIEW-20261203.json | **G2 残差 46 token 点验终判（18 行=17 GLM+1 qwen 全覆盖）**：终判分型=条文号跨形态 18（Article NN↔第N条 cn 实读命中）/引用索引 11/chunk 后缀 5/日期变体 2（q0130 `03`↔科研管理办法"自2023年3月1日开始实施"实读）/截断 ID 回声 2（q0137 `20475`、q0356 `0129026`=S3 已清族）/明示计算 4（q0219 240/330/270=基数 400/550/450 与 60% 皆在证据文）/忠实补注 1（q0304 100%↔照常发放）。**正文数值编造=0**；保留位=q0206 `2008`（英文草稿对冲投机值"likely says something like"，自旗标非正文断言，1 个）+ q0219 `280/320`（推导值基数未核到，答案自披"按比例计算"，2 个）。**诚实边界**：点验人=AI 机器辅助判读，非业主署名人审；naive cn 命中与终判分型差 18 处（自动口径把引用索引/chunk 后缀误判 supported——人工复核层不可省）。过程材料：first-pass 上下文检索 `90A116E1528D6DBA`、round2 自动候选 `BF6F1FCAA2B9C691`、脚本四件 `3265504DBD593156`/`C0C1D84E54AA5D7B`/`8820E6B0B70AA12C`（first-pass/round2/round3）/`EF507A1DE21BFCF6`（终判） |
 | `51ec11d94daab18d` | noanswer-zerohit-20261203/NOANSWER-ZEROHIT-20261203.json（探针输出 q0117-probe.out + 日期终核 q0130-q0206-final.txt 同目录） | **no_answer 域余 6 题零命中实核（业主采纳 external-2 后改进清单，在役 ES 直查 ikb_chunks_v1 text 字段）**：na_01..05=CITES/北斗三号/B1C B2a/量子比特等区分词全零命中、其余命中为词法噪声（片段判读无关：如"野生动物贸易公约"命中为合同履约条款）；**q0117 深查定案**={`两书一函` 全库仅 3 短语命中=印发通知封面/附件清单/责任清单职责行；正文结构词（提示单/运作流程/承诺书签订）全零命中；印发通知文档仅 2 chunk——机制正文确不在库}→ q0117 no_answer 双层裁决（golden 原判+external）站住，词面噪声不推翻。执行配置：ES 空 id 0 sudo（executed as liaoluoheng，非 root 面板），与 G2 honesty 注记"chunk 级需在役 ES"相补齐 |
+| `BC0BC3D3A0EC2471` | present-verify-20261203/PRESENT-VERIFY-20261203.json（152 侧原档 `/data/ikb/app/eval/` 同包） | **`51cac0f` GLM 呈现修复在役效果核验（部署重启后真批次 10/10 PASS）**：A 组 8/8=LEG2 实测污染族（元话语/ID 回声）q0001/q0065/q0219/q0356/q0293/q0130/q0240/q0371 在役新生成——英文元话语开头 0、ID 回声形（doc=/bimgis_/裸 16+ 位/chunk 序号/括号 doc）0、fail-open 0，清洗注记 1–3 条/题如实触发（答案本就干净的注记更少=提示词层生效的正常形态）；B 组 2/2=qwen3-instruct 干净对照零注记零触碰。诚实边界：小真样（10 题）效力实证，非全量回归；对 LEG2 旧批不逐字硬比（问句同源、答案为重启后新生成）；8901 dense fail-closed 同窗如实记录（§3）。脚本 `/tmp/present-verify.py`（AST 校验上箱，152 会话内 sudo 执行） |
 | `293BE5FAED4357A5` / `8A3F7C3AD6FE5F79` | RERUN10-20261203T011158Z.json（检索+问答）/ RERUN10-JUDGE2-20261203T014553Z.json（裁判重放=有效裁判腿） | **外裁差分 10 题在役重跑（external-2 收口动作，2026-12-03）**：业主两次 sudo 启动执行（口令零过会话），8900 在役链单遍。10 题（q0008/q0009/q0010/q0016/q0017/q0018/q0043/q0116/q0301/q0411）×3 策略 doc_seq + 20/20 generated 问答（每条 8 证据）。**过程披露**：首跑裁判腿因工装取文用错 ES 字段名（content vs 实际 text）全空证全零，作废不采信；裁判-only 重放（不重跑检索/生成，判同一份已录答案，text||content 回退 + fail-closed）74/74 课文抓齐，33/40 主裁 20/20 全覆盖、交叉裁 7 失败=GLM 裁判家族行为（LEG3R 146/416 同病） |
 | `F3A436AD4CDF16E0` | rerun10-diff-20261203/DIFF-RERUN10-20261203.json（脚本 diff.py `8112A4EA6F07F416`、摘要 SUMMARY.md 同目录） | **rerun10 漂移对照结论**：A 检索腿 30/30 组合 doc_seq 与 LEG1（12-01）逐一完全相同=**零排名漂移**；B 裁判腿与 LEG3R 基线基本持平（GLM 4.0/0.84/3.4 vs 4.0/0.85/3.5；qwen 4.3/0.895/4.0 vs 4.5/0.915/4.3，微幅批次差 ≤1 分/≤0.15）；无状态漂移。诚实边界：生成非确定性→分差含批次差；external-2 不升 human-confirmed；外裁包 measured_baseline 组合口径仅 4/10 可复算吻合（厘清挂后续）；工装指纹 rerun10.py 修版 `EEB859A872E926BF`、裁判重放 `6551ABA19C288CE1` + 启动器 `AD09FC624F7F3D5C` |
 | — | tasks/m6h-l2-structure.py（sha `85e54dfacf04f1cc`） / m6h-combine-graph.py（sha `5ae95e82cdaa483f`） | L2 规则抽取 / 三层合并脚本（可复算） |
@@ -134,7 +136,7 @@
 | `97bbe86fc8c728e3` | human40-review-pack-20261202.json（生成器 build-human40-pack.py `1e2e351ef7cad781`） | 40 题人审打分包（案 v2 比选定稿：A 拒答域 7 ∪ B 差分 12 ∪ C 多文档 4 ∪ 实测弱 25 去重；逐题=标注事实+LEG3R 主裁实测+幻觉旗标） |
 | `49ecff42b5269482` | human40-worksheet-20261202.html | 40 题人审工作台（本地零网络；内嵌 30 份被引文档全文；localStorage 草稿+JSON/MD 导出；Edge headless 渲染+交互冒烟 PASS；首版 persistSave 缺陷同日修复已披露） |
 | `7b7537d166da8038` | human40-review-ingest.py | 回灌脚本（三道闸全实测：覆盖闸/TEST-FIXTURE 合成闸/差分核；dry-run 机制自测全过；--apply 写 golden-v1.1 human_* 层，真实回灌首执时验证）。**2026-12-03 扩版二（旧 `870bf15b4b3f7453`、首版 `43c3f0cc8522e84c` 依次作废）**：`--layer external` 真实命名层 + **节点制确认记录**（confirmation_record 三节点：采纳决策/questionable 处置策略/覆盖边界——业主修订口径"诚实=准确归属，不是禁词"，确认策略是人拍的；自检改为 confirmation_record≥3 节点+not_covered 必须明示，替代原 human-confirmed 非否定式禁令）+ rationale/note 兼容 + **潜伏 bug 修复**（GP 双 artifacts；human 路径从未真实落盘故未暴露）；负例自测=合成闸 exit 1、非法层名 exit 2 |
-| `CC94D2240AB53E47` | `artifacts/corpus/bimgis-zhidu-2026-11/queries/golden-v1.2-external-adjudicated.yaml`（152 侧待随下轮产物包交付；旧 `CE700CEC63F784E3` 作废=仅文件头确认记录改节点制，数据字段逐位同源） | **golden v1.2 业主采纳 external-2 全裁层（2026-12-03 --apply 首次真实落盘）**：421 题不变；external_verdict 全 40（keep20/q8/rel3/exp2/na7 原值入档）；working_verdict **零变更**（评测可比性不损；8 题 questionable 显式维持现值+external_questionable 旗标）；working_expected_docs 5 题修正（q0008/q0016/q0017 改指、q0018/q0301 补单）；头字段 confirmation_record（采纳决策/questionable 处置策略/覆盖边界三节点，not_covered=18 残差 token 与 no_answer 余 6 题待点验）+rerun_reference（`293BE5FAED4357A5`/`8A3F7C3AD6FE5F79`）。差分 10 题受影响重跑对照已于同日完成（见上行）；回归 172 passed |
+| `CC94D2240AB53E47` | `artifacts/corpus/bimgis-zhidu-2026-11/queries/golden-v1.2-external-adjudicated.yaml`（**2026-12-03 已随部署 #4 交付 152 `/data/ikb/app/eval/`**，箱侧 sha 逐位一致；旧 `CE700CEC63F784E3` 作废=仅文件头确认记录改节点制，数据字段逐位同源） | **golden v1.2 业主采纳 external-2 全裁层（2026-12-03 --apply 首次真实落盘）**：421 题不变；external_verdict 全 40（keep20/q8/rel3/exp2/na7 原值入档）；working_verdict **零变更**（评测可比性不损；8 题 questionable 显式维持现值+external_questionable 旗标）；working_expected_docs 5 题修正（q0008/q0016/q0017 改指、q0018/q0301 补单）；头字段 confirmation_record（采纳决策/questionable 处置策略/覆盖边界三节点，not_covered=18 残差 token 与 no_answer 余 6 题待点验）+rerun_reference（`293BE5FAED4357A5`/`8A3F7C3AD6FE5F79`）。差分 10 题受影响重跑对照已于同日完成（见上行）；回归 172 passed。**not_covered 两项已于同日收口**（§4 两行）——golden 文件本身不改（保持箱侧交付 sha `CC94D224` 一致）：not_covered 字段是 apply 时刻的覆盖边界快照，收口状态以本台账为准 |
 
 ## 5b. 外部核验包（`artifacts/audit/`，2026-12-02 业主指令新增）
 
@@ -260,11 +262,10 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - reviewed golden 为 **AI 代理复核（用户授权）**，非人工专家终审；全部非 keep 条目已对话内逐条终审
   （relocate/expand 维持，q0279 升级 keep），仅剩 q0006/q0007/q0130 三条 **语料缺口**悬置。
 - 评测语料为固定快照演示语料 + BIMGIS 真实制度语料（非生产服务数据）；网关/152 状态是当日实测快照，非常绿。
-- 远端分支 `feat/rag-pipeline-m1` 当前停在 **M8 收尾快照 `d498579`**（2026-11-30 经 152 中继推送，见 6d）；
-  M9→M11 增量经 152 中继**待推送**（`relay/m10e`=00943ee 与 `relay/m11a`=6f723e8
-  已在 `/home/liaoluoheng/ikb-transfer/git-relay/repo` 翼接就绪，脚本
-  `m10e_sync.sh`/`m11a_sync.sh`，通道恢复后按序执行，m11a 增量已含全部祖先对
-  象）；未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
+- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`41487e7101651bfc369e8cea1588c40fb834e5c3`**
+  （2026-12-03 推送 #4 经 152 中继落地，匿名 ls-remote 实核，见 §2/152 航次日志）；
+  本地台账增量（41487e7 之后）存在**待推送** commit，随下轮业主放行走同一中继；
+  未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
 - dense/hybrid/rerank 结论限于**本评测口径**（固定快照语料 + chunker v1 索引 + bge-m3 dim1024）：
   配对检验基于同一标签集的查询配对，p 值为选型参考非生产验收；152 venv 本轮补装 numpy 2.5.1/
   PyYAML 6.0.3（离线 wheel，路径记录于阶段文档 §13），已如实留痕。
