@@ -131,7 +131,8 @@
 | `92de8a80aa4f49f6` / `6d7bc6c7f2b5efb1` | GOLDEN-MECHANICAL-VERIFY-20261202.json / golden-mechanical-verify-20261202.py | 机械层质量校验（2026-12-02）：S1-S6 六项全过、可复算；S6 澄清 v1 头部哈希口径（语料快照哈希，非 v0 文件哈希） |
 | `97bbe86fc8c728e3` | human40-review-pack-20261202.json（生成器 build-human40-pack.py `1e2e351ef7cad781`） | 40 题人审打分包（案 v2 比选定稿：A 拒答域 7 ∪ B 差分 12 ∪ C 多文档 4 ∪ 实测弱 25 去重；逐题=标注事实+LEG3R 主裁实测+幻觉旗标） |
 | `49ecff42b5269482` | human40-worksheet-20261202.html | 40 题人审工作台（本地零网络；内嵌 30 份被引文档全文；localStorage 草稿+JSON/MD 导出；Edge headless 渲染+交互冒烟 PASS；首版 persistSave 缺陷同日修复已披露） |
-| `43c3f0cc8522e84c` | human40-review-ingest.py | 回灌脚本（三道闸全实测：覆盖闸/TEST-FIXTURE 合成闸/差分核；dry-run 机制自测全过；--apply 写 golden-v1.1 human_* 层，真实回灌首执时验证） |
+| `870bf15b4b3f7453` | human40-review-ingest.py | 回灌脚本（三道闸全实测：覆盖闸/TEST-FIXTURE 合成闸/差分核；dry-run 机制自测全过；--apply 写 golden-v1.1 human_* 层，真实回灌首执时验证）。**2026-12-03 扩版（旧 `43c3f0cc8522e84c` 作废）**：新增 `--layer external` 真实命名层 golden-v1.2-external-adjudicated（working_verdict 零变更+questionable 旗标制、NOT human-confirmed 显式标注+非否定式禁令自检）+ rationale/note 字段兼容 + **潜伏 bug 修复**（GP 双 artifacts；human 路径从未真实落盘故未暴露）；负例自测=合成闸 exit 1、非法层名 exit 2 |
+| `CE700CEC63F784E3` | `artifacts/corpus/bimgis-zhidu-2026-11/queries/golden-v1.2-external-adjudicated.yaml`（152 侧待随下轮产物包交付） | **golden v1.2 业主采纳 external-2 全裁层（2026-12-03 --apply 首次真实落盘）**：421 题不变；external_verdict 全 40（keep20/q8/rel3/exp2/na7 原值入档）；working_verdict **零变更**（评测可比性不损；8 题 questionable 显式维持现值+external_questionable 旗标）；working_expected_docs 5 题修正（q0008/q0016/q0017 改指、q0018/q0301 补单）；头字段 accepted_by_owner+NOT human-confirmed+rerun_reference（rerun10 对照 `293BE5FAED4357A5`/`8A3F7C3AD6FE5F79`）。差分 10 题受影响重跑对照已于同日完成（见上行）；回归 172 passed |
 
 ## 5b. 外部核验包（`artifacts/audit/`，2026-12-02 业主指令新增）
 

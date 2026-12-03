@@ -120,7 +120,19 @@
       腿工装 bug 作废处理见台账）：**检索 30/30 doc_seq 与 LEG1 零漂移；裁判分
       与 LEG3R 基本持平（≤1 分/≤0.15 批次差）；无状态漂移**（对照报告
       `F3A436AD4CDF16E0`，摘要同目录 SUMMARY.md）。差分裁决所依赖的检索与
-      问答底座在 12-01→12-03 间稳定。剩余：人工终审待业主排期（工作台即开）
+      问答底座在 12-01→12-03 间稳定。**2026-12-03 业主定：认可 external-2 全裁、
+      不再另排人审**（定位=评审服务项目改进，非对外验收链）→ 回灌脚本扩
+      `--layer external`（新指纹 `870BF15B4B3F7453`，旧 `43C3F0CC8522E84C` 作废），
+      **--apply 落 `golden-v1.2-external-adjudicated.yaml` `CE700CEC63F784E3`**：
+      421 题不变、external_verdict 全 40、**working_verdict 零变更**（8 题
+      questionable 维持现值+旗标=重点复查清单；32 题外部终值与现值同）、
+      working_expected_docs 5 题修正；文件头带业主采纳记录与"
+      NOT human-confirmed"诚实标注；负例自测=TEST-FIXTURE 合成闸拒收 exit 1 +
+      非法层名 exit 2；**顺带修复潜伏 bug**：GP 路径双 artifacts（human 路径
+      从未真实落盘故未暴露，external 层首跑抓出）。残留改进清单（不再阻塞
+      收口，随 152 窗口随做随清）：18 个 G2 残差 token 人工点验、no_answer
+      其余 6 题零命中抽查、golden-v1.2 层上箱（下轮产物包一并）、下游评测
+      尚未接 working_* 字段（接入属下轮评测批次变更）
 - [ ] L4 多跳题收集：业务真实出现才入库，不捏造（硬闸）
 
 ## E. 产品缺口（长期候选，均为原产品文档"正式业务缺口"既有项，非新立项）
