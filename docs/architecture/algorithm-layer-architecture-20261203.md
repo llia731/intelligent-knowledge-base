@@ -1,139 +1,109 @@
-# 算法层架构图：当前实态与预想路线（2026-12-03）
+# 算法层架构：现状与规划（2026-12-03）
 
-> 数据源=代码锚点逐行核实（`ragcore/app/main.py`、`adapters/`、`pipeline/`），
-> 非设计愿望图；预想层（虚线）全部挂在 backlog 待批项上，标注触发条件。
-> 指标口径统一为 external-2（golden AI 代理复核，非人工终审）。
-> 方法论总闸：**任何新算法腿进生产前一律走 G4 式固定池单因子消融 +
-> 修好的裁判协议判分，无例外。**
+> 面向非本项目算法人员：本页用通用检索/问答算法术语描述，括注代码出处。
+> 现状节点全部经代码逐行核实；规划节点标【缺】并注明前置条件，不虚标。
+> 指标口径统一为 external-2（评审集由 AI 代理复核，未经人工终审）。
+> 方法总闸：任何新增算法模块上线前，须通过固定候选集单因素消融
+> （McNemar 配对检验）+ 离线 LLM 评审打分复验，与历史基线可比。
 
-## 图一：当前算法层实态（在役 8900，rerank=on 形态 A）
-
-```mermaid
-flowchart TB
-    subgraph ING["入库算法 lane（commit/plan）"]
-        PG["parse_gate 解析门禁<br/>R1 行缝合 / R3 同值×倍率守恒<br/>+ advisory 计数<br/>(parse_gate.py:83↔2c75f0f)"] --> CH["chunker 分块<br/>CHUNK_VERSION para-280-40-v1<br/>heading 锚 + ck_doc:seq 序号"]
-        CH --> ES1["ES-ik 词法索引<br/>ikb_chunks_v1"]
-        CH --> BM25B["进程内 BM25<br/>(快照+台账增量, inproc_bm25.py)"]
-        CH --> DC["dense 向量缓存<br/>bge-m3·1024维·n=4073<br/>append 原子续写<br/>对不齐 fail-closed 拒载"]
-        CH --> LED["DYN 台账(jsonl)<br/>行数=修订序"]
-    end
-
-    subgraph QA["问答算法 lane（8900 在役实态）"]
-        Q[query] --> EMB["Query Embedding<br/>bge-m3 温度0"]
-        Q --> LEX["ES-ik 词法腿<br/>lex60"]
-        QV[query 向量] --> DN["dense 余弦<br/>top60"]
-        LEX60[ES lex top60] --> POOL
-        DN --> POOL["固定池装配 60∪60<br/>(build_pool 镜像 _qa_retrieve_rerank)"]
-        POOL --> RR["交叉编码器重排<br/>bge-reranker-v2-m3<br/>/rerank 网关 ~250ms"]
-        POOL -.->|blue 池序前缀<br/>消融对照| POOL2["池序前缀 top_k"]
-        RR --> TOPK["top_k=8 证据"]
-        RR --> TOPK["top_k=8 证据"]
-        TOPK --> GEN["生成(在役同源提示词)<br/>QA_SYSTEM_PROMPT<br/>【eN】引用语义 + sanitize<br/>answer_status=generated /<br/>refused_no_evidence(不编造)"]
-        GEN --> OUT["evidence_map 回链<br/>doc/chunk/heading"]
-    end
-    TELE["遥测: query/scope 只落哈希<br/>在线数据不作质量声称"] -.约束.-> GEN
-```
-
-## 图二：预想层（虚线 = 待批，实线=已在代码）
+## 一、现状（在役实态）
 
 ```mermaid
 flowchart TB
-    subgraph NOW["当前（V1.0 在役）"]
-        A1["词法腿: ES-ik + inproc BM25"]
-        A2["dense 腿: bge-m3 inproc cos"]
-        A3["RRF 融合(hybrid)"]
-        A4["QA 证据重排(交叉编码器)"]
-        A5["生成: 系统/证据双提示词+拒答+清洗"]
-        A6["台账重放+单写者 commit 闭环"]
+    subgraph EL["入库链路"]
+        G1["解析一致性校验 gate：行级缝合、同值×倍率守恒、控制建议项计数"] --> G2["分块 chunker：段落窗口 280 字、重叠 40 字，标题锚 + 确定性 chunk id"]
+        G2 --> G3["稀疏检索索引：Elasticsearch ik 分词 + 进程内 BM25（快照+增量）"]
+        G2 --> G4["稠密检索索引：bge-m3 单向量（1024 维），余弦相似度精确扫描（n=4073，无 ANN 近似）"]
+        G2 --> G5["增量台账 jsonl：行数=修订序，单写者约束，重启重放"]
     end
-    subgraph NEXT["预想层（backlog 待批, 非现design）"]
-        F1["🟡P1 InsightPro 条款卡片<br/>条号锚切段→九字段机提<br/>LLM 交叉审核(audit=llm_reviewed)"] :: dashed
-        F2["🟡P1 渐进式披露<br/>三层: 摘要卡→条款→原文<br/>数据层就绪, 卡在页面范围/交互"] :: dashed
-        F3["🟠P2 Map-Reduce 合成<br/>跨文档对比/篇章摘要<br/>触发=财务线小试暴露此类问法<br/>reduce 证据链下传【eN】"] :: dashed
-        F4["⚪LLM 推荐系统(占位)<br/>三卡点: 行为信号留存(现仅哈希)<br/>评测口径未立/页面范围外<br/>等业主要求再立项"] :: dotted
+
+    subgraph QL["问答链路（8900 在役）"]
+        Q0[用户查询] --> Q1["查询向量：bge-m3 文本向量"]
+        Q0 --> Q2["稀疏召回：ES-ik 词法 top60"]
+        Q1 --> Q3["稠密检索：余弦 top60"]
+        Q2 --> Q4["候选池合并：词法序在前、稠密补差去重（60+60）"]
+        Q4 --> Q5["重排序：cross-encoder（bge-reranker-v2-m3），约 250ms/次"]
+        Q5 --> Q6["证据装配：截断 top_k=8、关联 chunk 元数据、evidence_map"]
+        Q6 --> Q7["生成：系统词约束只依据证据作答；证据编号标注；证据不足拒答；英文元话语清理"]
+        Q7 --> Q8["出口：答案 + 证据映射（doc/chunk/标题）"]
     end
-    NOW --> NEXT
 ```
 
-## 图三：完整算法链路（前置/检索/后置三段实态标注）
+以下为现状模块与通用算法名的对照（全部有代码实锚）：
 
-> 🟩=在役（代码+在役实测）｜🟡待批（backlog）｜❗缺失零代码（如实，不冒充）。
+| 链路位置 | 通用算法名 | 本项目实现 | 代码锚 | 状态 |
+|---|---|---|---|---|
+| 入库 | 文本分块 chunking | 段落窗口 280/重叠 40 + 版本号固化 | `pipeline/chunker.py:67-82` | 在役 |
+| 入库 | 数值一致性校验 value-consistency gate | 自研规则（同值×倍率守恒） | `parse_gate.py:83+` | 在役 |
+| 检索 | 稀疏检索 sparse retrieval（BM25/ik） | ES + 进程内 BM25 双实现 | `inproc_bm25.py`、`es_lex.py` | 在役 |
+| 检索 | 稠密检索 dense retrieval | bge-m3 单向量，余弦精确扫描（**非 ANN/HNSW**） | `adapters/search/dense.py` | 在役 |
+| 融合 | 混合检索 hybrid search **RRF 倒数排名融合** | `rrf_fuse_chunks`（检索 API 可选 hybrid 策略） | `adapters/search/rrf_fusion.py` | 在役 |
+| 重排 | 交叉编码器重排 cross-encoder rerank | bge-reranker-v2-m3，池 60+60→top8 | `main.py:408-490` | 在役（常驻与否待业主拍板） |
+| 重排 | 无重排序形态（纯 BM25 top-k） | 进程内 BM25 top_k | `main.py:390-393` | 可选形态 |
+| 后置 | 证据装配 evidence assembly | top_k 截断 + chunk 关联 + 证据清单 | `main.py:803+` | 在役 |
+| 生成 | 检索增强生成（RAG）+ 拒答问答 refusal | 提示词对 + fail-closed | `gateway_client.py:305-324` | 在役 |
+| 入库 | 增量台账/幂等/单写者 write-ahead ledger | 自研 jsonl 台账 | `pipeline/dyn_store.py` | 在役 |
+| 评测 | 配对统计检验（McNemar 精确检验） | 自研固定池消融 `g4_core.py` | `g4_core.py:57-87` | 方法层 |
+| 评测 | LLM-as-Judge（双模型交叉评审） | `judge_protocol.py`（system 硬化+纠正重试） | `judge_protocol.py:25-189` | 离线评测 |
+| 遥测 | 查询脱敏 logging | 只落哈希不落原文 | `main.py:158` | 在役 |
+
+**明确缺失的通用模块（零代码，不虚标）**：
+
+| 通用模块名 | 用途 | 现状 |
+|---|---|---|
+| 查询改写 query rewriting | 召回率前置提升 | 无。引入会使 G4/RERUN10 历史基线失效，须重跑消融 |
+| 查询扩展 query expansion / HyDE | 稀疏腿 offset 增强 | 无代码 |
+| 多轮对话 query rewriting（上下文消指代） | 多轮问答 | 无（无会话状态） |
+| MMR 多样化 maximal marginal relevance | 去片段冗余 | 无代码 |
+| 置信度估计 / 引用核验 groundedness check | 在线答案校验 | judge 协议仅在离线评测侧 |
+| ANN 近邻索引（HNSW/IVF） | 稠密检索提速 | 无（4073 条精确扫描已够用） |
+| 多路召回去重合并（MMR 前置形） | 多漏斗融合 | 现仅 2 路固定池合并（自研 build_pool） |
+| 反馈闭环（点踩回流/在线学习） | 个性化与调优 | 无（遥测只落哈希，不可用） |
+
+## 二、分模块的贪心图（供对照）
 
 ```mermaid
 flowchart LR
-    Q0((query)) --> P1
-    subgraph PREL["前置层"]
-        P1["🟩鉴权/scope 天花板强制<br/>(scope.py:47-71, main.py:382-388)"]
-        P2["🟩策略就绪校验: dense 未就绪→503<br/>不冒充 (main.py:600-608)"]
-        PIN["🟩入库前置 lane: parse_gate R1/R3 +<br/>commit 事务/幂等/单写者 (已实役)"]
-    end
-    PREM["❗查询预处理链<br/>(归一/纠错/改写/扩展/多轮指代)<br/>零代码——注记: 引入会使 G4/RERUN10<br/>历史基线失效须重跑消融"]:::missing
-    subgraph RETL["检索/融合层"]
-        RET1["🟩ES-ik lex60 + dense cos60"]
-        RET2["🟩融合: QA 重排腿=固定池60∪60 (build_pool)<br/>hybrid=RRF (rrf_fuse_chunks)"]
-    end
-    subgraph POSTL["后置层"]
-        POST2["🟩top_k 截断 + join_hits + evidence_map"]
-        GEN["🟩生成护栏: 拒答fail-closed +<br/>low_evidence 注记 + sanitize_answer"]
-        MMR["🟡多样化去冗余(MMR) 待批"]:::missing
-        VER["🟡后置引用核验/置信度<br/>❗judge_protocol 仅评测侧, 在线零代码"]:::missing
-    end
-    subgraph FUT["预想段(触发后)"]
-        F3["🟡Map-Reduce 合成"]:::dashed
-        F4A["🟡推荐/个性化 占位(三关未解)"]:::dashed
-    end
-    Q0 --> P1
-    P1 --> P2 --> RET1
-    RET1 --> RET2
+    Q((查询)) --> AUTH["鉴权与权限裁剪（HMAC 验签 + scope 强制）"]
+    AUTH --> READY{"密级就绪判定"}
+    READY -- 未就绪 --> REJ[503 拒绝如实]
+    READY -- 就绪 --> MEM[("检索共同池 60+60（词法序前、稠密补差）或 RRF 融序")]
 ```
 
-## 前置/后置模块逐项实态（先"有无"后"好坏"，不冒充）
+> 分层时序：AUTH → READY → 检索（稀疏/稠密并行）→ 合并（固定池或 RRF）→ 重排（ 可选）→ 证据装配 → 生成 → 清洗 → 出口。
 
-**前置层**：
-- 🟩 在役：HMAC/scope 验签与天花板强制（`security/scope.py:47-71`、
-  `main.py:382-388`）；策略就绪校验（dense 未就绪→503 fail-closed，不冒充）；
-- 🟩 入库前置（parse_gate R1/R3、commit 事务/幂等/单写者——属入库 lane，已实役）；
-- ❗查询预处理链（归一化/纠错/改写/扩展/多轮指代）**零代码**——注记：当前
-  检索双腿的 G4/RERUN10 历史基线都建立在"query 原样进双腿"上，任何改写腿
-  进场都会使既有消融结论失效，须重跑对照——这正是方法闸存在的意义。
+## 三、预想层（触发后插入现链路的模块，均挂 backlog）
 
-**后置层**：
-- 🟩 在役：top_k 截断、join_hits 关联、evidence_map（doc/chunk/heading 回链）、
-  拒答 fail-closed、generated_low_evidence 注记、sanitize_answer
-  （英文元话语清理，refusal 路径不经过，`presentation.py:143`）；
-- 🟡 虚线待批：MMR 多样性去冗余（无代码）；后置引用核验/置信度（❗
-  judge_protocol 仅评测侧离线使用，在线校验零代码）；Map-Reduce 合成段
-  （触发后插入证据装配与生成之间）；多轮对话（涉及 API 行为与状态管理，
-  需业主单独立项，现全链路零代码）。
+```mermaid
+flowchart LR
+    Q0((查询)) --> PW["查询预处理：纠错归一、改写、<br/>发起多路改写/扩展（含 HyDE 类）"]:::dashed
+    PW --> RET
+    RET["现役检索双腿"] --> FUSE["合并/融合"]
+    FUSE --> RR["可选重排"]
+    RR --> EV["证据装配（现考点）"]
+    EVL["MMR 多样化（去冗余）"]::dashed
+    EV --> GEN["生成"]
+    GEN --> MAPRED["Map-Reduce 归并（跨文档/长文档）"]::dashed
+    GEN --> VERI["在线引用核验：judge 协议反哺在线"] ::dashed
+    VER --> DISC["渐进式披露（三层下钻：摘要卡→条款→原文）"]::dashed
+    GEN --> REC["推荐/个性化（三关未解）"]:::dashed
+```
 
-**本轮新增 backlog 三行（同轮 commit）**：MMR 去冗余（P2，判分复用 G4
-固定池消融方法学）；后置引用核验实役化（评测侧协议反哺在线——先在卡片
-小试验证成本与稳定性再议上线）；多轮对话规划（API 行为与状态管理，
-未立项不冒充）。
+## 三、新增模块的统一上线闸（方法论）
 
-## 组件清单与代码锚（全部实证）
+1. 定义离线可重复判据：固定候选池、固定查询集、配对显著性检验
+   （复用 `g4_core.py`：doc hit@k 配对 + McNemar 精确检验）；
+2. 端到端质量走修复后的 LLM-as-Judge 协议（`judge_protocol.py`：主评 +
+   交叉双评审，模型间分歧升级人工抽检）；
+3. 延迟成本单独入账（参考已有重排腿 249/288ms p50/p95，M6f 单因子归因已定）。
 
-| # | 组件 | 代码锚 | 状态 |
-| 1 | chunker（para-280-40，含 CHUNK_VERSION） | `pipeline/chunker.py:67-82`，`main.py:57` | 在役 |
-| 2 | in-proc BM25 词法腿 | `adapters/search/inproc_bm25.py`，`main.py:125` | 在役 |
-| 3 | ES-ik 词法腿（hybrid 优先） | `main.py:209-211` | 在役 |
-| 4 | dense 腿（bge-m3 1024d inproc cosine，n=4073） | `main.py:222-256`, `246` | 在役 |
-| 5 | **RRF 融合**（hybrid 策略；rrf fail-safe 注记） | `rrf_fusion.py`，`main.py:665-673` | 在役 |
-| 6 | QA 证据重排腿（bge-reranker-v2-m3，池60∪60→top8） | `_qa_retrieve_rerank` `main.py:408+` | 在役，**待拍板常驻** |
-| 7 | 关重排生产形态（B 臂） | `retrieve_hits` → inproc BM25，`main.py:390-393` | B 侧通用 |
-| 8 | 生成端（QA_SYSTEM_PROMPT + 证据 800 截断 + 拒答 + sanitize） | `gateway_client.py:305-324`，`main.py:809+` | 在役 |
-| 9 | 解析门禁 R1/R3（行缝合/同值×倍率守恒 advisory） | `parse_gate.py:83+`，commit `2c75f0f` | 在役 |
-| 10 | 台账重放/单写者/幂等（M10/M10.1/M11） | `main.py:176-220`，`pipeline/dyn_store.py` | 在役 |
-| 11 | G4 固定池消融方法学 + 裁判协议 `judge_protocol.py` | `g4_core.py` + `judge_protocol.py:25-189` | 方法层（已验证） |
-| 12 | telemetry 只落哈希 | `main.py:158`，health notes | 在役 |
+## 四、预想层时间线（backlog 挂载，等待触发）
 
-**诚实边界**：全部指标=external-2（golden agent-reviewed / LLM 交叉裁判），
-无 human-confirmed 层；生成端只有单轮 QA + 无多轮对话算法腿；
-"推荐/个性化"类组件**一行代码都没有**（不冒充存在）。
-
-## 闭括号：预想层三行正式挂 backlog（待业主圈定触发条件后实施）
-
-1. Map-Reduce 合成链（P2，触发=财务线小试暴露跨文档对比问法；
-   reduce 层必须证据链下传）；
-2. 渐进式披露（P1，数据层已就绪，交互素材含卡片/条款树，先看小试评审结果）；
-3. 基于 LLM 的推荐（占位：信号留存合规、评测指标、V1.0 页面范围三关未解）。
+| 项 | 插入点 | 前置条件 |
+|---|---|---|
+| 查询改写（含 HyDE 型，按消融值取舍） | AUTH 后、双腿检索前 | 业主决定；须重跑全套消融 |
+| MMR 去冗余 | 重排后、证据装配前 | 判据复用 G4 框架 |
+| Map-Reduce 合成 | 跨文档提问/篇章摘要 | 财务线小试暴露此问法后启动 |
+| 在线引用核验/置信度 | judge 协议反哺在线（先卡片小试验证） | 卡片小试结果 |
+| 渐进式披露 | 数据层已就绪，纯交互层 | 页面范围（V1.0 外）|
+| LLM 推荐系统 | 行为信号留存（现仅哈希）、评测指标、页面范围三关 | 业主单独立项 |
