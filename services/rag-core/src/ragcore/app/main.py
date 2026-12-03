@@ -53,6 +53,7 @@ from ragcore.generative.gateway_client import (
     RerankClient,
     build_evidence_prompt,
 )
+from ragcore.generative.presentation import sanitize_answer
 from ragcore.pipeline.chunker import CHUNK_VERSION, chunk_document
 from ragcore.pipeline.dyn_store import DynLedger
 from ragcore.pipeline.parse_gate import evaluate as parse_gate_evaluate
@@ -847,7 +848,11 @@ def create_app(snapshot_path: Optional[Path] = None,
                           detail={"model_id": chosen_model})
         generation_ms = int((time.perf_counter() - g_start) * 1000)
 
-        notes = [*rr_notes,
+        # 呈现层清洗（G2 登记缺陷修法）：只对已成功生成的回文做确定的泄漏形态
+        # 清理（英文元话语前缀/脚手架 ID 回声），逐项计数入 notes；qwen 类干净
+        # 回文零触碰。refusal/evidence_only 路径不经过此步。
+        reply, presentation_notes = sanitize_answer(reply)
+        notes = [*rr_notes, *presentation_notes,
                  "引用语义=evidence_listed：列出示给模型的证据；答案正文含【eN】标注",
                  "生成内容来自 LLM，未经审核通过（audit_status）的版本证据需人工复核"]
         if len(found) < 3:
