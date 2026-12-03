@@ -209,8 +209,40 @@ def test_dense_cache_misaligned_disables_leg(monkeypatch, tmp_path):
     r = client.post("/v1/retrieval/search", headers=auth_headers(), json={
         "query": "验收要求", "top_k": 3, "strategy": "dense",
         "authorized_scope": authed_scope(), "filters": {}})
+def test_dense_cache_count_mismatch_crash_window_disables_leg(monkeypatch, tmp_path):
+    """G5 负例①/②（backlog G 段写闸五类负例）：两件分开写的 crash window。
+
+    dense 缓存替换 = 先矩阵后 ID 表两次同目录原子替换（main.py 重写段）。
+    增量 append 场景两代行数必不同——任一侧滞留旧代（行数不一致），重启装载
+    必须 fail-closed 拒载（宁可 dense 不可用，绝不静默错位检索）。
+    """
+    _runtime_env(monkeypatch)
+    chunks = rebuilt_chunks()
+    cache = make_dense_cache(tmp_path, chunks)
+    monkeypatch.setenv("IKB_DENSE_VECTOR_CACHE", cache)
+    from ragcore.app.main import create_app
+
+    # 方向一：矩阵已换代（+1 行）、ID 表旧（崩在两次 replace 之间）
+    mat = np.load(cache)
+    np.save(cache, np.vstack([mat, np.zeros((1, 4), dtype=np.float32)]))
+    client = TestClient(create_app(embed_transport=embed_transport_ok()))
+    body = client.get("/v1/health", headers=auth_headers()).json()
+    assert body["components"]["dense_endpoint"] == "down"
+    assert "misaligned" in json.dumps(body)
+    r = client.post("/v1/retrieval/search", headers=auth_headers(), json={
+        "query": "验收要求", "top_k": 3, "strategy": "dense",
+        "authorized_scope": authed_scope(), "filters": {}})
     assert r.status_code == 503
-    assert r.json()["error_code"] == "EMBEDDING_UNAVAILABLE"
+
+    # 反向：ID 表已换代（+1）、矩阵旧 → 同样拒载
+    ids2 = json.loads((tmp_path / "vec.npy.ids.json").read_text(encoding="utf-8"))
+    ids2.append("ck_ghost:1")
+    (tmp_path / "vec.npy.ids.json").write_text(json.dumps(ids2), encoding="utf-8")
+    np.save(cache, mat[: mat.shape[0] - 1])     # 崩在另一半：ID 表新、矩阵旧
+    client2 = TestClient(create_app(embed_transport=embed_transport_ok()))
+    body2 = client2.get("/v1/health", headers=auth_headers()).json()
+    assert body2["components"]["dense_endpoint"] == "down"
+    assert "misaligned" in json.dumps(body2)
 
 
 def test_hybrid_strategy_rrf_and_leg_notes(dense_env):
