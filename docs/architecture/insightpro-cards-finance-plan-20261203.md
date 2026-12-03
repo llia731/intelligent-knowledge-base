@@ -44,6 +44,14 @@
 
 - AI 初稿：从 snapshots `content` 用条款号锚（"第X条"）切段→字段生成（LLM，
   温度 0，只依据该条正文，禁外部知识）；每张卡片字段全部回链 chunk id + 条号。
+- **证据自我核验轻量扣件（2026-12-03 业主批，Agentic RAG 第①步实证）**：
+  初稿完成后、交叉审核前，由模型（温度 0、只喂该条正文+卡片字段）自评
+  "九字段是否逐字段被原文支撑"（groundedness self-check，输出四判定域
+  supported/partial/unsupported/unsure + 理由）；判 unsupported 字段当场改稿
+  一轮，仍不过则降级为"该字段不机提、留人工"——相当于绑死工具面（唯一工具=
+  原文比对）的最小 agent 决策实证。此扣件与外部 LLM 交叉审核**串行不互替**：
+  自检是质量前置闸，交叉裁判是独立复核，两层各留痕；audit_status 仍为
+  llm_reviewed（external-2），自检通过不改变层级、不升格为终审。
 - 页码字段：解析文本层无页锚（三点复核已实证）——如实留"人工回对补充"标注，
   可核性=版本文号+条款号双核对。
 - 审核判分字段复用裁判件（faithfulness/evidence_support/completeness/
