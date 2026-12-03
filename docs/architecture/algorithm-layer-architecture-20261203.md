@@ -55,10 +55,65 @@ flowchart TB
     NOW --> NEXT
 ```
 
+## 图三：完整算法链路（前置/检索/后置三段实态标注）
+
+> 🟩=在役（代码+在役实测）｜🟡待批（backlog）｜❗缺失零代码（如实，不冒充）。
+
+```mermaid
+flowchart LR
+    Q0((query)) --> P1
+    subgraph PREL["前置层"]
+        P1["🟩鉴权/scope 天花板强制<br/>(scope.py:47-71, main.py:382-388)"]
+        P2["🟩策略就绪校验: dense 未就绪→503<br/>不冒充 (main.py:600-608)"]
+        PIN["🟩入库前置 lane: parse_gate R1/R3 +<br/>commit 事务/幂等/单写者 (已实役)"]
+    end
+    PREM["❗查询预处理链<br/>(归一/纠错/改写/扩展/多轮指代)<br/>零代码——注记: 引入会使 G4/RERUN10<br/>历史基线失效须重跑消融"]:::missing
+    subgraph RETL["检索/融合层"]
+        RET1["🟩ES-ik lex60 + dense cos60"]
+        RET2["🟩融合: QA 重排腿=固定池60∪60 (build_pool)<br/>hybrid=RRF (rrf_fuse_chunks)"]
+    end
+    subgraph POSTL["后置层"]
+        POST2["🟩top_k 截断 + join_hits + evidence_map"]
+        GEN["🟩生成护栏: 拒答fail-closed +<br/>low_evidence 注记 + sanitize_answer"]
+        MMR["🟡多样化去冗余(MMR) 待批"]:::missing
+        VER["🟡后置引用核验/置信度<br/>❗judge_protocol 仅评测侧, 在线零代码"]:::missing
+    end
+    subgraph FUT["预想段(触发后)"]
+        F3["🟡Map-Reduce 合成"]:::dashed
+        F4A["🟡推荐/个性化 占位(三关未解)"]:::dashed
+    end
+    Q0 --> P1
+    P1 --> P2 --> RET1
+    RET1 --> RET2
+```
+
+## 前置/后置模块逐项实态（先"有无"后"好坏"，不冒充）
+
+**前置层**：
+- 🟩 在役：HMAC/scope 验签与天花板强制（`security/scope.py:47-71`、
+  `main.py:382-388`）；策略就绪校验（dense 未就绪→503 fail-closed，不冒充）；
+- 🟩 入库前置（parse_gate R1/R3、commit 事务/幂等/单写者——属入库 lane，已实役）；
+- ❗查询预处理链（归一化/纠错/改写/扩展/多轮指代）**零代码**——注记：当前
+  检索双腿的 G4/RERUN10 历史基线都建立在"query 原样进双腿"上，任何改写腿
+  进场都会使既有消融结论失效，须重跑对照——这正是方法闸存在的意义。
+
+**后置层**：
+- 🟩 在役：top_k 截断、join_hits 关联、evidence_map（doc/chunk/heading 回链）、
+  拒答 fail-closed、generated_low_evidence 注记、sanitize_answer
+  （英文元话语清理，refusal 路径不经过，`presentation.py:143`）；
+- 🟡 虚线待批：MMR 多样性去冗余（无代码）；后置引用核验/置信度（❗
+  judge_protocol 仅评测侧离线使用，在线校验零代码）；Map-Reduce 合成段
+  （触发后插入证据装配与生成之间）；多轮对话（涉及 API 行为与状态管理，
+  需业主单独立项，现全链路零代码）。
+
+**本轮新增 backlog 三行（同轮 commit）**：MMR 去冗余（P2，判分复用 G4
+固定池消融方法学）；后置引用核验实役化（评测侧协议反哺在线——先在卡片
+小试验证成本与稳定性再议上线）；多轮对话规划（API 行为与状态管理，
+未立项不冒充）。
+
 ## 组件清单与代码锚（全部实证）
 
 | # | 组件 | 代码锚 | 状态 |
-|---|---|---|---|
 | 1 | chunker（para-280-40，含 CHUNK_VERSION） | `pipeline/chunker.py:67-82`，`main.py:57` | 在役 |
 | 2 | in-proc BM25 词法腿 | `adapters/search/inproc_bm25.py`，`main.py:125` | 在役 |
 | 3 | ES-ik 词法腿（hybrid 优先） | `main.py:209-211` | 在役 |
