@@ -123,12 +123,15 @@
       问答底座在 12-01→12-03 间稳定。**2026-12-03 业主定：认可 external-2 全裁、
       不再另排人审**（定位=评审服务项目改进，非对外验收链）→ 回灌脚本扩
       `--layer external`（新指纹 `870BF15B4B3F7453`，旧 `43C3F0CC8522E84C` 作废），
-      **--apply 落 `golden-v1.2-external-adjudicated.yaml` `CE700CEC63F784E3`**：
+      **--apply 落 `golden-v1.2-external-adjudicated.yaml`（终值 `CC94D2240AB53E47`，
+      首落 `CE700CEC63F784E3` 因确认记录改节点制备同数据作废）**：
       421 题不变、external_verdict 全 40、**working_verdict 零变更**（8 题
       questionable 维持现值+旗标=重点复查清单；32 题外部终值与现值同）、
-      working_expected_docs 5 题修正；文件头带业主采纳记录与"
-      NOT human-confirmed"诚实标注；负例自测=TEST-FIXTURE 合成闸拒收 exit 1 +
-      非法层名 exit 2；**顺带修复潜伏 bug**：GP 路径双 artifacts（human 路径
+      working_expected_docs 5 题修正；文件头**节点制确认记录**（confirmation_record
+      三节点=采纳策略/questionable 处置/覆盖边界；谁确认了什么、没确认什么分开
+      写——业主修订口径："诚实=准确归属，不是禁词"）；负例自测=TEST-FIXTURE
+      合成闸拒收 exit 1 + 非法层名 exit 2；**顺带修复潜伏 bug**：GP 路径双
+      artifacts（human 路径
       从未真实落盘故未暴露，external 层首跑抓出）。残留改进清单（不再阻塞
       收口，随 152 窗口随做随清）：18 个 G2 残差 token 人工点验、no_answer
       其余 6 题零命中抽查、golden-v1.2 层上箱（下轮产物包一并）、下游评测

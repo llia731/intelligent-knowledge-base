@@ -13,14 +13,15 @@
           external_questionable 旗标——按 2026-12-03 业主定位"评审=改进工具"，
           这批转为重点复查清单，不改评测可比性——业主可随时改选"按倾向值落"；
         - corrected_docs 提供时落到 working_expected_docs（verdict 无关）；
-        - 文件头带业主采纳记录（accepted_by_owner + 日期 + 采纳基于 external
-          answers sha16），**不出现 human-confirmed 字样**（诚实红线：
-          机器裁决不冒充人审；这层定位=业主背书的工作层，不是对外验收链）。
+        - 文件头带**节点制确认记录**（confirmation_record：采纳决策/questionable
+          处置策略/覆盖边界三节点，谁确认了什么、没确认什么分开写；诚实=
+          准确归属，不是禁词——确认策略本身是人拍的，逐题标注不是人逐题审）。
 
 诚实纪律：
   - 回灌未覆盖 40 题 → 不生成报告，只出覆盖度清单（防半成品冒充终审）；
   - 合成自测输入必须在 provenance 内声明 TEST-FIXTURE，任何 --apply 均拒收；
-  - 自测产物只进 --out，不入档。
+  - 自测产物只进 --out，不入档；
+  - confirmation_record 的 not_covered 必须存在（未确认边界不写=拒出盘）。
 """
 import collections
 import datetime
@@ -165,7 +166,11 @@ def main():
             print('APPLIED ->', dst)
             print('  sha16:', sha16(dst))
         else:
-            # 业主采纳 external-2 全裁（2026-12-03）：真实命名层，不冒充 human-confirmed。
+            # 业主采纳 external-2 全裁（2026-12-03）：真实命名层。确认记录按
+            # **节点制**表述（2026-12-03 业主更正）——不是"禁 human-confirmed 字样"，
+            # 而是准确记录哪些关键节点由业主确认、确认的是策略还是逐题标注：
+            # 本层=策略节点业主确认（采纳 external-2 为工作层 + questionable 处置
+            # 规则=维持现值+旗标）；逐题标注按同一决策**有意不做**逐题人验。
             dst = os.path.join(GP, 'golden-v1.2-external-adjudicated.yaml')
             for q in v1['queries']:
                 qid = q['id']
@@ -189,10 +194,25 @@ def main():
                     q['external_questionable'] = False
                     q['working_verdict'] = ev
             v1['version'] = 'v1.2-external-adjudicated'
-            v1['accepted_by_owner'] = ('owner accepted the external LLM adjudication as the '
-                                       'working golden layer on 2026-12-03 (stance: reviews '
-                                       'serve project improvement, not external acceptance); '
-                                       'this layer is NOT human-confirmed')
+            # 节点制确认记录（2026-12-03 业主定式：关键节点有人确认；确认什么、
+            # 没确认什么分开写，不涂统一定性）：
+            v1['confirmation_record'] = [
+                {'node': '采纳策略', 'confirmed_by': 'owner', 'date': '2026-12-03',
+                 'decision': ('认可 external LLM 全裁为工作层 golden 标注（定位=评审服务'
+                              '项目改进）；是否需要逐题人审属同一节点的策略选择，业主'
+                              '选择不排人审')},
+                {'confirmed_by': 'owner 2026-12-03',
+                 'node': 'questionable 处置策略',
+                 'detail': ('8 题 questionable 维持现值+旗标（业主默认口径）；如改选'
+                            '"按外部倾向值落"属业主后续拍板点')},
+                {'confirmed_by': 'owner 2026-12-03',
+                 'confirmed': '抽查实核 3 题（q0008/q0118/q0117）与 rerun10 在役底座'
+                              '稳定性对照作为采纳依据',
+                 'not_covered': ('逐题标注未经逐题人审——标注正确性=业主 BACKED 的'
+                                 '机器裁决，敏感位（18 残差 token/no_answer 余 6 题）'
+                                 '列改进清单待点验')},
+            ]
+            v1['accepted_by_owner'] = 'owner adopted the external adjudication on 2026-12-03'
             v1['based_on'] = ('golden-v1-agent-reviewed.yaml + external40-answers-GPT6-20261202.json '
                               '(external answers %s) + owner acceptance 2026-12-03 @ %s; '
                               'questionable = keep current verdict + flag (review pointers)'
@@ -204,15 +224,16 @@ def main():
                                      '检索 30/30 doc_seq 与 LEG1 零漂移、裁判分与 LEG3R 持平')
             with open(dst, 'w', encoding='utf-8') as fh:
                 yaml.safe_dump(v1, fh, allow_unicode=True, sort_keys=False, width=100)
-            # 自检（诚实红线）：version/based_on/accepted_by_owner 不得出现
-            # **非否定式**的 human-confirmed 声明；显式否定式
-            # （"NOT human-confirmed"）是诚实标注，必须保留。
+            # 自检（2026-12-03 业主修订：诚实=准确归属，不是禁词——关键节点有
+            # 人确认策略，需确认的写"谁确认了什么"，未覆盖的写"没确认什么"）：
+            #   1) confirmation_record 必须存在且 ≥3 节点（采纳决策/处置策略/覆盖边界）；
+            #   2) not_covered 字段必须如实存在（防漏写边界冒充全覆盖）；
+            #   3) questionable 旗标数与内存一致。
             blob = open(dst, encoding='utf-8').read()
-            n_occ = blob.count('human-confirmed')
-            n_neg = blob.count('NOT human-confirmed')
-            assert n_occ == n_neg, (
-                '诚实红线：external 层出现 %d 处 human-confirmed，其中 %d 处非显式否定式'
-                % (n_occ, n_occ - n_neg))
+            rec = v1.get('confirmation_record') or []
+            assert len(rec) >= 3, '诚实红线：confirmation_record 节点缺失（<3）'
+            assert any(item.get('not_covered') for item in rec), (
+                '诚实红线：confirmation_record 缺 not_covered（未确认边界必须明示）')
             n_flag = blob.count('external_questionable: true')
             n_keep = sum(1 for q in v1['queries'] if q.get('external_questionable'))
             print('APPLIED ->', dst)
