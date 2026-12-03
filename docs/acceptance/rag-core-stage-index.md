@@ -29,7 +29,8 @@
 | [../../services/rag-core/README.md](../../services/rag-core/README.md) | 服务 README：代码地图、运行命令、环境变量、诚实边界 |
 | [v1.0/README.md](v1.0/README.md) / [process-records-2026-11.md](process-records-2026-11.md) | 前端 V1.0 验收与仓库交接（独立工作线，与本索引不混用） |
 
-## 2. 代码交付（commit 链；推送状态见 §8 首条——2026-12-03 推送 #4 落地，远端 HEAD=`41487e7101651bfc369e8cea1588c40fb834e5c3`）
+## 2. 代码交付（commit 链；推送状态见 §8 首条——2026-12-03 推送 #4 落地，远端 HEAD=`41487e7101651bfc369e8cea1588c40fb834e5c3`；
+> **2026-12-03 推送 #5（业主当次明示放行）已落地**：远端 HEAD=`f791dabd9f881560762947dcd0a642161b34e6de`，增量 12 commits（`0886fda`..`f791dab`，含 G4 轮2/轮3 全量选优结论、裁判/探针修复、财务线卡片开工单、算法架构三页、backlog 五行+Agentic RAG、业主采纳决断）；三步闸=泄漏扫描 clean → 增量 bundle（`41487e7..f791dab`，verify 通过）→ 152 净克隆（blobless + 3 次重试；GitHub 直连 reset 闪断如实）→ PAT stdin 注入（**修两处中继工具缺陷**：① bundle ref 名=HEAD 而非分支名，fetch refspec 改 `HEAD:` 映射；② `gh_push.env` 尾随 `\r`（len=41）叠加 `$GITHUB_TOKEN` 未导出，helper 子进程取到空密码——push #4 同坑复现，本次以内存 strip CR + export 修复，文件本身未动、值零回显、token 范围经 API header 核验=classic 含 repo）→ 箱上匿名 `ls-remote` 独立核对远端 HEAD==本地 HEAD 逐位一致。backlog B 段 token 轮换建议维持（业主动作））
 
 | commit | 内容 |
 |---|---|
@@ -270,9 +271,9 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - reviewed golden 为 **AI 代理复核（用户授权）**，非人工专家终审；全部非 keep 条目已对话内逐条终审
   （relocate/expand 维持，q0279 升级 keep），仅剩 q0006/q0007/q0130 三条 **语料缺口**悬置。
 - 评测语料为固定快照演示语料 + BIMGIS 真实制度语料（非生产服务数据）；网关/152 状态是当日实测快照，非常绿。
-- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`41487e7101651bfc369e8cea1588c40fb834e5c3`**
-  （2026-12-03 推送 #4 经 152 中继落地，匿名 ls-remote 实核，见 §2/152 航次日志）；
-  本地台账增量（41487e7 之后）存在**待推送** commit，随下轮业主放行走同一中继；
+- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`f791dabd9f881560762947dcd0a642161b34e6de`**
+  （2026-12-03 推送 #5 经 152 中继落地，业主放行 + 匿名 ls-remote 实核，本地 HEAD==远端 HEAD）；
+  其后的本地台账尾随 commit 照惯例**待下轮放行**；
   未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
 - dense/hybrid/rerank 结论限于**本评测口径**（固定快照语料 + chunker v1 索引 + bge-m3 dim1024）：
   配对检验基于同一标签集的查询配对，p 值为选型参考非生产验收；152 venv 本轮补装 numpy 2.5.1/
