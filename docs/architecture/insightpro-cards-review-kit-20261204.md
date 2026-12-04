@@ -1,6 +1,6 @@
 # InsightPro 条款卡片小试·业主审核包（2026-12-04）
 
-> 交付物说明与审核操作指引。对应开工单 `insightpro-cards-finance-plan-20261203.md`
+> 交付物说明与审核操作指引。对应开工单（已归档 `docs/archive/insightpro-cards-finance-plan-20261203.md`）
 > （业主三拍板：财务线 / 初提清单 / 外部 LLM 审核）。本页通篇不含任何"生产数据"
 > 声称——全部为 **AI 生成初稿 + LLM 交叉审核** 形态，等待人工审核确认。
 

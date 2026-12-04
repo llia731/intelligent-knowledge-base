@@ -46,7 +46,7 @@ npm run lint
 
 - [AGENTS.md](AGENTS.md)：AI编程助手的产品、安全和测试约束。
 - [文档导航](docs/README.md)：产品范围、架构、接口草案、部署及验收依据。
-- [实施路线图与阶段台账](docs/architecture/roadmap-20261202.md)：愿景/技术路线总纲、已完成里程碑与 P0–P5 实施路径，勾选随进度更新。
+- [路线图快照（已归档）](docs/archive/roadmap-20261202.md)：2026-12-02 愿景/技术路线总纲快照；活台账以 [文档导航](docs/README.md) 与 [阶段成果索引](docs/acceptance/rag-core-stage-index.md) 为准。
 - [架构说明](docs/architecture/overview.md)：页面、组件、知识业务、认证、数据库与服务端模块定位。
 - [最终界面验收索引](docs/acceptance/v1.0/README.md)：14页对照、历史受测版本及证据归档说明。
 - [本轮开发交接](docs/acceptance/process-records-2026-11.md)：最新整理范围、实际验证与对应提交。

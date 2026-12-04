@@ -307,9 +307,10 @@
       163 passed 回归。**诚实边界**："同值错位"（表内两数值互换位置）无布局
       信息不可确定性检出，docstring 已声明不冒充覆盖，仍归人工抽检/QA 探针
 - [x] **InsightPro 条款卡片小试**——不列缺陷，提请案已出
-      (`docs/architecture/insightpro-trial-proposal-20261202.md`)：
+      (`docs/archive/insightpro-trial-proposal-20261202.md`)：
       业主 2026-12-02 拍板"先出提请案"；**2026-12-03 三点复核交付**
-      （`insightpro-trial-three-point-review-20261203.md`，快照只读复算）：
+      （`docs/archive/insightpro-trial-three-point-review-20261203.md`，
+      2026-12-04 归档，快照只读复算）：
       主题线三候选实证（财务/党群/行政）、制度正文快照可查全文、工时口径
       （AI 初稿 1-2 人日+专家 20-40 人时）——**三点决策选项列文末待业主圈**
       （主题线/文件清单/确认岗）。**2026-12-04 财务线小试执行收口**（业主
