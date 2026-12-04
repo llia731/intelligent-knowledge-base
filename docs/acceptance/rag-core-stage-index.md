@@ -295,11 +295,14 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - reviewed golden 为 **AI 代理复核（用户授权）**，非人工专家终审；全部非 keep 条目已对话内逐条终审
   （relocate/expand 维持，q0279 升级 keep），仅剩 q0006/q0007/q0130 三条 **语料缺口**悬置。
 - 评测语料为固定快照演示语料 + BIMGIS 真实制度语料（非生产服务数据）；网关/152 状态是当日实测快照，非常绿。
-- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`8aaad647beec6ab7c1dae5cbaf283692f6831eb2`**
-  （2026-12-04 推送 #9，业主当次放行：7 commits 上车——推#8+PR 记录 / V3 包索引 /
-  sha 勘误 / 审核包 §九刷新+总档 FLAGGED 重合 / 问答预研设计预注册 / backlog 链接 /
-  出题菜单；增量 bundle `relay9-20261204.bundle` sha16 `C684EDC921A9E12F` 双端
-  verify okay，attempt 1 落地 `14:40:03` + 匿名 ls-remote 哨兵实核逐位一致）；
+- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`d7fbec745a4b7b7591868de751018e39d2d6c298`**
+  （2026-12-04 推送 #10，业主当次明示放行=当日第二轮"按顺序推进/请持续推进"：12 commits 上车——
+  推#9 记录 / V3 外审回执回收+并排分析 / regen 提案 / B24 收口+总档 1965 / 出题 v2 /
+  问答预研执行收口（+20pp 立项信号）/ 实役化四问拍板件 / D3 党群 65 条收口+总档 2030 /
+  技术规范拍板件 / regen P2 执行收口（10/34 过闸、NH 131→121、总档 `F700AC4A251AE1C9`）；
+  增量 bundle `relay10-20261204.bundle`（`8aaad64..d7fbec7`，md5 `e8db3977…`，本地 verify okay，
+  箱侧 fetch 校验 tip 逐位一致 + 快进保护）→ push attempt 1 落地 `16:37:12` +
+  箱侧匿名 ls-remote 哨兵实核逐位一致；三门闸=泄漏扫描 clean → bundle verify → relay 推送）；
 - **PR 已开并更新**：`feat/rag-pipeline-m1 → main` = **#19**
   https://github.com/llia731/intelligent-knowledge-base/pull/19 （业主 2026-12-04
   "开PR"令；早前授权轮已建，本轮 PATCH 标题+正文至 M1 形态——三线初提档案 1385 卡
