@@ -340,6 +340,18 @@
       复核=授权外部 LLM 再跑一轮预筛（口径不升格、只作预筛信号）；
       推送=业主当次明示放行（见 container-152 §推送 #6 记录）
 
+- [ ] **dense 缓存重建自动化（运维债设计稿，未实施）**——现状：dense 向量
+      缓存失配/扩容时（新语料装载、dyn 块增量、缓存文件缺失），重建依赖手工
+      台账重放或评测侧一次性脚本（152 venv 无离线批量嵌入工装）。设计稿：
+      ① `tools/dense_rebuild.py`（cwd=ragcore-src）读 snapshot+台账→分块
+      嵌入（bge-m3 走既有网关通道）→ 原子写 `*.npy.tmp`+ids json→rename；
+      ② 触发点=ingestion commit 成功后 auto_rebuild 钩子（已有
+      `IKB_DENSE_AUTO_REBUILD=1`）与失配 fail-closed 拒载两种形态补齐
+      手工兜底命令；③ 复用已验证产出物：评测闸内自建实证 4071×1024 全量
+      25s（ids 顺序=chunker 重建序逐位对齐，`/tmp/insightpro-gate/dense_build.py`
+      逻辑收编进 repo 工具）；④ 回滚=旧缓存文件留存 `.bak`，新件 sha16
+      入 stage-index。前置：在役变更窗授权（工具入 repo 零风险可先做）。
+
 ## 运维惯例（非待办，固化条目）
 
 - **凭据传递通道隔离**：凭据值只在 152 侧由业主直接写入 root:600 env，不过会话

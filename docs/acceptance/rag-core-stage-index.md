@@ -387,6 +387,29 @@ C 组 grounded 率 83.3%→100%；卡面检索环节时延增量 p95=+48ms / max
 - **负例防线证据**：C 组 LC30 基线腿编造"退休返聘薪酬"（主抓 2 幻觉行、判 no），
   增强腿如实拒答+边界明示（match）——卡片锚约束对负例防线的正向证据（6 题 C 组
   grounded 83%→100%，双裁判一致）。
+- **复算件（固化进 repo，第三方可重算）**：`services/rag-core/tools/ask_launchgate_report.py`
+  ——阈值计算器函数化（`compute` 纯函数 + `render`，纯单测 6 例守四阈值判值），对判值终档
+  （`43AF958CBA705A94`）重算输出与交付档案**逐位一致**（md `D984E7273263CE1D` /
+  summary `DD80C53AC20DE031` 双 sha16 实核，2026-12-04 当轮验证）。
+- **裁判分歧工作单（judge_protocol 分歧升级条款执行件）**：双腿双裁判
+  比对=15 处分歧条目（expected_hit 11 处全为同方向「主裁偏严」partial/no vs
+  交叉 match/partial；仅幻觉行数核对 4 处）；无一处含对增强腿不利的
+  判值翻转；头号人工抽检件=LC30 基线腿 no-vs-partial（编造定性分歧）。
+  人工抽检单 + 逐题引用条款号眼核单：
+  `artifacts/eval/insightpro-cards-20261203/ask-launchgate-review-worksheet-20261204.md`
+  sha16 `AB3B958BA8C7BDDB`。
+- **telemetry 对账（闸实例）**：64 行全可解析（qa.answer 61 + retrieval.search 3），
+  字符串字段无一 >40 字符（只落哈希纪律实证）；qa.answer=30 题 distinct 哈希，
+  29 题 ×2 腿 + 1 条**已定性废弃次**（首题 LA1 card 腿 gen=971ms/ev=8，为
+  被中止的首轮采集先发、正式轮重发 gen=722ms 收录于终档——`-final` 命名由来，
+  不构成采集面虚增）。
+- **P0 工单演练（在役零动作）**：`tools/build_card_index.py` 增
+  `--restrict-doc-ids` 白名单参数（4 项新单测），以装载快照 89 doc id 清单实测
+  → 总档 2030 卡 **doc_not_in_scope=0**，限制派生卡集与闸内索引 `81F4F569E0F54224`
+  **逐位等价**——"装载语料口径"与"总档口径"当下无差；工单勾选项 2 就此实证关闭
+  （[rollout workorder §五](insightpro-cards-rollout-workorder-20261204.md)）。
+  演练件：doc id 清单 `8AA49EAF2EBEF06C` / 演练索引 `9B677538B4110D39`
+  （卡集与在役候选索引逐位同，仅 meta 时间戳异，在役开通照命令重跑为准）。
 - **后续（P0，待业主变更窗授权）**：在役 8900 制度语料快照装载（保种子文档+控制问题
   验收+可回滚）——本闸通过仅完成**代码面与评测面**，在役语料装载是独立变更窗事件，
   未授权不动。
