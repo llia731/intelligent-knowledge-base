@@ -83,7 +83,14 @@ class SearchResponse(BaseModel):
 
 
 class AnswerRequest(BaseModel):
-    """M5 单遍 QA：检索（受权过滤）→ 证据拼装 → 内网网关生成。"""
+    """M5 单遍 QA：检索（受权过滤）→ 证据拼装 → 内网网关生成。
+
+    card_augment（形态 A，opt-in）：卡片库证据增强请求位。默认 False——不带该
+    字段时全链与历史版本逐位一致；True 时 ragcore 从卡片索引（env IKB_CARD_INDEX
+    派生件）按卡面 BM25 取 top 卡片，在基线证据**原序原文本保留**之后追加
+    「卡片库|文书名|条款号」前缀的 CARD 条目（只加不改）。索引未配置=功能不存在
+    （请求 True 也如实注记后走纯基线，不 503、不静默）。
+    """
 
     query: str = Field(min_length=1, max_length=2000)
     kb_id: str = "kb_seed"
@@ -92,6 +99,7 @@ class AnswerRequest(BaseModel):
     model_id: Optional[str] = None  # 缺省=允许列表∩网关在线列表的确定序首个
     top_k: int = Field(default=5, ge=1, le=20)
     index_revision: Optional[str] = None
+    card_augment: bool = False
 
 
 class EvidenceRef(BaseModel):

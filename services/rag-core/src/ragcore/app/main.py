@@ -42,6 +42,7 @@ from ragcore.adapters.search.dense import InprocVectorBackend
 from ragcore.adapters.search.es_lex import ElasticLexBackend
 from ragcore.adapters.search.inproc_bm25 import Bm25Config, InprocBM25Backend
 from ragcore.adapters.search.rrf_fusion import rrf_fuse_chunks
+from ragcore.adapters.cards import CardFaceIndex, card_face_text
 from ragcore.eval import corpus as corpus_mod
 from ragcore.eval.telemetry import TELEMETRY_ENV, TelemetrySink, sha16
 from ragcore.generative.budget import GeneratorBusy, GenerationBudget
@@ -92,6 +93,8 @@ INGEST_COMMIT_ENV = "IKB_INGEST_COMMIT"         # ingestion commit 模式显式 
 TELEMETRY_DIR_ENV = TELEMETRY_ENV               # 运行遥测目录 opt-in（M10 工作包3）
 DENSE_REBUILD_ENV = "IKB_DENSE_AUTO_REBUILD"    # dense 腿增量重建 opt-in（M10.1）
 DYN_LEDGER_ENV = "RAG_CORE_DYN_LEDGER"          # 增量装订台账目录 opt-in（M10.1）
+CARD_INDEX_ENV = "IKB_CARD_INDEX"               # 卡片证据腿派生索引 opt-in（ask 形态 A）
+CARD_TOP_K = 3                                  # 预研对照腿口径：top-3 卡片追加
 
 ACTIVE_REVISION_PREFIX = "rev_"
 RETRIABLE = {"EMBEDDING_UNAVAILABLE", "GENERATOR_UNAVAILABLE", "GENERATOR_BUSY",
@@ -156,6 +159,10 @@ def create_app(snapshot_path: Optional[Path] = None,
         "gen_budget": GenerationBudget.from_env(),
         # 运行遥测（M10 工作包3）：IKB_EVAL_TELEMETRY=<目录> opt-in，best-effort
         "telemetry": TelemetrySink(os.environ.get(TELEMETRY_DIR_ENV)),
+        # 卡片证据腿（ask 形态 A，opt-in IKB_CARD_INDEX=<派生索引文件>）：
+        # 未配置=功能不存在（零注记、行为与历史逐位一致）；配置但载入失败=fail-closed
+        # 如实 error 状态，card_augment 请求注记后走纯基线（不静默、不 503）
+        "cards": {"status": "disabled", "reason": None, "index": None},
     }
     try:
         snap = (
@@ -267,6 +274,16 @@ def create_app(snapshot_path: Optional[Path] = None,
     # ---- ingestion commit 模式（M7；显式 opt-in，不启用则恒为 plan 语义） ----
     state["ingestion"]["commit"] = os.environ.get(INGEST_COMMIT_ENV, "").strip().lower() in {
         "1", "true", "yes", "on"}
+
+    # ---- 卡片证据腿载入（ask 形态 A；opt-in IKB_CARD_INDEX=<派生索引文件>）----
+    if os.environ.get(CARD_INDEX_ENV):
+        cards_path = Path(os.environ[CARD_INDEX_ENV])
+        try:
+            state["cards"] = {"status": "ready", "reason": None,
+                              "index": CardFaceIndex(cards_path)}
+        except Exception as exc:  # noqa: BLE001 — fail-closed：坏索引如实 error 不猜测
+            state["cards"] = {"status": "error", "reason": f"card index load failed: {exc}",
+                              "index": None}
 
     # ---- dense 增量重建 opt-in（M10.1；启动期捕获，与 commit 同"开关式 API 行为"）----
     state["dense_rebuild"]["enabled"] = os.environ.get(DENSE_REBUILD_ENV, "").strip().lower() in {
@@ -552,7 +569,16 @@ def create_app(snapshot_path: Optional[Path] = None,
                      f"active={bud['active']} rejected_total={bud['rejected_total']}）"]
                     if bud["enabled"] else
                     ([f"生成并发预算: error（{bud['error']}）——当前不限并发（如实）"]
-                     if bud["error"] else []))]
+                     if bud["error"] else [])),
+                 *([f"卡片证据腿（形态 A）: ready（cards={state['cards']['index'].count}，"
+                    f"top_k={CARD_TOP_K}，index_file={os.environ.get(CARD_INDEX_ENV)}，"
+                    f"sha16={state['cards']['index'].file_sha16}，"
+                    f"master={state['cards']['index'].master_sha16}；卡面预研口径注记"
+                    "（quote+五字段，基线证据原序保留后追加））"]
+                   if state["cards"]["status"] == "ready" else
+                   ([f"卡片证据腿（形态 A）: error（{state['cards']['reason']}）——"
+                     "card_augment 请求将如实注记后走纯基线（fail-closed）"]
+                    if state["cards"]["status"] == "error" else []))]
         body = HealthResponse(
             status="degraded" if (snap is None or state["load_error"]) else "ok",
             corpus_snapshot=(snap.corpus_version if snap else "none"),
@@ -806,6 +832,43 @@ def create_app(snapshot_path: Optional[Path] = None,
             for i, (_, cid, _score, entry) in enumerate(found, start=1)
         ]
 
+        # ---- 卡片证据腿（ask 形态 A；只加不改：基线证据原序原文本保留，CARD 追加）----
+        # 口径 = 预研对照腿 v2 实测语义（基线证据原序 + top-3 卡片摘录追加，零缺失）。
+        # fail-closed：请求 card_augment 而腿未就绪 → notes 如实注记后走纯基线；
+        # 基线空（refused）路径不引入卡片——拒答防线语义与预研 C 组口径一致，零变更。
+        notes_cards: list[str] = []
+        if payload.card_augment:
+            cs = state["cards"]
+            if cs["status"] != "ready" or cs["index"] is None:
+                notes_cards = [f"card_augment 请求被如实降级（fail-closed：卡片腿未就绪，"
+                               f"status={cs['status']}，{cs['reason'] or 'IKB_CARD_INDEX 未配置'}）——"
+                               "本答走纯基线证据，无卡片条目"]
+            else:
+                cidx: CardFaceIndex = cs["index"]
+                t0_cards = time.perf_counter()
+                card_hits = cidx.search(payload.query, CARD_TOP_K)
+                card_ms = int((time.perf_counter() - t0_cards) * 1000)
+                notes_cards = [f"card_augment: 卡面 BM25 命中 {len(card_hits)} 张"
+                               f"（top_k={CARD_TOP_K}，{card_ms}ms，"
+                               f"index sha16={cidx.file_sha16}，master={cidx.master_sha16}）"
+                               "——基线证据原序保留，卡片以「卡片库|文书|条款」前缀追加"]
+                for no, (card_id, _score) in enumerate(
+                        card_hits[:CARD_TOP_K], start=len(evidence) + 1):
+                    face = cidx.faces[card_id]
+                    fields_txt = "；".join(
+                        f"{k}={(face.get('fields') or {}).get(k)}"
+                        for k in ("适用对象", "条件", "责任主体", "时限或限值", "例外")
+                        if ((face.get("fields") or {}).get(k) or "").strip())
+                    evidence.append({
+                        "evidence_no": no,
+                        "chunk_id": f"CARD:{card_id}",
+                        "document_id": face.get("doc_id") or "",
+                        "heading_path": (f"卡片库|{face.get('doc_title') or ''}"
+                                         f"|{face.get('clause_no') or ''}"),
+                        "text": (card_face_text(face)
+                                 + (f"\n【卡片要素】{fields_txt}" if fields_txt else "")),
+                    })
+
         # ---- 生成模式：llm（默认，需内网网关密钥）| evidence_only（诚实降级，明示非生成） ----
         if answer_mode == "evidence_only":
             compiled = "\n\n".join(
@@ -825,7 +888,7 @@ def create_app(snapshot_path: Optional[Path] = None,
                 retrieval_latency_ms=retrieval_ms,
                 generation_latency_ms=None,
                 citation_semantics="none_evidence_compiled",
-                notes=[*rr_notes, "RAG_CORE_ANSWER_MODE=evidence_only：未调用生成模型；answer 为受权证据"
+                notes=[*rr_notes, *notes_cards, "RAG_CORE_ANSWER_MODE=evidence_only：未调用生成模型；answer 为受权证据"
                        "原文汇编，不是 LLM 生成内容；接通内网网关密钥后应切回 llm 模式"],
             ).model_dump())
 
@@ -852,7 +915,7 @@ def create_app(snapshot_path: Optional[Path] = None,
         # 清理（英文元话语前缀/脚手架 ID 回声），逐项计数入 notes；qwen 类干净
         # 回文零触碰。refusal/evidence_only 路径不经过此步。
         reply, presentation_notes = sanitize_answer(reply)
-        notes = [*rr_notes, *presentation_notes,
+        notes = [*rr_notes, *notes_cards, *presentation_notes,
                  "引用语义=evidence_listed：列出示给模型的证据；答案正文含【eN】标注",
                  "生成内容来自 LLM，未经审核通过（audit_status）的版本证据需人工复核"]
         if len(found) < 3:
