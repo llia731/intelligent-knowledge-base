@@ -149,3 +149,17 @@
 - 回执档 `external-review-RECEIVED-20261204.json` sha16 `8F89CE7B5119D64A`
   （业主原样 7 行逐字留档；E 输出格式与委托书契约完全对齐，per_field 四值域
   解析零失配）。
+
+## 九、外审接棒执行计划（2026-12-04 业主确认：无专家可用，外部 LLM 承担复核岗）
+
+1. **争议卡层（已完成）**：7 张回执 → §八第七裁判列。
+2. **抽样层（材料已备）**：39 卡扩围包（38 分层抽样 + not_machine 独立复核）
+   `external-review-scope2-packets-20261204.md` sha16 `5C946F0E0E3F045F`，
+   单文件直发外部 LLM 即可；回执解析后与三裁判并排出差异报告（卡面状态不变）。
+3. **补批层（跑批中）**：党群 414 条 / 行政核心 592 条收口后，各线自动套用
+   同一协议（10% 分层抽样 + 全部 needs_human + 幻觉卡 + not_machine）生成
+   扩围包 V3，外部评审按需接续。
+4. **记录纪律**：外部评审=external-3 信号层，audit_status 维持 llm_reviewed
+   （拍板 #1）；any real 人工复核出现时才谈 human-confirmed 升格。
+5. 监控：`ikb-cards-batch-watch` 自动化每 30 分钟巡检箱上补批进度，双线
+   ALL-DONE 即收到通知并收终账。
