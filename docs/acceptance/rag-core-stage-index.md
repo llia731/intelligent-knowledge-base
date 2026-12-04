@@ -303,12 +303,17 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
   增量 bundle `relay10-20261204.bundle`（`8aaad64..d7fbec7`，md5 `e8db3977…`，本地 verify okay，
   箱侧 fetch 校验 tip 逐位一致 + 快进保护）→ push attempt 1 落地 `16:37:12` +
   箱侧匿名 ls-remote 哨兵实核逐位一致；三门闸=泄漏扫描 clean → bundle verify → relay 推送）；
-- **PR 已开并更新**：`feat/rag-pipeline-m1 → main` = **#19**
+- **PR 已开并更新 → 已合并**：`feat/rag-pipeline-m1 → main` = **#19**
   https://github.com/llia731/intelligent-knowledge-base/pull/19 （业主 2026-12-04
   "开PR"令；早前授权轮已建，本轮 PATCH 标题+正文至 M1 形态——三线初提档案 1385 卡
-  + 外审证据 + 空卡闸升级，含数据性质声明与验证锚；**未 merge**，merge 须业主独立授权）；
-  PR 说明稿 pr-body-m1.md 本地留底；
-  未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
+
+  + 外审证据 + 空卡闸升级，含数据性质声明与验证锚）；PR 说明稿 pr-body-m1.md 本地留底。
+  **PR #19 已于 2026-12-04 merge（业主当次"按顺序推进/请持续推进"两轮明示，菜单 #4）**：
+  merge commit=`f66d6e286bb1b4835cea4907ed00b81852135a73`，main HEAD 对齐 f66d6e2；
+  merge 前状态核=state open / mergeable True / head_sha=d7fbec7（含推送 #10 全量）；
+  `mergeState=unstable` 溯因=一个挂死 `validate` check-run（in_progress 无结论、0 statuses），
+  非保护规则阻断（branch protection 未设必过检查），如实注记；merge 方式=merge commit。
+  152 部署是独立环境验证，不代表生产部署完成。
 - dense/hybrid/rerank 结论限于**本评测口径**（固定快照语料 + chunker v1 索引 + bge-m3 dim1024）：
   配对检验基于同一标签集的查询配对，p 值为选型参考非生产验收；152 venv 本轮补装 numpy 2.5.1/
   PyYAML 6.0.3（离线 wheel，路径记录于阶段文档 §13），已如实留痕。
