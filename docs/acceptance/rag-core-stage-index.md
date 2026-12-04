@@ -283,9 +283,16 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - reviewed golden 为 **AI 代理复核（用户授权）**，非人工专家终审；全部非 keep 条目已对话内逐条终审
   （relocate/expand 维持，q0279 升级 keep），仅剩 q0006/q0007/q0130 三条 **语料缺口**悬置。
 - 评测语料为固定快照演示语料 + BIMGIS 真实制度语料（非生产服务数据）；网关/152 状态是当日实测快照，非常绿。
-- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`1f08240bb0aa3bc8c5a97085a6e947100464b1a1`**
-  （2026-12-04 推送 #7 经 152 中继落地，业主当次放行 + 箱侧匿名 ls-remote 实核，本地 HEAD==远端 HEAD）；
-  其后的本地台账尾随 commit 照惯例**待下轮放行**；
+- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`31c0c135ffabec870b771be75483377831c37de0`**
+  （2026-12-04 推送 #8，业主四令同发当次放行：推 10 commits 上车——双线终账/
+  外审两轮/空卡闸/not_machine 实证/三线合档台账；增量 bundle `relay8-20261204.bundle`
+  sha16 `6E07AE08BE3499BA` 双端 verify okay，push attempt 1 落地 `14:11:27` +
+  箱侧匿名 ls-remote 实核逐位一致）；其后的本地台账尾随 commit 照惯例**待下轮放行**；
+- **PR 已开并更新**：`feat/rag-pipeline-m1 → main` = **#19**
+  https://github.com/llia731/intelligent-knowledge-base/pull/19 （业主 2026-12-04
+  "开PR"令；早前授权轮已建，本轮 PATCH 标题+正文至 M1 形态——三线初提档案 1385 卡
+  + 外审证据 + 空卡闸升级，含数据性质声明与验证锚；**未 merge**，merge 须业主独立授权）；
+  PR 说明稿 pr-body-m1.md 本地留底；
   未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
 - dense/hybrid/rerank 结论限于**本评测口径**（固定快照语料 + chunker v1 索引 + bge-m3 dim1024）：
   配对检验基于同一标签集的查询配对，p 值为选型参考非生产验收；152 venv 本轮补装 numpy 2.5.1/
