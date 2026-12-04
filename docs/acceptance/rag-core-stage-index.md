@@ -315,6 +315,16 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
   `mergeState=unstable` 溯因=一个挂死 `validate` check-run（in_progress 无结论、0 statuses），
   非保护规则阻断（branch protection 未设必过检查），如实注记；merge 方式=merge commit。
   152 部署是独立环境验证，不代表生产部署完成。
+- **推送 #11（2026-12-04 晚，业主当日放行令"自由度最大化"范围内事后告知项）**：
+  `c4db685..fe6869e` **2 commits 上车**——形态 A 代码全套（`1be5e7e`）+ 上线闸收口
+  档案（本 §9）（`fe6869e`）；增量 bundle `relay15-20261204.bundle`
+  （`c4db685..fe6869e`，sha16 `D152811D27B3C95F`，本地 verify okay，FF 保护 FF-OK）
+  → push 落地（三门闸=泄漏扫描 clean → bundle verify → relay 推送）
+  → 箱侧 ls-remote 哨兵实核远端 tip=`fe6869e` 逐位一致；
+  **网络异常留痕**：推送窗内箱侧到 github.com 默认 DNS IP（20.6.7.17）TCP 挂死
+  （curl 实证 30s 超时），api/codeload 端点正常；采用 /etc/hosts 短窗改写到实测可达 IP
+  （20.247.166.64）+ 推送完原样恢复（备份 /etc/hosts.relay15.bak，恢复已执行，
+  窗口含一行注释标记，未影响在役/其他项目——箱上无内网外 github 依赖）。
 - dense/hybrid/rerank 结论限于**本评测口径**（固定快照语料 + chunker v1 索引 + bge-m3 dim1024）：
   配对检验基于同一标签集的查询配对，p 值为选型参考非生产验收；152 venv 本轮补装 numpy 2.5.1/
   PyYAML 6.0.3（离线 wheel，路径记录于阶段文档 §13），已如实留痕。
