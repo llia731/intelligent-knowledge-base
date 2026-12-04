@@ -1,5 +1,16 @@
 # 算法层架构：现状与规划（2026-12-03）
 
+> **2026-12-04 增量**（原文不动，增量注记在此）：
+> ① 问答链路新增**卡片证据增强**（形态 A opt-in：`card_augment` + `IKB_CARD_INDEX`
+> 卡面索引，基线证据原序保留 + CARD 条目续位追加；缺省关闭=在役行为逐位一致）——
+> 代码已入链（commit `1be5e7e`）、30 题预注册上线闸（同 §三方法论：固定候选集 +
+> 双裁判 LLM 评审）**四阈值全 PASS**（引用触锚 A 组 +25pp、幻觉行零增量、C 负例
+> grounded 83%→100%、检索腿时延 p95 +48ms；证据指针见
+> [stage-index §9](../acceptance/rag-core-stage-index.md)）；
+> ② 8900 在役**未启用**（未配置 `IKB_CARD_INDEX`/未装载制度语料快照），开通待业主
+> 变更窗授权；③ 新增模块上线闸结论中以 §五-④口径入账时延归因（wall 全口径含
+> 生成端方差，检索腿口径为准）。
+
 > 面向非本项目算法人员：本页用通用检索/问答算法术语描述，括注代码出处。
 > 现状节点全部经代码逐行核实；规划节点标【缺】并注明前置条件，不虚标。
 > 指标口径统一为 external-2（评审集由 AI 代理复核，未经人工终审）。
@@ -24,6 +35,7 @@ flowchart TB
         Q2 --> Q4["候选池合并：词法序在前、稠密补差去重（60+60）"]
         Q4 --> Q5["重排序：cross-encoder（bge-reranker-v2-m3），约 250ms/次"]
         Q5 --> Q6["证据装配：截断 top_k=8、关联 chunk 元数据、evidence_map"]
+        CAR["卡面增量检索（形态 A·opt-in）：卡片库卡面 BM25 top3<br/>命中时向 Q6 续位追加 CARD 条目（基线证据原序原文本保留；<br/>缺省不开启=在役逐位一致）"] -.->|"card_augment=true"| Q6
         Q6 --> Q7["生成：系统词约束只依据证据作答；证据编号标注；证据不足拒答；英文元话语清理"]
         Q7 --> Q8["出口：答案 + 证据映射（doc/chunk/标题）"]
     end
@@ -41,6 +53,8 @@ flowchart TB
 | 重排 | 交叉编码器重排 cross-encoder rerank | bge-reranker-v2-m3，池 60+60→top8 | `main.py:408-490` | 在役（常驻与否待业主拍板） |
 | 重排 | 无重排序形态（纯 BM25 top-k） | 进程内 BM25 top_k | `main.py:390-393` | 可选形态 |
 | 后置 | 证据装配 evidence assembly | top_k 截断 + chunk 关联 + 证据清单 | `main.py:803+` | 在役 |
+| 后置 | 卡片证据增强 card evidence augmentation | 形态 A 进程内装配分支：卡面 BM25 top3 + 原序保留追加 | `adapters/cards/index.py`、`app/main.py:QA 装配分支` | 代码已入链；**8900 未配置 opt-in=在役行为逐位不变**；上线闸 30 题四阈值 PASS（2026-12-04，stage-index §9） |
+| 检索 | 卡面索引 card-face BM25 index | `CardFaceIndex`（schema fail-closed 逐项校验 + master sha16 绑定；复用 inproc BM25 分词器） | `adapters/cards/index.py` | 代码已入链；开工条件同上（opt-in） |
 | 生成 | 检索增强生成（RAG）+ 拒答问答 refusal | 提示词对 + fail-closed | `gateway_client.py:305-324` | 在役 |
 | 入库 | 增量台账/幂等/单写者 write-ahead ledger | 自研 jsonl 台账 | `pipeline/dyn_store.py` | 在役 |
 | 评测 | 配对统计检验（McNemar 精确检验） | 自研固定池消融 `g4_core.py` | `g4_core.py:57-87` | 方法层 |
@@ -104,6 +118,6 @@ flowchart LR
 | 查询改写（含 HyDE 型，按消融值取舍） | AUTH 后、双腿检索前 | 业主决定；须重跑全套消融 |
 | MMR 去冗余 | 重排后、证据装配前 | 判据复用 G4 框架 |
 | Map-Reduce 合成 | 跨文档提问/篇章摘要 | 财务线小试暴露此问法后启动 |
-| 在线引用核验/置信度 | judge 协议反哺在线（先卡片小试验证） | 卡片小试结果：**预研已收口 +20pp 立项信号成立**（2026-12-04，[预研终档](../artifacts/eval/insightpro-cards-20261203/ask-prestudy-result-20261204.md)）；**实施方案待拍板**（[evidence-proposal](insightpro-cards-ask-evidence-proposal-20261204.md)：P0 制度语料上在役 + 形态 A 装配分支 + 独立验收集上线闸） |
+| 在线引用核验/置信度 | judge 协议反哺在线（先卡片小试验证） | 卡片小试结果：**预研已收口 +20pp 立项信号成立**（2026-12-04，[预研终档](../artifacts/eval/insightpro-cards-20261203/ask-prestudy-result-20261204.md)）；**实施方案已落地**（形态 A 装配分支 + 独立验收集 30 题上线闸，**2026-12-04 四阈值全 PASS**，见 [stage-index §9](../acceptance/rag-core-stage-index.md)）；**在役开通待业主变更窗**（8900 侧装载制度语料快照 + `IKB_CARD_INDEX` 配置——独立于代码面） |
 | 渐进式披露 | 数据层已就绪，纯交互层 | 页面范围（V1.0 外）|
 | LLM 推荐系统 | 行为信号留存（现仅哈希）、评测指标、页面范围三关 | 业主单独立项 |

@@ -338,4 +338,45 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - 运行态 dense 向量为 **bge-m3 评测缓存复用**（4071×1024 npy，ids 与 chunker v1 重建序全等
   校验）：chunk 新增/修订时缓存失效重建策略尚未自动化（fail-closed 拒载，不会错序使用），
   列入后续运维待办。
-- **M7 ingestion 交付边界**：入参为**文本直提**（≤200KB UTF-8 TXT/MD/CSV）——文件保存/解析框架（MinerU）/原文件存储仍归上游（契约 §四 MinerU 边界未动）；`mode=commit` 仅登记内存态血缘记录（进程重启即失）且 **IndexRevision 不生成，检索不可见**（152 实机行为锚定：committed 文档 bm25 检索确认不含）；任务记录非持久化已在 404 message 如实；152 在役双实例维持 plan 模式（commit 未启用=交付默认安全态）。 **M10 更新（2026-11-30）**：commit 闭环已实现（ES 写成功 → committed_indexed，检索可见，修订推进 `_i<n>`；写失败 503 事务性回滚；无 ES 腿保持 committed_unindexed）；152 在役实例仍未配置 commit/遥测（升级部署独立待决）——**2026-12-03 更正：此句过时**，8900 已于 2026-11-30 业主授权开通 commit/台账/dense 重建（drop-in `ikb-pilot.conf` + `override.conf` llm 模式；备份与回滚说明在箱 unit drop-in 注释内），M7 边界注记对 8901（plan-only）继续有效；遥测事件 JSONL 为在线运营数据，**不作质量声称**。
+- **M7 ingestion 交付边界**：入参为**文本直提**（≤200KB UTF-8 TXT/MD/CSV）——文件保存/解析框架（MinerU）/原文件存储仍归上游（契约 §四 MinerU 边界未动）；`mode=commit` 仅登记内存态血缘记录（进程重启即失）且 **IndexRevision 不生成，检索不可见**（152 实机行为锚定：committed 文档 bm25 检索确认不含）；任务记录非持久化已在 404 message 如实；152 在役双实例维持 plan 模式（commit 未启用=交付默认安全态）。 **M10 更新（2026-11-30）**：commit 闭环已实现（ES 写成功 → committed_indexed，检索可见，修订推进 `_i<n>`；写失败 503 事务性回滚；无 ES 腿保持 committed_unindexed）；152 在役实例仍未配置 commit/遥测（升级部署独立待决）——**2026-12-03 更正：此句过时**，8900 已于 2026-11-30 业主授权开通 commit/台账/dense 重建（drop-in `ikb-pilot.conf` + `override.conf` llm 模式；备份与回滚说明在箱 unit drop-in 注释内），M7 边界注记对 8901（plan-only）继续有效；遥测事件 JSONL 为在线运营数据，**不作质量声称**。8901 维持 plan-only（M7 边界注记对其继续有效）。
+
+## 9. InsightPro 形态 A 上线闸：「卡片证据增强问答」30 题通过（2026-12-04）
+
+**结论：预注册上线闸（四阈值）全部 PASS** —— 增强腿相对基线腿：确定性引用触锚
+A 组 **+25pp**、合计 79%→96% 不劣化；幻觉行合计差 −1（交叉裁判 0，无增量）；
+C 组 grounded 率 83.3%→100%；卡面检索环节时延增量 p95=+48ms / max=+79ms（≤500ms）。
+
+- **代码面**：形态 A 全套（`commit 1be5e7e`，本地）——`card_augment` 请求参数
+  （缺省 False=逐位一致路径，`test_card_augment_default_off_identical` 背书）、
+  `CardFaceIndex`（schema fail-closed + master sha16 入 indexes）、`IKB_CARD_INDEX`
+  opt-in 载入 + health ready/error 注记 + QA 装配分支（基线证据原序原文本保留，
+  CARD 条目「卡片库|文书|条款」前缀续位追加，refused 不救场）；全量 181 passed。
+  **基线腿与在役缺省路径逐位一致的保障**：同实例双腔对照设计 + 单测锚定。
+- **预注册与执行**：题集独立 30 题（A12/B12/C6，seed 可复现，与预研 15 题零重叠；
+  `ask-launchgate-questions-20261204.json` sha16 `69BE54EB81A3088E`）；判值协议与预研
+  逐字同款（主裁 deepseek-v4.1-flash / 交叉 qwen3-instruct、temp=0、system 硬化+一次
+  纠正重试）；120 次判值调用 **全部首轮 direct 直出、零 error**；采集双腿 60/60 全 200。
+- **闸实例形态（在役零触碰证据链）**：8902 独立评测实例（127.0.0.1 监听 + token 鉴权），
+  env 自在役 8900 `/proc` 克隆后闸内改向（快照/遥测落闸内目录、`IKB_INGEST_COMMIT`
+  移除、`RAG_CORE_DYN_LEDGER` 移除——台账重放会触发 M10.2 启动 ES 幂等覆盖重写，
+  属红线，故闸基线面=语料快照全量 4071 块、改动 2 块增量不参与）；dense 缓存为评测侧
+  自建派生件（4071×1024，嵌入走内网网关 bge-m3，25.2s）；在役 8900/8901 pid/台账
+  （3 行，mtime 11-30）/dense 缓存（mtime 11-30）闸前后零变化，8900 health 收尾 200。
+- **判值键修复（诚实留痕）**：judge_protocol `_normalize` 旧键族未搬运本次扩展键
+  `expected_hit`/`hallucination_rows` → 从同轮留痕 raw（首轮 direct 原文 120/120
+  可解析且含键）补回 `verdict` 字典，既有字段与 reason 零改动
+  （`judges.verdict_key_repair` 记录内嵌于判值终档）。
+- **交付件（artifacts，gitignored→stage-index sha16 指针）**：
+  题集 `69BE54EB81A3088E` / 采集 `ask-launchgate-run-answers-20261204.json`
+  `FFDF58267C02CE5B` / 判值 `ask-launchgate-run-judged-20261204.json`
+  `43AF958CBA705A94` / 结果档案 `ask-launchgate-gate-result-20261204.md`
+  `D984E7273263CE1D` / 摘要 `ask-launchgate-gate-summary-20261204.json`
+  `DD80C53AC20DE031`。
+- **人工步欠账（保留）**：逐题引用条款号眼核（30 题预注册 §五-4 人工步 + 预研 30 条
+  一并）待业主动作；判值为 AI 双裁判（temp=0 同轮相对差口径），非人工终审。
+- **负例防线证据**：C 组 LC30 基线腿编造"退休返聘薪酬"（主抓 2 幻觉行、判 no），
+  增强腿如实拒答+边界明示（match）——卡片锚约束对负例防线的正向证据（6 题 C 组
+  grounded 83%→100%，双裁判一致）。
+- **后续（P0，待业主变更窗授权）**：在役 8900 制度语料快照装载（保种子文档+控制问题
+  验收+可回滚）——本闸通过仅完成**代码面与评测面**，在役语料装载是独立变更窗事件，
+  未授权不动。
