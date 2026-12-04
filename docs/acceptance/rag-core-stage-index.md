@@ -32,7 +32,7 @@
 ## 2. 代码交付（commit 链；推送状态见 §8 首条——2026-12-03 推送 #4 落地，远端 HEAD=`41487e7101651bfc369e8cea1588c40fb834e5c3`；
 > **2026-12-03 推送 #5（业主当次明示放行）已落地**：远端 HEAD=`f791dabd9f881560762947dcd0a642161b34e6de`，增量 12 commits（`0886fda`..`f791dab`，含 G4 轮2/轮3 全量选优结论、裁判/探针修复、财务线卡片开工单、算法架构三页、backlog 五行+Agentic RAG、业主采纳决断）；三步闸=泄漏扫描 clean → 增量 bundle（`41487e7..f791dab`，verify 通过）→ 152 净克隆（blobless + 3 次重试；GitHub 直连 reset 闪断如实）→ PAT stdin 注入（**修两处中继工具缺陷**：① bundle ref 名=HEAD 而非分支名，fetch refspec 改 `HEAD:` 映射；② `gh_push.env` 尾随 `\r`（len=41）叠加 `$GITHUB_TOKEN` 未导出，helper 子进程取到空密码——push #4 同坑复现，本次以内存 strip CR + export 修复，文件本身未动、值零回显、token 范围经 API header 核验=classic 含 repo）→ 箱上匿名 `ls-remote` 独立核对远端 HEAD==本地 HEAD 逐位一致。backlog B 段 token 轮换建议维持（业主动作））
 
-> **2026-12-04 推送 #6（业主晨间复盘当次明示放行）已落地**：远端 HEAD=`5b615ea17629ead561fa656623de26267a50d206`，增量 `f791dab..5b615ea` 共 4 commits（`87a927c` push5 记录 / `97847a3` 批001 开工行 / `4a9e31d` 批001 全链收口台账三处 / `5b615ea` 业主四点拍板记录）。中继形态=泄漏扫描 clean → 增量 bundle `41487e7..5b615ea` 17 commits（52KB verify 双端 okay；12 commits 与远端已有对象重叠=冗余携带无害，远端实际快进 4）→ 箱上 fetch 进 `relay-m1b`（bundle HEAD refspec 映射沿用）→ push attempt 1 落地 + 箱侧匿名 ls-remote 实核逐位一致。**诚实披露**：首轮推送脚本带缺陷——AI 误加 `-u liaoluoheng` 使整链以普通用户运行、读不了 root:600 凭据，8×90s 重试全败且每一次零推送零污染（远端恒 f791dab，fast-forward 性质保障）；修正=去掉 `-u` 恢复 push #4 的 root 单层直跑形态 + 补 NO-TOKEN 哨兵防空推；`/tmp/push6-run.log` 属主冲突 tee 噪音如实记录、残件已清（不影响推送物）。门禁前置核对：瘦身审计（2026-11-30 入档）+ 本轮全部文档随 4 commits 上车。backlog B 段 token 轮换建议维持（业主动作）
+> **2026-12-04 推送 #6（业主晨间复盘当次明示放行）已落地**：远端 HEAD=`5b615ea17629ead561fa656623de26267a50d206`，增量 `f791dab..5b615ea` 共 4 commits（`87a927c` push5 记录 / `97847a3` 批001 开工行 / `4a9e31d` 批001 全链收口台账三处 / `5b615ea` 业主四点拍板记录）。中继形态=泄漏扫描 clean → 增量 bundle `41487e7..5b615ea` 17 commits（52KB verify 双端 okay；12 commits 与远端已有对象重叠=冗余携带无害，远端实际快进 4）→ 箱上 fetch 进 `relay-m1b`（bundle HEAD refspec 映射沿用）→ push attempt 1 落地 + 箱侧匿名 ls-remote 实核逐位一致。**诚实披露**：首轮推送脚本带缺陷——AI 误加 `-u liaoluoheng` 使整链以普通用户运行、读不了 root:600 凭据，8×90s 重试全败且每一次零推送零污染（远端恒 f791dab，fast-forward 性质保障）；修正=去掉 `-u` 恢复 push #4 的 root 单层直跑形态 + 补 NO-TOKEN 哨兵防空推；`/tmp/push6-run.log` 属主冲突 tee 噪音如实记录、残件已清（不影响推送物）。门禁前置核对：瘦身审计（2026-11-30 入档）+ 本轮全部文档随 4 commits 上车。backlog B 段 token 轮换建议维持（业主动作）\n\n> **2026-12-04 推送 #7（业主当次明示放行，同日第二闸）已落地**：远端 HEAD=`1f08240bb0aa3bc8c5a97085a6e947100464b1a1`，增量 `5b615ea..1f08240` 共 5 commits（`37eb2ce` push#6+第三裁判预筛结果 / `2076138` 外审委托书 / `ed4ee66` 五件一次性文档归档 docs/archive / `9613514` 归档 README / `1f08240` 外审回执第七裁判并入审核包）。中继形态同 push #6：泄漏扫描 clean → 增量 bundle `relay7-20261204.bundle`（sha16 `04FF015968671DA8`，`5b615ea..1f08240` 5 commits 全增量零冗余；bundle verify 双端 okay）→ 箱上 fetch 进 `relay-m1b` 快进 `5b615ea..1f08240` → push attempt 1 落地（`11:00:08`）+ 箱侧匿名 ls-remote 实核逐位一致（本地直连 ls-remote 因 GnuTLS 闪断改走箱侧复核，如实注记）。脚本残件已清；PowerShell 写脚本引入的 UTF-8 BOM 致首行 shebang 噪音一行（bash 执行不受影响，推送物已核真）；本推送含文档归档结构变更（docs/archive/ 5 件搬移）与业主外审回执处理记录。人审方案=外部 LLM 审核接棒（业主 2026-12-04 确认无专家可用），详见审核包 §八
 
 | commit | 内容 |
 |---|---|
@@ -277,8 +277,8 @@ rerank 结论只采 run 内 + 三层配对（阶段文档 §14.2）口径。**�
 - reviewed golden 为 **AI 代理复核（用户授权）**，非人工专家终审；全部非 keep 条目已对话内逐条终审
   （relocate/expand 维持，q0279 升级 keep），仅剩 q0006/q0007/q0130 三条 **语料缺口**悬置。
 - 评测语料为固定快照演示语料 + BIMGIS 真实制度语料（非生产服务数据）；网关/152 状态是当日实测快照，非常绿。
-- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`5b615ea17629ead561fa656623de26267a50d206`**
-  （2026-12-04 推送 #6 经 152 中继落地，业主晨间复盘当次放行 + 匿名 ls-remote 实核，本地 HEAD==远端 HEAD）；
+- 远端分支 `feat/rag-pipeline-m1` 当前 HEAD=**`1f08240bb0aa3bc8c5a97085a6e947100464b1a1`**
+  （2026-12-04 推送 #7 经 152 中继落地，业主当次放行 + 箱侧匿名 ls-remote 实核，本地 HEAD==远端 HEAD）；
   其后的本地台账尾随 commit 照惯例**待下轮放行**；
   未开 PR、未合并 main；152 部署是独立环境验证，不代表生产部署完成。
 - dense/hybrid/rerank 结论限于**本评测口径**（固定快照语料 + chunker v1 索引 + bge-m3 dim1024）：
