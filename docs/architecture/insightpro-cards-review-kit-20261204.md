@@ -171,3 +171,11 @@
    （拍板 #1）；any real 人工复核出现时才谈 human-confirmed 升格。
 5. 监控：`ikb-cards-batch-watch` 自动化每 30 分钟巡检箱上补批进度，双线
    ALL-DONE 即收到通知并收终账。
+6. **人审改稿工单已出**（等待期并行产物，2026-12-04）：外审两轮 46 判值中
+   实指改稿建议收拢为 `artifacts/eval/insightpro-cards-20261203/review-workorder-batch001-20261204.md/.csv`
+   ——P0×1（…131:19 例外字段应为空）/ P1×3（…131:15 字段薄、…9026:2 与
+   …73422081:2 定义句入例外同族缺陷）/ P2×9（改进型批评观察）/ P3×1（not_machine
+   re-gen 实证）。全部为**建议**：走人工确认链路改卡，audit_status 与旗不动。
+7. **三线合档脚本已预跑**：`merge-three-lines.py` 骨架空跑通过（379 骨架），
+   行政/党群产物回仓后 `--party/--admin` 带参实跑即出全公司总档
+   （INSIGHTPRO-CARDS-THREELINES-\<stamp\>.json + 人审总表 csv）。
