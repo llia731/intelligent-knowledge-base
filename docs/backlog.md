@@ -183,7 +183,11 @@
 - [ ] **Map-Reduce 跨文档合成**（P2，触发=财务线卡片小试暴露跨文档对比问法）——
       reduce 层必须证据链下传【eN】，禁合成层吃掉引用语义
 - [ ] **在线引用核验/置信度（groundedness check）实役化**——judge_protocol 目前
-      仅离线评测侧；反哺在线先在 InsightPro 卡片小试验证成本与稳定性再议
+      仅离线评测侧；反哺在线先在 InsightPro 卡片小试验证成本与稳定性再议。
+      **2026-12-04 预研设计已预注册**（等 admin2 收口即可执行）：
+      [insightpro-cards-ask-prestudy-20261204](architecture/insightpro-cards-ask-prestudy-20261204.md)
+      ——15 题×2 腿对照（卡片证据评测侧注入）、预注册阈值（≥10pp 入正式立项 /
+      <5pp 如实记不适用）
 - [ ] **Agentic RAG 编排**（P2，2026-12-03 业主批挂；=工具化编排条目的演进表述）——
       模型驱动决策 + 确定性 harness 约束（权限闸/步数封顶/预算封顶/fail-closed）；
       三步走：① InsightPro 卡片小试 = 绑死工具面的最小 agent 实证（已加"证据自我
