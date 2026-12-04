@@ -26,6 +26,14 @@ import { uid } from "@/lib/utils";
 type KbState = {
   role: Role;
   accessRole: AccessRole;
+  /**
+   * Demo RBAC slots keyed by account: the real signed-in user id (Better Auth)
+   * or `"dev-user"` when auth is off. The role each account sees is its own
+   * demo-state slot — switching roles only rewrites THIS user's slot, never
+   * everyone else's. `null` only before the first session binds.
+   */
+  activeUserKey: string | null;
+  accessRolesByUser: Record<string, AccessRole>;
   grants: Record<AccessRole, Perm[]>;
   acl: Record<string, AccessRole[]>;
   settings: KbSettings;
@@ -47,6 +55,8 @@ type KbState = {
   asks: number;
   setRole: (role: Role) => void;
   setAccessRole: (role: AccessRole) => void;
+  /** Bind the currently signed-in account to its own demo-RBAC slot. */
+  bindRealUser: (userKey: string, realName?: string | null) => void;
   setGrants: (role: AccessRole, perms: Perm[]) => void;
   setAcl: (collection: string, roles: AccessRole[]) => void;
   can: (perm: string) => boolean;
@@ -163,6 +173,8 @@ export const useKb = create<KbState>()(
     (set, get) => ({
       role: "admin",
       accessRole: "系统管理员",
+      activeUserKey: null,
+      accessRolesByUser: {},
       grants: DEFAULT_GRANTS,
       acl: {},
       settings: { chunkSize: 280, overlap: 40, strict: true },
@@ -183,19 +195,55 @@ export const useKb = create<KbState>()(
       searches: 18,
       asks: 42,
       setRole: (role) =>
-        set((s) => ({
-          role,
-          accessRole: role === "admin" ? "系统管理员" : "普通用户",
-          logs: [log(actor(get), "切换视角", role === "admin" ? "系统管理员" : "普通用户", "成功"), ...s.logs],
-        })),
+        set((s) => {
+          const nextAccessRole = role === "admin" ? "系统管理员" : "普通用户";
+          return {
+            role,
+            accessRole: nextAccessRole,
+            accessRolesByUser: s.activeUserKey
+              ? { ...s.accessRolesByUser, [s.activeUserKey]: nextAccessRole }
+              : s.accessRolesByUser,
+            logs: [
+              log(actor(get), "切换视角", role === "admin" ? "系统管理员" : "普通用户", "成功"),
+              ...s.logs,
+            ],
+          };
+        }),
       setAccessRole: (accessRole) => {
         if (get().accessRole === accessRole) return;
         set((s) => ({
           accessRole,
           role: accessRole === "普通用户" ? "user" : "admin",
+          accessRolesByUser: s.activeUserKey
+            ? { ...s.accessRolesByUser, [s.activeUserKey]: accessRole }
+            : s.accessRolesByUser,
           logs: [log(s.profile.name || accessRole, "切换角色", accessRole, "成功"), ...s.logs],
         }));
       },
+      bindRealUser: (userKey, realName) =>
+        set((s) => {
+          // Same account again → keep its saved demo slot and any edited
+          // profile name; only a DIFFERENT account (or first bind) switches.
+          if (s.activeUserKey === userKey) return {};
+          const slotRole =
+            s.accessRolesByUser[userKey] ?? (userKey === "dev-user" ? "系统管理员" : "普通用户");
+          const boundName = realName?.trim() || "";
+          return {
+            activeUserKey: userKey,
+            accessRole: slotRole,
+            role: slotRole === "普通用户" ? "user" : "admin",
+            profile: boundName ? { ...s.profile, name: boundName } : s.profile,
+            logs: [
+              log(
+                boundName || userKey,
+                "登录同步",
+                slotRole,
+                boundName ? "已绑定演示视角（演示数据）" : "演示视角（演示数据）",
+              ),
+              ...s.logs,
+            ],
+          };
+        }),
       setGrants: (accessRole, perms) =>
         set((s) => ({
           grants: { ...s.grants, [accessRole]: perms },

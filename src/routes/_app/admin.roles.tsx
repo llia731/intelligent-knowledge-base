@@ -1,15 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { NeedPerm } from "@/components/app-shell";
+import { RealKbGrantsPanel } from "@/components/admin/real-rbac-panels";
 import { type AccessRole, type Perm } from "@/lib/kb/access";
 import { useKb } from "@/lib/kb/store";
 import "./roles-visual.css";
 
 export const Route = createFileRoute("/_app/admin/roles")({
   component: () => (
-    <NeedPerm perm="角色权限">
-      <RolesPage />
-    </NeedPerm>
+    <>
+      <NeedPerm perm="角色权限">
+        <RolesPage />
+      </NeedPerm>
+      {/* Real grant manager sits OUTSIDE the demo permission gate: the
+          server-side verdict (ikb_role_kb / ikb_audit_log) — including its
+          honest refusal for demo-role gaps — is authoritative and must be
+          visible to every signed-in user. */}
+      <RealKbGrantsPanel />
+    </>
   ),
 });
 

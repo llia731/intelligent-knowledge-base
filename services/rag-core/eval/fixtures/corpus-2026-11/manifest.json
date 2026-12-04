@@ -1,0 +1,13 @@
+{
+  "snapshot_sha256": "75778a2509823f269d19a10c5d0a4c177687d7402bb01ee447e697cf33928fc0",
+  "corpus_version": "seed-2026-11",
+  "kb_id": "kb_seed",
+  "docs": 6,
+  "created_from": {
+    "source": "src/lib/kb/seed.ts",
+    "repo_commit": "b8f9e20",
+    "exporter": "services/rag-core/tools/export-corpus.mjs",
+    "note": "浏览器本地演示数据快照，非生产数据（AGENTS.md 数据性质约束）"
+  },
+  "read_only_note": "评测期语料只读；改语料=新快照目录+新哈希+新基线（M0 定案）"
+}

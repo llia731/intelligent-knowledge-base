@@ -4,6 +4,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Copy, Plus, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { askKnowledge, getChatModels } from "@/lib/kb/ask.functions";
+import {
+  askRagQuestion,
+  getRagStatus,
+} from "@/lib/kb/rag.functions";
 import { toCitations, useKb } from "@/lib/kb/store";
 import type { Citation } from "@/lib/kb/types";
 import { uid } from "@/lib/utils";
@@ -41,6 +45,10 @@ function AskPage() {
   const [openCite, setOpenCite] = useState<Citation | null>(null);
   const [showSample, setShowSample] = useState(true);
   const [copyStatus, setCopyStatus] = useState("");
+  // rag-core 服务端证据问答（M11 接缝）：受权检索+证据拼装+网关生成都在服务端；
+  // 浏览器不再提供上下文。未接通时回落原演示链并如实标注。
+  const [ragReady, setRagReady] = useState(false);
+  const [ragNote, setRagNote] = useState("");
   const citationOpener = useRef<HTMLElement | null>(null);
   const icon = (name: string) => (
     <span aria-hidden="true" className={`ask-icon ask-icon-${name}`} />
@@ -77,6 +85,29 @@ function AskPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const status = await getRagStatus();
+        if (!active) return;
+        if (status.ok) {
+          setRagReady(true);
+          setRagNote(
+            `服务端证据问答已接通（${status.strategies.join("/")}，修订 ${status.indexRevision ?? "未记录"}）：受权检索、证据拼装与生成均由服务端完成，浏览器不提供上下文。`,
+          );
+        } else {
+          setRagNote(`服务端证据问答未接通：${status.reason}。当前问答为本地演示链（上下文由浏览器提供）。`);
+        }
+      } catch {
+        if (active) setRagNote("服务端证据问答状态探测失败。当前问答为本地演示链。");
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const assistant = assistants.find((item) => item.id === assistantId) ?? null;
   const chat = chats.find((item) => item.id === activeChatId) ?? chats[0];
   const visible = chats.filter((item) => (filter === "fav" ? item.favorite : true));
@@ -84,13 +115,72 @@ function AskPage() {
 
   async function send(text?: string) {
     const question = (text ?? draft).trim();
-    if (!question || busy || !chat || !modelId) return;
+    // ragReady（服务端证据问答）不依赖本地聊天模型目录：生成由 rag-core 网关完成（M11 方案 A）。
+    if (!question || busy || !chat || (!modelId && !ragReady)) return;
     setShowSample(false);
     setDraft("");
     setBusy(true);
     const started = performance.now();
     const collection =
       assistant && assistant.collection !== "全部知识库" ? assistant.collection : undefined;
+    if (ragReady) {
+      // 服务端证据问答闭环：rag-core 受权检索 → 证据拼装 → 网关生成（M5 契约单遍语义）。
+      appendMessage(chat.id, { id: uid("m"), role: "user", content: question, citations: [] });
+      const pendingId = uid("m");
+      appendMessage(chat.id, {
+        id: pendingId,
+        role: "assistant",
+        content: "正在检索知识库并组织证据作答…",
+        citations: [],
+        pending: true,
+      });
+      try {
+        const result = await askRagQuestion({ data: { query: question, topK: 5 } });
+        if (result.ok) {
+          const evidenceCitations: Citation[] = result.evidence.map((item) => ({
+            docId: `rag:${item.documentId}#${item.chunkId}`,
+            title: item.headingPath ? item.headingPath.split("/").pop()! : item.documentId,
+            excerpt: `证据 ${item.evidenceNo}：文档 ${item.documentId}（修订 ${result.indexRevision}）`,
+            index: item.evidenceNo,
+          }));
+          patchMessage(chat.id, pendingId, {
+            pending: false,
+            content:
+              result.answer ??
+              `服务端受权检索未找到足够依据，已拒绝作答（${result.answerStatus}）；没有证据就不会编造答案。`,
+            citations: evidenceCitations,
+          });
+        recordTrace({
+          kind: "AI 问答",
+            collection: collection ?? "全部知识库",
+            query: question,
+            hits: result.evidence.map((item) => ({ title: item.documentId, score: item.evidenceNo })),
+            answer: result.answer ?? `拒绝作答（${result.answerStatus}）`,
+            ms: Math.round(performance.now() - started),
+          });
+        } else if (result.code === "RAG_GENERATOR_BUSY") {
+          // C-排队 UX（2026-12-02）：rag-core 设计为快速拒绝、不排队——前端如实呈现
+          // "模型忙/稍后可重试"，不编造"前方 N 人"队列位（服务器并无队列深度数据）。
+          patchMessage(chat.id, pendingId, {
+            pending: false,
+            content: `模型忙（请稍后重试）：${result.message}`,
+          });
+        } else {
+          patchMessage(chat.id, pendingId, {
+            pending: false,
+            content: `服务端问答失败（${result.code}）：${result.message}`,
+          });
+        }
+      } catch (error) {
+        patchMessage(chat.id, pendingId, {
+          pending: false,
+          content: error instanceof Error ? error.message : "服务端问答失败",
+        });
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     const found = hits(question, 5, collection);
     const citations = toCitations(found);
     appendMessage(chat.id, { id: uid("m"), role: "user", content: question, citations: [] });
@@ -262,6 +352,11 @@ function AskPage() {
           {modelStatus ? (
             <p role="status" className="note ask-model-notice">
               {modelStatus}。只显示服务端目录，不使用演示模型。
+            </p>
+          ) : null}
+          {ragNote ? (
+            <p role="status" className="note ask-model-notice">
+              {ragNote}
             </p>
           ) : null}
 
@@ -464,15 +559,15 @@ function AskPage() {
             <input
               aria-label="问答输入"
               className="field"
-              placeholder={modelId ? "输入问题，按 Enter 发送" : "暂无可用模型，无法发送"}
+              placeholder={modelId || ragReady ? "输入问题，按 Enter 发送" : "暂无可用模型，无法发送"}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              disabled={!modelId}
+              disabled={!modelId && !ragReady}
             />
             <button
               className="btn"
               type="submit"
-              disabled={busy || !draft.trim() || !modelId}
+              disabled={busy || !draft.trim() || (!modelId && !ragReady)}
               aria-label={busy ? "作答中" : "发送"}
             >
               {icon("send")}
@@ -510,7 +605,9 @@ function AskPage() {
             <p className="note">
               {openCite?.docId.startsWith("sample")
                 ? "原型示例引用，不是知识库切片。"
-                : "来自当前召回的本地切片；不是服务端可信召回。"}
+                : openCite?.docId.startsWith("rag:")
+                  ? "rag-core 服务端受权检索给出的证据切片（evidence_listed 语义：列出示给模型的证据，非逐句归属）。"
+                  : "来自当前召回的本地切片；不是服务端可信召回。"}
             </p>
             <Dialog.Close className="btn">关闭</Dialog.Close>
           </Dialog.Content>

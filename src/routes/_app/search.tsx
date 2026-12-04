@@ -12,6 +12,11 @@ import {
 } from "@/lib/kb/local-search";
 import { useKb } from "@/lib/kb/store";
 import type { KbDoc } from "@/lib/kb/types";
+import {
+  getRagStatus,
+  searchKnowledge,
+  type RagSearchResult,
+} from "@/lib/kb/rag.functions";
 import "./search-visual.css";
 export const Route = createFileRoute("/_app/search")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -145,6 +150,13 @@ function SearchPage() {
     [sort, setSort] = useState("按相关度排序");
   const [message, setMessage] = useState("");
   const [activeDoc, setActiveDoc] = useState<KbDoc | null>(null);
+  // 服务端真实检索（M11 接缝）：rag-core 已配置时默认启用；未配置/不可达时如实显示
+  // 未接通原因并回落本地演示，不伪造任何服务端结果。
+  const [serverOn, setServerOn] = useState(false);
+  const [serviceNote, setServiceNote] = useState<string>("正在探测检索服务…");
+  const [serverReady, setServerReady] = useState(false);
+  const [server, setServer] = useState<RagSearchResult | null>(null);
+  const [serverBusy, setServerBusy] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const executedDomain = useRef(Boolean(initial));
   const access = useMemo(() => ({ accessRole, acl, grants }), [accessRole, acl, grants]);
@@ -173,6 +185,30 @@ function SearchPage() {
   useEffect(() => {
     setPage(1);
   }, [filters, mode, sort, tag]);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const status = await getRagStatus();
+        if (!alive) return;
+        if (status.ok) {
+          setServerReady(true);
+          setServerOn(true);
+          setServiceNote(
+            `已接通检索服务（${status.strategies.join("/")}，当前修订 ${status.indexRevision ?? "未记录"}）`,
+          );
+        } else {
+          setServiceNote(`检索服务未接通：${status.reason}；当前展示本地演示结果。`);
+        }
+      } catch {
+        if (alive) setServiceNote("检索服务状态探测失败（未登录或服务不可达）");
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const serverStrategy = mode === "语义检索" ? "dense" : mode === "混合模式" ? "hybrid" : "bm25";
   useEffect(() => {
     if (activeDoc && !canReadDoc(activeDoc, access)) setActiveDoc(null);
   }, [activeDoc, access]);
@@ -260,6 +296,16 @@ function SearchPage() {
     setTag("");
     setPage(1);
   }
+  async function runServer(q: string) {
+    try {
+      const r = await searchKnowledge({ data: { query: q, topK: 8, strategy: serverStrategy } });
+      setServer(r);
+    } catch (e) {
+      setServer({ ok: false, code: "RAG_BAD_RESPONSE" as const, message: "服务端检索调用失败（未登录或网络异常）" });
+    } finally {
+      setServerBusy(false);
+    }
+  }
   function run(next = query) {
     const q = next.trim();
     const effective = executed ? filters : emptyFilters();
@@ -277,6 +323,11 @@ function SearchPage() {
       (effective.start && effective.end && effective.start > effective.end)
     )
       return;
+    if (serverOn) {
+      setServerBusy(true);
+      setServer(null);
+      void runServer(q);
+    }
     const start = performance.now();
     const found = searchLocalDocuments(
       docs,
@@ -291,7 +342,9 @@ function SearchPage() {
       collection: effective.scopes === null ? "全部知识库" : effective.scopes.join("、"),
       query: q,
       hits: found.slice(0, 5).map((h) => ({ title: h.doc.title, score: h.keywordScore })),
-      answer: "本地关键词词频匹配分，不是语义相关度；未调用向量或生成服务。",
+      answer: serverOn
+        ? `服务端真实检索（${serverStrategy}）已并行发起；本地词频分仅用于演示对照。`
+        : "本地关键词词频匹配分，不是语义相关度；未调用向量或生成服务。",
       ms: elapsed,
     });
   }
@@ -309,13 +362,15 @@ function SearchPage() {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setActiveDoc(doc);
   }
-  const boundary = !executed
-    ? "原型示例，非真实检索结果；示例分数来自设计稿。语义/向量服务未接入。"
-    : mode === "混合模式"
-      ? "本地演示：仅固定同义词扩展后做关键词匹配；混合/向量服务未接入，相关度未计算。"
-      : mode === "语义检索"
-        ? "本地演示：语义/向量服务未接入，本次仍为关键词匹配；相关度未计算。"
-        : "本地演示：仅关键词词频匹配，不调用远端向量/模型服务；相关度未计算。";
+  const boundary = serverOn && serverReady
+    ? `服务端真实检索（rag-core ${serverStrategy}）：scope 由 ikb-app 服务端签发，分数为服务端真实打分；来源为索引片段，不是语义概率。`
+    : !executed
+      ? "原型示例，非真实检索结果；示例分数来自设计稿。语义/向量服务未接入。"
+      : mode === "混合模式"
+        ? "本地演示：仅固定同义词扩展后做关键词匹配；混合/向量服务未接入，相关度未计算。"
+        : mode === "语义检索"
+          ? "本地演示：语义/向量服务未接入，本次仍为关键词匹配；相关度未计算。"
+          : "本地演示：仅关键词词频匹配，不调用远端向量/模型服务；相关度未计算。";
   return (
     <div className="search-page">
       <h1 className="page-h">智能检索</h1>
@@ -340,6 +395,11 @@ function SearchPage() {
             ))}
           </div>
           <p className="search-boundary">{boundary}</p>
+          {!serverReady && serviceNote ? (
+            <p className="search-service-note" role="status">
+              {serviceNote}
+            </p>
+          ) : null}
         </div>
         <form
           className="search-query"
@@ -535,6 +595,27 @@ function SearchPage() {
               共找到 <b>{total}</b> 条{executed ? "本地结果" : "原型示例"}
             </p>
             <div>
+              <button
+                type="button"
+                aria-pressed={serverOn}
+                className={serverOn ? "on" : ""}
+                title={
+                  serverReady
+                    ? "当前提交后同时执行 rag-core 服务端真实检索（scope 服务端签发）"
+                    : "检索服务未接通（未配置或不可达）；点击查看原因"
+                }
+                onClick={() => {
+                  const next = !(serverReady && serverOn);
+                  setServerOn(next && serverReady);
+                  if (next && serverReady && executed && submitted.trim() && !unsupportedSyntax(submitted)) {
+                    setServerBusy(true);
+                    void runServer(submitted);
+                  }
+                  if (next && !serverReady) setMessage(serviceNote);
+                }}
+              >
+                {serverReady ? "服务端真实检索" : "服务端（未接通）"}
+              </button>
               <select
                 aria-label="排序"
                 value={sort}
@@ -571,6 +652,57 @@ function SearchPage() {
             <p className="search-alert" role="alert">
               请输入普通关键词；尚未执行检索。
             </p>
+          ) : null}
+          {serverOn && serverReady ? (
+            <div className="search-server card" aria-label="服务端真实检索结果">
+              <p className="search-service-note">{serviceNote}</p>
+              {serverBusy || !server ? (
+                <p className="search-alert" role="status">
+                  {serverBusy ? "正在执行服务端真实检索（等待 rag-core 响应）…" : "尚未执行服务端检索。"}
+                </p>
+              ) : !server.ok ? (
+                <p className="search-alert" role="alert">
+                  服务端检索失败（{server.code}）：{server.message}
+                </p>
+              ) : (
+                <>
+                  <p className="search-server-meta">
+                    修订 <b>{server.indexRevision}</b> · 策略 {server.strategy} · 服务端耗时{" "}
+                    {server.latencyMs}ms · 命中 {server.hits.length} 条
+                  </p>
+                  {server.hits.length === 0 ? (
+                    <p className="search-empty card">服务端索引没有命中可授权范围的片段。</p>
+                  ) : (
+                    <>
+                      {server.hits.map((h) => (
+                        <article key={h.chunkId} className="search-result card">
+                          <div className="search-result-main">
+                            <h3>{h.text.split(/\r?\n/)[0]?.slice(0, 80) || h.documentId}</h3>
+                            <p className="search-excerpt">{h.text}</p>
+                            <div className="search-result-meta">
+                              <span>文档 {h.documentId}</span>
+                              <span>片段 {h.chunkId}</span>
+                              <span>{h.stage}</span>
+                              <span>kb: {h.kbId}</span>
+                            </div>
+                          </div>
+                          <div className="search-result-actions">
+                            <span className="search-relevance" title="rag-core 服务端真实打分（词法/向量/融合）">
+                              <Icon name="relevance" size={14} />
+                              {h.score.toFixed(4)}
+                            </span>
+                          </div>
+                        </article>
+                      ))}
+                    </>
+                  )}
+                  <p className="search-capabilities">
+                    以上为服务端真实检索结果（修订 {server.indexRevision}，策略 {server.strategy}，耗时 {server.latencyMs}ms）。
+                    本地结果面板仍为演示对照；分数是服务端检索打分而非语义概率。
+                  </p>
+                </>
+              )}
+            </div>
           ) : null}
           <div className="search-result-list">
             {shown.map((s) => (

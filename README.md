@@ -1,8 +1,8 @@
 # 智能知识库 V1.0
 
-面向交通行业的知识管理、检索与问答应用，以墨刀《智能知识库 V1.0》为产品界面基准。技术栈为 React、TypeScript、TanStack Router/Start、Vite、Zustand，保留认证、服务端中间件与数据库迁移基础。
+面向交通行业的知识管理、检索与问答应用，以墨刀《智能知识库 V1.0》为产品界面基准。技术栈为 React、TypeScript、TanStack Router/Start、Vite、Zustand，保留认证、服务端中间件与数据库迁移基础。设计主旨：能力工具化、权限在闸、诚实兜底——模型选工具，不越权、不编造（详见[产品说明](docs/product/v1.md)）。
 
-当前完成的是14个页面及主要本地演示交互。知识业务主要使用浏览器本地状态；复杂文档解析、可信检索、生产问答证据链、正式业务授权及真实分享等能力仍需实施，详见[产品说明](docs/product/v1.md)。
+当前完成的是14个页面及主要交互。浏览器端演示数据与本地演示交互均为本地状态（如实标识）；152 容器化在役链已提供真实认证、按角色授权、检索（bm25/dense/hybrid 实测对照）与带证据引用的生产问答（PCEVAL 2026-12-01 评估口径，LLM 互评+业主抽查）。复杂文档解析、真实分享、API 配额等能力仍需实施，详见[产品说明](docs/product/v1.md)。
 
 ## 功能页面
 
@@ -46,6 +46,7 @@ npm run lint
 
 - [AGENTS.md](AGENTS.md)：AI编程助手的产品、安全和测试约束。
 - [文档导航](docs/README.md)：产品范围、架构、接口草案、部署及验收依据。
+- [路线图快照（已归档）](docs/archive/roadmap-20261202.md)：2026-12-02 愿景/技术路线总纲快照；活台账以 [文档导航](docs/README.md) 与 [阶段成果索引](docs/acceptance/rag-core-stage-index.md) 为准。
 - [架构说明](docs/architecture/overview.md)：页面、组件、知识业务、认证、数据库与服务端模块定位。
 - [最终界面验收索引](docs/acceptance/v1.0/README.md)：14页对照、历史受测版本及证据归档说明。
-- [本轮开发交接](docs/acceptance/handoff.md)：最新整理范围、实际验证与对应提交。
+- [本轮开发交接](docs/acceptance/process-records-2026-11.md)：最新整理范围、实际验证与对应提交。
