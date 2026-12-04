@@ -187,7 +187,17 @@
       **2026-12-04 预研设计已预注册**（等 admin2 收口即可执行）：
       [insightpro-cards-ask-prestudy-20261204](architecture/insightpro-cards-ask-prestudy-20261204.md)
       ——15 题×2 腿对照（卡片证据评测侧注入）、预注册阈值（≥10pp 入正式立项 /
-      <5pp 如实记不适用）
+      <5pp 如实记不适用）。
+      **2026-12-04 预研已执行收口：A/B 组合计引用正确率 基线 8/10 vs 卡片增强腿
+      10/10 = +20pp ≥10pp → 立项信号成立**（A 组 +40pp，B 组 0pp 边界如实记，
+      C 组负例双腿 grounded 零幻觉；信号层，人工眼核待复核；部署差异=在役 8900
+      快照仅 7 份种子演示文档、评测侧同码实例执行已注记）——终档
+      [ask-prestudy-result-20261204](../artifacts/eval/insightpro-cards-20261203/ask-prestudy-result-20261204.md)。
+      **实施方案已立档待拍板**：
+      [insightpro-cards-ask-evidence-proposal-20261204](architecture/insightpro-cards-ask-evidence-proposal-20261204.md)
+      （P0=在役实例装载制度语料快照·变更窗件；形态 A=ragcore 进程内装配分支建议 /
+      B=独立卡片服务；上线闸=独立验收集 ≥30 题 + 预注册阈值 + 人工眼核；进场使
+      G4/RERUN10 基线失效的消融重排已注记）。
 - [ ] **Agentic RAG 编排**（P2，2026-12-03 业主批挂；=工具化编排条目的演进表述）——
       模型驱动决策 + 确定性 harness 约束（权限闸/步数封顶/预算封顶/fail-closed）；
       三步走：① InsightPro 卡片小试 = 绑死工具面的最小 agent 实证（已加"证据自我
